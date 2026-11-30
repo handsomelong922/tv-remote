@@ -528,6 +528,8 @@
   "v_fps_n": "%1$d fps",
   "v_res": "视频尺寸（下次上传时使用）",
   "v_res_screen": "屏幕尺寸",
+  "home_o_zone": "时区",
+  "zone_tv": "电视时区",
   "g_themes": "主题",
   "th_custom": "自定义外观",
   "th_ready": "预设",

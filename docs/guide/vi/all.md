@@ -154,6 +154,7 @@ Chỉ có ở app điện thoại. Android TV cần ADB; TV LG dùng con trỏ c
 ### Mẹo
 
 - Người thuận tay trái: nút đổi chỗ ở chân dải cuộn đặt dải sang trái, nút đóng sang phải (nhớ lựa chọn).
+- Con trỏ trôi khi cầm máy? Bấm nút bàn tay ở chân dải cuộn: con trỏ chỉ chạy khi giữ nút **Ngắm** (tắt mặc định). Chạm ô khi đang giữ vẫn click đúng chỗ đã ngắm.
 
 ## Bật ADB bằng tay (khi cần)
 
@@ -258,6 +259,8 @@ Trên app điện thoại, nút **Thu nhỏ hình** cạnh toàn màn hình th�
 > 💡 Chọn ô chữ trên TV hoặc khi bàn phím TV bật lên, ô gõ và bàn phím điện thoại tự mở trong chưa tới 1 giây. Rời ô mà chưa gõ gì thì ô gõ tự đóng.
 
 > 💡 Tắt ở Cài đặt (🛠️) → Giới thiệu → “Bàn phím của TV” → **Không tự mở**.
+
+> 💡 TV đời mới: bật Cài đặt → “Chỉ sửa đúng chữ vừa đổi”, sửa giữa câu không phải gõ lại phần sau.
 
 > 💡 Khi TV báo có ô chữ (không cần ADB; có ADB: app điện thoại bật Cài đặt → Giới thiệu → “Gõ thẳng vào ô chữ của TV”, app máy tính ghép remote ở tab Thiết lập), ô gõ bắt đầu bằng chữ đang có trong ô (tên ô làm gợi ý), sửa ở đây là sửa luôn trên TV, và **↵** gửi đi (tìm kiếm). App có bàn phím riêng (Downloader…) vẫn gõ từng phím như trước.
 
@@ -438,11 +441,11 @@ TV chậm? Tối ưu giúp mở app nhanh hơn. Không gỡ gì cả, và **Hoà
 
 > 💡 Mất màn hình chính sau khi tối ưu? Trên TV: Cài đặt → Ứng dụng → Ứng dụng hệ thống → Android TV Home (hoặc Google TV Home) → **Bật**.
 
-> 💡 Nút Nguồn vào / YouTube / Netflix trên remote chết sau khi tắt launcher gốc? TV Setup tự bật lại chúng (tắt ở **Tối ưu TV** > **Nút điều khiển**). Xem [phím chết](#keyfix).
+> 💡 Nút Nguồn vào / YouTube / Netflix trên remote chết sau khi tắt launcher gốc? TV Setup tự bật lại chúng. Xem [phím chết](#keyfix).
 
 > 💡 Danh sách lấy từ [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TV), UAD-NG, TV Slim và người dùng TV Remote.
 
-> 🧊 App mà TV không cho tắt thì bị chặn chạy nền (không giữ RAM, không tự thức dậy). Hoàn tác trả lại.
+> 🧊 Chặn chạy nền (Hoàn tác trả lại): app TV không cho tắt; TV ít RAM: app 2 tuần chưa mở, mỗi đêm nếu bật **Mỗi đêm…**. App cast, VPN được để yên.
 
 > 🛡️ App giữ Wi-Fi đã lưu hoặc cổng HDMI / kênh TV không bao giờ bị tắt, xóa dữ liệu hay gỡ.
 
@@ -555,6 +558,8 @@ TV Home có thêm hai widget lấy số liệu thẳng từ nguồn, không qua 
 > 💡 Có trên app TV Home và trang web. Nguồn số liệu nằm trong danh sách ký trên trang web nên đổi nguồn không cần cập nhật app.
 
 > 💡 Trong ⚙ của widget có kiểu **Tonal** (widget ấm, cùng kiểu thời tiết, hệ thống), cho mọi widget trừ đồng hồ.
+
+> 💡 Đồng hồ có thêm **Múi giờ**: chọn một trong ~75 thành phố, giờ, ngày và mặt đồng hồ theo thành phố đó (mặc định: giờ của TV).
 
 ## Widget QR và Quản lý từ điện thoại trên TV Home
 
@@ -990,7 +995,7 @@ Tắt TV xong, TV có thể ngủ sâu và không trả lời nữa. Tùy chọn
 Có hai cách: đặt một ảnh **phủ lên màn hình TV** (trên mọi app), hoặc **phát** ảnh hay video từ máy.
 
 1. Bấm **✏️** cạnh hình TV, rồi **🖼️ Ảnh**.
-2. Chọn ảnh trong máy.
+2. Chọn ảnh trong máy. Ảnh GIF chạy trên TV (tới 2,5 MB, 1280 điểm ảnh).
 3. Chỉnh to nhỏ bằng **−** / **+**. Đổi ý thì bấm **Hủy**.
 4. Bấm **✓ Đưa lên TV**.
 

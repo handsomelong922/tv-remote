@@ -154,6 +154,7 @@ Phone app only. Android TVs need ADB; LG TVs use their own pointer.
 ### Tips
 
 - Left-handed: the swap button at the foot of the scroll strip puts the strip on the left and the close button on the right (remembered).
+- Pointer drifts while you carry the phone? Tap the hand button at the scroll strip's foot: the pointer then moves only while you hold **Aim** (off by default). Tapping the pad while holding it still clicks where you aimed.
 
 ## Turn on ADB by hand (if needed)
 
@@ -258,6 +259,8 @@ While it floats, leaving for Home or another app (Android 8+) puts it in the sys
 > 💡 Select a text field on the TV, or when the TV keyboard pops up, and the typing box and phone keyboard open by themselves in under a second. Leave the field without typing and it closes.
 
 > 💡 Turn it off in Settings (🛠️) → About → “The TV’s keyboard” → **Don't open it**.
+
+> 💡 Newer TVs: turn on Settings → “Change only the letters you edited”, so a mid-text edit is not retyped to the end.
 
 > 💡 When the TV reports a text field (no ADB needed; with ADB: in the phone app turn on Settings → About → “Type straight into the TV's text box”, in the computer app pair the remote in the Setup tab), the box starts with the text in it (the field's name is the hint), edits replace it on the TV, and **↵** submits. Apps with a keyboard of their own (Downloader…) still get key presses, as before.
 
@@ -438,11 +441,11 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💡 Lost the home screen after optimizing? On the TV: Settings → Apps → System apps → Android TV Home (or Google TV Home) → **Enable**.
 
-> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back (switch off in **Optimize TV** > **Remote buttons**). See [dead keys](#keyfix).
+> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back. See [dead keys](#keyfix).
 
 > 💡 Lists from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TVs), UAD-NG, TV Slim, our users.
 
-> 🧊 An app the TV will not turn off is barred from background running. Undo restores it.
+> 🧊 No background running (Undo restores): apps the TV will not turn off; low-memory TVs: apps unopened for 2 weeks, nightly with **Every night…**. Casting, VPN apps are spared.
 
 > 🛡️ Apps holding saved Wi-Fi or the HDMI / TV inputs are never turned off, cleared or removed.
 
@@ -450,7 +453,7 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💾 Restore script: Undo via adb.
 
-> 💡 Works on real TVs only, not on phones or tablets.
+> 💡 TVs only, not phones or tablets.
 
 ### Tips
 
@@ -555,6 +558,8 @@ TV Home has two more widgets that read their data straight from the source, with
 > 💡 On the TV Home app and the web page. The sources are in a signed list on the site, so one can move without an app update.
 
 > 💡 A widget’s ⚙ has a **Tonal** style (a warm widget, like weather and system) on every widget except the clock.
+
+> 💡 The clock has a **Time zone** option: pick one of ~75 cities and its time, date and face follow that city (default: the TV's own).
 
 ## QR widgets and Manage from phone on TV Home
 
@@ -990,7 +995,7 @@ Reading aloud needs Google Speech Services (or another engine) with that languag
 Two ways: lay a picture **over the TV's screen** (above every app), or **play** a photo or video from your device.
 
 1. Tap **✏️** by the picture, then **🖼️ Picture**.
-2. Pick a picture from your device.
+2. Pick a picture from your device. A GIF plays on the TV (up to 2.5 MB and 1280 pixels).
 3. Size it with **−** / **+**. Changed your mind? Tap **Cancel**.
 4. Tap **✓ Put on TV**.
 
