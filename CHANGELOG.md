@@ -6,6 +6,25 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Phone app: a phone whose video decoder refuses the TV's picture (Samsung Galaxy A20) no longer closes the app; it tries Android's own decoder, else says the picture could not start.
+- TV Setup: on a TV whose ADB port is open but USB debugging is off (a HiSilicon TV on Android 9), it no longer says "tick Always allow" for a question that can never show; it says to turn on USB debugging.
+- TV Home: no crash (divide by zero) drawing Play Next pictures on a screen with no room for a grid tile; the same guard in picture loading of TV Home and TV Channels.
+- Turkish (Türkçe) is a new UI language for every app and the web page: `app/shared/i18n/tr.json` and `app/shared/i18n/apps/tr/`, picked in Settings > Language (or shown automatically on a Turkish-language phone or TV).
+- Typing on the TV (#31): a text field that already had text when the app connected now shows that text in the box, instead of an empty box until the focus moved.
+
+## 0.60.0 - 2026-12-01
+
+Web 0.60.0 · Phone app 0.57.0 · TV app 0.58.0 · TV Home 0.36.1 · TV Channels 0.26.1 · TV Games 0.26.1 · TV Apps 0.10.1
+
+- Video on the TV: **Play now** plays a file from the phone or computer at once, sent like the camera, instead of waiting for the whole file (259 MB over 4G took most of an hour); the window shows how far a picked file has been sent.
+- Draw on the TV, a picture: a photo saved as WebP or PNG (Google Photos) goes as JPEG, ~200 KB instead of 2-3 MB; "Sending the picture…" then "The picture is on the TV" say when it got there; in the phone app Cancel is an ✕ so "✓ Put on TV" no longer pushes the size buttons off.
+
+## 0.59.1 - 2026-12-01
+
+Web 0.59.1 · Phone app 0.56.1 · TV app 0.57.1 · TV Home 0.36.1 · TV Channels 0.26.1 · TV Games 0.26.1 · TV Apps 0.10.1
+
+- Video on the TV: the phone's camera now shows over a video already playing (YouTube on a Sony BRAVIA held the TV's video decoder, and the box closed with "the TV cannot play this video"); TV Setup falls back to the TV's software decoder, from the frames it already has, so the picture comes at once; the camera sends a full frame every 2 seconds, not every 60 frames (on a slow phone link that was 15 seconds).
+- realme phones: an error inside the phone's own screen recorder no longer shows a crash box in the apps.
 - A TV whose own ADB keeps crashing and restarting (seen on Allwinner A18S boxes) is now told so, with what to try, by TV Setup and the self-check, instead of "turn on ADB debugging" when it is already on.
 - Samsung and LG TVs: tapping a key or an app just as the link to the TV closed no longer crashes the phone app; the tap is dropped.
 - Typing into the TV's text box (phone app and computer app): new setting "Change only the letters you edited (newer TVs)", off by default. On, an edit (a paste in the middle too) goes as one select-and-replace of the changed letters, with the TV's own counters, instead of Backspaces back to it and the rest typed again (#31, #34; the way Libremote does it). A TV that does not confirm it gets the Backspaces as before, for that field. Off, nothing changes; the TV's clipboard is never used for typing.

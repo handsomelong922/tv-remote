@@ -996,8 +996,8 @@ Two ways: lay a picture **over the TV's screen** (above every app), or **play** 
 
 1. Tap **✏️** by the picture, then **🖼️ Picture**.
 2. Pick a picture from your device. A GIF plays on the TV (up to 2.5 MB and 1280 pixels).
-3. Size it with **−** / **+**. Changed your mind? Tap **Cancel**.
-4. Tap **✓ Put on TV**.
+3. Size it with **−** / **+**. Changed your mind? Tap **✕** (on a computer: **Cancel**).
+4. Tap **✓ Put on TV**. The app says “The picture is on the TV” once it got there; photos go as JPEG to be quick.
 
 To play it properly: **More keys → Open on the TV → Play a photo / video from the phone** (on a computer: from this device).
 
@@ -1015,12 +1015,13 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 1. Open **More keys → Tools → Video on the TV**.
 2. Tap **🎞️ Pick a video** to play a file, or **📷 Camera** to show your phone's or computer's camera (**🔄 Switch camera** for front / back).
-3. Want the TV to hear you too? Turn on **🔊 Sound** before or while the camera runs: the microphone plays on the TV's speakers. Off at first. Needs TV Setup 0.52.1.
-4. Drag the box to move it, drag its blue corner to resize it, even while it plays. Arrow keys and + / − work too.
-5. An upright video? Tap **↷ Rotate** to turn the picture 90°: it lies across the TV and the box grows to fill it. Needs TV Setup 0.47.1.
-6. Pause, turn the sound on, or **⏹ Remove from TV**.
+3. A big file on a slow link? Tap **⚡ Play now**: the TV shows it in seconds, without waiting for the whole file. The picture is a little softer, and the window must stay open.
+4. Want the TV to hear you too? Turn on **🔊 Sound** before or while the camera runs: the microphone plays on the TV's speakers. Off at first. Needs TV Setup 0.52.1.
+5. Drag the box to move it, drag its blue corner to resize it, even while it plays. Arrow keys and + / − work too.
+6. An upright video? Tap **↷ Rotate** to turn the picture 90°: it lies across the TV and the box grows to fill it. Needs TV Setup 0.47.1.
+7. Pause, turn the sound on, or **⏹ Remove from TV**.
 
-> 💡 The box sits over every app. Close the window and a video keeps playing; the camera stops. The camera works in the phone and computer apps only. Needs TV Setup 0.42.0.
+> 💡 The box sits over every app. Close the window and a video keeps playing; the camera stops. The camera works in the phone and computer apps only. It also shows over a playing video. Needs TV Setup 0.42.0.
 
 ## Screen off, dim the screen
 
@@ -1381,8 +1382,9 @@ Menu paths from [cleanyour.tv](https://cleanyour.tv/not-android).
 1. Tap **🛠️** in the top corner to open **Settings**.
 2. **Theme**: system, light or dark. **Language**: Tiếng Việt, English, Русский, Français or العربية (the page reads right to left).
 3. **When pressing a key** (phone): vibrate or not. **The TV’s keyboard**: whether the [typing box opens by itself](#typing) when the TV selects a text field.
-4. **App on this computer**: **🔄 Check for a new version** and **Quit** (stops the program; the TV is not affected).
-5. Long parts fold (tap a title to open). Further down: [Home Assistant · Shortcuts](#hook), and About has [Send the log](#log).
+4. **Change only the letters you edited** (newer TVs, off by default): a mid-text edit is not retyped to the end.
+5. **App on this computer**: **🔄 Check for a new version** and **Quit** (stops the program; the TV is not affected).
+6. Long parts fold (tap a title to open). Further down: [Home Assistant · Shortcuts](#hook), and About has [Send the log](#log).
 
 ### Tips
 
@@ -1403,6 +1405,7 @@ Cannot connect? The app checks by itself in under 4 seconds and gives **one conc
 | ADB debugging is off on the TV | Keys still work. For picture and apps tap **🧭 Turn ADB on for me** or switch it on in Developer options. |
 | The TV is waiting for you to allow | Look at the TV: tick “Always allow”, choose OK. |
 | ADB is on, but it does not let this app in | Tap **🔄 Try again**. Still no: restart the TV (unplug it for 10 seconds); if it asks, tick “Always allow”, choose OK. |
+| The TV's ADB keeps stopping by itself | Restart the TV (unplug it for 10 seconds). Still the same: turn “USB debugging” off and on in Developer options. Keys still work. |
 | This device is on another network than the TV | Join the TV's own Wi-Fi, not a guest network or mobile data. |
 | This device is not on Wi-Fi | Turn Wi-Fi on. |
 | Tailscale is off on this device | Turn Tailscale on, then try again. |
@@ -1455,7 +1458,7 @@ The phone app's Manage screen uses Android's own browser (WebView). If it is too
 | --- | --- |
 | Cannot connect | See [The self-check](#selfcheck). Same Wi-Fi? TV on? |
 | The TV's ADB is not on port 5555 | Type the IP with the port: `192.168.1.5:5877` (on a phone's number pad, a comma instead of the colon). The app keeps the port for that TV. Port 5877 (BeeCube) is tried by itself. |
-| Buttons do nothing | [Turn ADB on again](#prep-tv), or restart the TV. |
+| Buttons do nothing | [Turn ADB on again](#prep-tv), or restart the TV. ADB on but stopping by itself? Turn “USB debugging” off and on, see [The self-check](#selfcheck). |
 | The TV's page asks for the code again | Pair again once; avoid private windows. |
 | Choppy picture | Lower size and bitrate ([Picture quality](#quality)). |
 | Tailscale shows no link | Wait a bit, then tap **🔑** again ([Tailscale](#away)). |
