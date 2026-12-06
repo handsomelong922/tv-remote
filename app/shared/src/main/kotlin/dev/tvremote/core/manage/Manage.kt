@@ -104,6 +104,14 @@ class Manage(private val link: AdbLink, private val labels: Labels?, private val
     @Throws(IOException::class)
     fun install(input: InputStream, length: Long, job: JSONObject?, cancel: Cancel? = null): String = installs.install(input, length, job, cancel)
 
+    /** A backup .tar (💾) onto this TV, returns the package: Several TVs' Copy an app, or a .tar given to its Install. */
+    @Throws(IOException::class)
+    fun restore(input: InputStream, length: Long, job: JSONObject?, cancel: Cancel? = null): String = installs.restore(input, length, job, cancel)
+
+    /** One app of this TV as a .tar (💾), written to [out]: the source of Several TVs' Copy an app. */
+    @Throws(IOException::class)
+    fun backup(pkg: String, out: java.io.OutputStream) = installs.backup(pkg, out)
+
     /** The welcome screen on one of several TVs (Fleet): see [SetupApi.welcomeBulk]. */
     @Throws(IOException::class)
     fun welcomeBulk(input: InputStream?, length: Long, name: String, cfg: JSONObject, job: JSONObject?, cancel: Cancel?) = setupApi.welcomeBulk(input, length, name, cfg, job, cancel)
@@ -128,6 +136,15 @@ class Manage(private val link: AdbLink, private val labels: Labels?, private val
                 "crash" -> return crash(r)
                 "screen/state" -> if (!post) return HttpServer.Response.json(JSONObject().put("off", ScreenOff.isOff { sh(it) }))
                 "dim" -> return HttpServer.Response.json(dev.tvremote.core.ontv.Dim.call({ sh(it) }, if (post) r.json() else null))
+                "sound/out" -> {                                       // GET: the TV's sound outputs; POST {id}: sound there (0: the TV's own pick); POST {settings: true}: the TV's sound screen
+                    val h = (helper ?: throw IllegalStateException("not here"))()
+                    if (!post) return HttpServer.Response.json(dev.tvremote.core.ontv.AudioOut.list(link.get(), h))
+                    val d = r.json()
+                    if (d.optBoolean("settings")) return HttpServer.Response.json(JSONObject().put("ok", dev.tvremote.core.ontv.AudioOut.settings { sh(it) }))
+                    val id = d.optInt("id", -1); if (id < 0) return HttpServer.Response.error(400, "id")
+                    dev.tvremote.core.ontv.AudioOut.choose(link.get(), h, id)
+                    return HttpServer.Response.json(dev.tvremote.core.ontv.AudioOut.list(link.get(), h))
+                }
                 "speed" -> if (!post) return HttpServer.Response.json(dev.tvremote.core.ontv.SpeedTest.read { sh(it) })
                 "log" -> return text(TvShell.log(r.q("pkg"), r.q("since")), 20000)
                 "diagnose/setup" -> {                                 // Fire TV, first setup unfinished: Home / Alexa keys dead (Diagnose.SETUP_OFF)

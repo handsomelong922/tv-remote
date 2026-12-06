@@ -3,6 +3,7 @@ package dev.tvremote.desktop
 import dev.tvremote.core.ontv.RulesClient
 import dev.tvremote.core.ontv.Checkout
 import dev.tvremote.core.Words
+import dev.tvremote.core.TypedAddress
 import dev.tvremote.core.adb.TvShell
 import dev.tvremote.core.ontv.Draw
 import dev.tvremote.core.adb.AdbPrompt
@@ -303,7 +304,7 @@ class Server(private val repo: File, private val keys: File, private val pass: P
             "/api/watchers" -> return Response.json(s.feeds.count(if (native(s)) "" else try { sh(s, Watchers.CMD) } catch (e: Exception) { "" }))   // how many watch this TV (Watchers.kt)
             "/api/scenes" -> return scenes(s).handle(r)!!
             "/api/clip" -> return clip(s.control().clipboard())
-            "/api/fleet" -> return fleetInfo(s)
+            "/api/fleet" -> return fleetInfo(s, r.q("host"), r.q("list") == "1")
             "/api/fleet/checkout" -> return Response.json(Checkout.Config.of(saved.checkout.takeIf { it.length() > 0 }).json()   // what was chosen last time; no "apps" = never chosen
                 .put("suggest", JSONArray(Checkout.SUGGEST.keys)))
             "/api/fleet/status" -> return fleetView.status()
@@ -387,8 +388,13 @@ class Server(private val repo: File, private val keys: File, private val pass: P
             "/api/clip" -> if (native(s)) Response.error(400, "unsupported: " + Remote.Kind.name(s.kind)) else { s.control().setClipboard(d.optString("text").take(100000), d.optBoolean("paste")); Response.ok() }
             "/api/wake" -> wake(s, d.optString("host").ifEmpty { s.host })
             "/api/tv/select" -> {
-                val (host, port) = dev.tvremote.core.adb.AdbPort.split(d.optString("host"))   // "ip:5877": ADB on that port from now on
-                if (!IP.matches(host)) throw IllegalArgumentException("not an IP address")
+                // what the phone's box says too (TypedAddress): "ip:5877" keeps the port for ADB, "192 168 1 5" and a name (tv.local) work,
+                // a Downloader code or nonsense gets words instead of "not an IP address"
+                val a = TypedAddress.parse(d.optString("host"))
+                if (a is TypedAddress.DownloaderCode) return Response.error(400, Words.get(r.lang, "picker.downloader_code"))
+                val host = (a as? TypedAddress.Ok)?.let { if (IP.matches(it.host)) it.host else ipv4Of(it.host) }
+                if (host == null) return Response.error(400, Words.get(r.lang, "picker.bad_address"))
+                val port = (a as TypedAddress.Ok).port
                 if (port > 0) dev.tvremote.core.adb.AdbPort.remember(keys, host, port)
                 if (d.has("kind")) kinds[host] = Remote.Kind.of(d.optString("kind"))   // from the scan: no need to look at its ports
                 if (saved.find(host) != null) { saved.setCurrent(host); saved.save() }
@@ -403,6 +409,15 @@ class Server(private val repo: File, private val keys: File, private val pass: P
                 Response.ok()
             }
             "/api/scenes", "/api/scene/run", "/api/scene/pin" -> scenes(s).handle(r)
+            "/api/fleet/copy" -> {                                       // Copy an app: from one saved TV to the others picked
+                val from = d.optString("from")
+                val pkgs = d.optString("pkg").split(',').map { it.trim() }.filter { it.isNotEmpty() }
+                if (pkgs.isEmpty()) throw IllegalArgumentException("no app")
+                val hosts = d.optJSONArray("hosts")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty().filter { it != from }
+                val src = targets(listOf(from), s).first().second
+                val (work, end) = fleets.copy(src, pkgs)
+                Response.json(fleets.run("copy " + pkgs.joinToString(","), targets(hosts, s), end, work))
+            }
             "/api/fleet/do" -> {
                 val work = fleets.action(d.optString("action"), d.optString("pkg"))
                 val hosts = d.optJSONArray("hosts")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()
@@ -675,8 +690,14 @@ class Server(private val repo: File, private val keys: File, private val pass: P
         if (h.isEmpty() || h.any { saved.find(it) == null || Remote.Kind.of(saved.find(it)?.optString("kind")) != Remote.Kind.ANDROID }) throw IllegalArgumentException("pick saved TVs")
     }.map { it to fleets.link(it) }
 
-    private fun fleetInfo(s: Session): Response {
+    /**
+     * The Several TVs card's list. `list=1`: the saved Android TVs at once, no TV asked; `host=`: that one TV's row; the page asks
+     * each on its own and draws it as it answers (the user, 2026-12-06: the card waited for the slowest TV). Neither: all, together.
+     */
+    private fun fleetInfo(s: Session, one: String = "", list: Boolean = false): Response {
         val hosts = saved.tvs.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.filter { Remote.Kind.of(it.optString("kind")) == Remote.Kind.ANDROID }   // the others have no ADB
+            .filter { one.isEmpty() || it.optString("host") == one }
+        if (list) return Response.json(JSONObject().put("current", s.host).put("tvs", JSONArray(hosts.map { JSONObject().put("host", it.optString("host")).put("name", it.optString("name")).put("state", "asking") })))
         val pool = java.util.concurrent.Executors.newCachedThreadPool()
         try {
             val rows = hosts.map { t -> pool.submit<JSONObject> { fleets.info(t.optString("host"), fleets.link(t.optString("host"))).put("name", t.optString("name")) } }.map { it.get() }
@@ -734,7 +755,7 @@ class Server(private val repo: File, private val keys: File, private val pass: P
             "SLEEP", "WAKE")                                          // Sony ignores SLEEP sent over the remote protocol
         val OPENERS = setOf("MENU", "SETTINGS", "INPUT", "GUIDE", "LIVE", "YOUTUBE", "NETFLIX", "PRIME")   // keys that should bring up a screen of their own
         val OURS = setOf("/api/key", "/api/app", "/api/volume", "/api/text", "/api/clip", "/api/touch", "/api/type", "/api/wake", "/api/tv/select", "/api/tv/save",
-            "/api/tv/remove", "/api/voice", "/api/scenes", "/api/scene/run", "/api/scene/pin", "/api/fleet/do", "/api/assist", "/api/pair/start", "/api/pair/finish", "/api/vidaa/cert", "/api/shutdown", "/api/support/app",
+            "/api/tv/remove", "/api/voice", "/api/scenes", "/api/scene/run", "/api/scene/pin", "/api/fleet/do", "/api/fleet/copy", "/api/assist", "/api/pair/start", "/api/pair/finish", "/api/vidaa/cert", "/api/shutdown", "/api/support/app",
             "/api/update")
         const val SIDE_IDLE = 120_000L                                // a hook's session to a TV not selected: closed this long after its last call
         /** POSTs sent many times a second while someone uses the remote: they change nothing tvInfo reads (model, Tailscale, FLauncher, addresses). */
@@ -745,6 +766,10 @@ class Server(private val repo: File, private val keys: File, private val pass: P
         val NATIVE_TOO = setOf("/api/state", "/api/about", "/api/support/app", "/api/wirelog", "/api/update", "/api/tvs", "/api/discover", "/api/setup/status", "/api/scenes", "/api/apps", "/api/inputs", "/api/app/icon", "/api/app/meta", "/api/setup/need",
             "/api/fleet", "/api/fleet/checkout", "/api/fleet/job", "/api/fleet/install", "/api/fleet/welcome", "/api/fleet/cancel", "/api/fleet/status", "/api/fleet/shot")
         const val HD = 5                                              // Tv.QUALITY's sharpest level, the page's "Nét nhất"
+        /** A typed name (tv.local, a Tailscale name) as its IPv4 address; null when it does not resolve to one. */
+        fun ipv4Of(name: String): String? = try {
+            java.net.InetAddress.getAllByName(name).firstOrNull { it is java.net.Inet4Address }?.hostAddress
+        } catch (e: Exception) { null }
         val IP = Regex("((25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)")   // IPv4: what ADB and the TV's page links are written for
         val PRIVATE = Regex("(10\\.|192\\.168\\.|172\\.(1[6-9]|2\\d|3[01])\\.)[0-9.]+")
     }

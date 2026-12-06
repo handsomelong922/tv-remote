@@ -928,7 +928,7 @@ Once a day each app sends a small note to learn which TVs work well. It feeds th
 
 | Sent | Never sent |
 | --- | --- |
-| The TV's brand, model, chip, Android version; the app's version; whether ADB / picture / Optimize TV worked; a random ID | IP address, serial number, TV name, installed apps, account |
+| The TV's brand, model, chip, Android version; the app's version and its signing fingerprint (tells copies built by others apart); whether ADB / picture / Optimize TV worked; a random ID | IP address, serial number, TV name, installed apps, account |
 
 1. Turn off: **Settings → Send anonymous stats** (the page, the Computer app, the TV) or **Settings → Privacy** (phone app).
 
@@ -1033,6 +1033,13 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 | Dim the screen | A tint over every app: Dark, Blue filter, Yellow, Sepia, Night red, Blue, at 5 to 90%. Stays until you tap Off. |
 
 > 💡 Dimming is truly darker on OLED; an LCD keeps its backlight, but warm colors still cut blue light. Needs TV Setup.
+
+## Choose where the sound plays
+
+1. Tap **More keys** → **Tools** → **Sound output**.
+2. Tap TV speakers, HDMI ARC, optical, headphones… The TV switches at once. **Automatic** lets the TV choose again.
+
+> 💡 Android 9 and older do not allow switching from afar: tap **Open the TV's sound settings**, always there.
 
 ## Sleep timer
 
@@ -1276,7 +1283,8 @@ Home Assistant sends the token in the `x-tvr-hook` header, out of the logs.
 
 1. Save each TV: connect once and it stays in **💾 Saved TVs**.
 2. Switch with **📺 Change TV**.
-3. To act on many: open **📦 Several TVs at once**, tick the TVs, then choose **📦 Install APK** or **🔁 Restart**.
+3. To act on many: open **📦 Several TVs at once**, tick the TVs, then choose **📦 Install APK** (a 💾.tar backup works too) or **🔁 Restart**.
+4. **📤 Copy apps to other TVs**: pick the TV they come from, tick the apps, pick the TVs. Each app is read once, then installed on each TV (the app's private data is not copied).
 
 > 💡 The phone app has the same on its TV list.
 
@@ -1446,7 +1454,7 @@ The phone app's Manage screen uses Android's own browser (WebView). If it is too
 
 > 💡 **Let support look for 30 min** only reads the state, never presses or changes anything; stop it any time.
 
-> 💡 For the TV from a phone or computer: the **👁️ Support** button in the top bar. For the phone or computer app itself: **About**.
+> 💡 For the TV: the **👁️ Support** button in the top bar; phone app: **Setup → Remote support**. For the app itself: **About**.
 
 > 💡 The support buttons ask it first too.
 

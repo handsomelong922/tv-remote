@@ -928,7 +928,7 @@ Mỗi ngày một lần, mỗi app gửi một ghi chú nhỏ để biết TV n�
 
 | Gửi | Không gửi |
 | --- | --- |
-| Hãng, model, chip, bản Android của TV; bản của app; ADB / hình / Tối ưu TV có chạy được không; một mã ngẫu nhiên | Địa chỉ IP, số serial, tên TV, app đã cài, tài khoản |
+| Hãng, model, chip, bản Android của TV; bản của app và dấu chữ ký của nó (biết bản do người khác tự build); ADB / hình / Tối ưu TV có chạy được không; một mã ngẫu nhiên | Địa chỉ IP, số serial, tên TV, app đã cài, tài khoản |
 
 1. Tắt: **Cài đặt → Gửi thống kê ẩn danh** (trang web, app máy tính, TV) hoặc **Cài đặt → Quyền riêng tư** (app điện thoại).
 
@@ -1033,6 +1033,13 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 | Giảm độ sáng | Phủ màu lên mọi app: Tối, Lọc xanh, Vàng, Nâu cổ, Đỏ đêm, Xanh, độ mạnh 5 đến 90%. Giữ tới khi bấm Tắt. |
 
 > 💡 Giảm độ sáng tối thật trên màn OLED; màn LCD vẫn sáng đèn nền nhưng màu ấm vẫn bớt ánh sáng xanh. Cần TV Setup.
+
+## Chọn đầu ra âm thanh
+
+1. Bấm **Thêm phím** → **Tiện ích** → **Âm thanh ra**.
+2. Chạm loa TV, HDMI ARC, cổng quang, tai nghe… TV chuyển ngay. **Tự động** trả lại cho TV tự chọn.
+
+> 💡 Android 9 trở xuống không cho đổi từ xa: bấm **Mở cài đặt âm thanh của TV**, nút này luôn có.
 
 ## Hẹn giờ tắt TV
 
@@ -1276,7 +1283,8 @@ Home Assistant gửi mã qua header `x-tvr-hook`, không lộ trong log.
 
 1. Lưu từng TV: nối vào TV một lần, nó nằm trong **💾 TV đã lưu**.
 2. Đổi TV bằng **📺 Đổi TV**.
-3. Cần làm cho nhiều TV: mở **📦 Nhiều TV cùng lúc**, tích các TV rồi chọn **📦 Cài APK** hoặc **🔁 Khởi động lại**.
+3. Cần làm cho nhiều TV: mở **📦 Nhiều TV cùng lúc**, tích các TV rồi chọn **📦 Cài APK** (nhận cả file 💾.tar sao lưu) hoặc **🔁 Khởi động lại**.
+4. **📤 Chép app sang TV khác**: chọn TV nguồn, tích app, chọn TV đích. App được đọc một lần rồi cài lên từng TV (không chép dữ liệu riêng của app).
 
 > 💡 App điện thoại có danh sách TV với cùng các nút.
 
@@ -1446,7 +1454,7 @@ Màn hình Quản lý trong app điện thoại dùng trình duyệt của Andro
 
 > 💡 **Cho hỗ trợ xem 30 phút** chỉ cho đọc trạng thái, không bấm hay đổi gì; dừng được bất cứ lúc nào.
 
-> 💡 Mở cho TV từ điện thoại hay máy tính: nút **👁️ Hỗ trợ** trên thanh trên cùng. Cho xem chính app điện thoại hay máy tính: **Giới thiệu**.
+> 💡 Cho TV: nút **👁️ Hỗ trợ** trên thanh trên cùng; app điện thoại: **Thiết lập → Hỗ trợ từ xa**. Cho chính app: **Giới thiệu**.
 
 > 💡 Các nút hỗ trợ cũng hỏi trước.
 

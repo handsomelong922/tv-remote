@@ -60,6 +60,7 @@ Remote control for Android TV / Google TV (and LG, Samsung, Roku, VIDAA) with no
 - [TV screenshot](screenshot.md): Tap More keys on the Remote tab. _(chup man hinh screenshot anh png)_
 - [Video on the TV](video.md): Open More keys → Tools → Video on the TV. _(video tren tv camera webcam khung phu overlay keo doi co video box pip tieng micro am thanh sound microphone)_
 - [Screen off, dim the screen](screen-dim.md): Screen off is in More keys → Sleep timer; Dim the screen in More keys → Tools, and on the TV in TV Home's Control Center (the sun bar,… _(tat man hinh giam do sang loc anh sang xanh toi screen off dim night)_
+- [Choose where the sound plays](sound-out.md): Tap More keys → Tools → Sound output. _(am thanh ra dau ra loa tv loa ngoai soundbar arc earc hdmi optical cong quang tai nghe bluetooth sound output audio speakers)_
 
 ## Automation
 - [Sleep timer](sleep.md): Tap More keys → Sleep timer, or open ⏰ Automation → 😴 Sleep timer. _(hen gio tat sleep timer tat man hinh van nghe)_

@@ -25,6 +25,8 @@ object Errors {
         return when {
             all.contains(dev.tvremote.update.Release.MISMATCH) || all.contains(dev.tvremote.update.Release.UNSIGNED) ->
                 t("errors.downloaded_update_does_not")
+            all.contains("audio:old") -> t("errors.audio_old")
+            all.contains("audio:") -> t("errors.audio_refused")   // gone, refused: the TV did not take it
             all.contains("launcher:play") -> t("errors.launcher_play")
             all.contains("launcher:home") -> t("core.fr_launcher_home")    // TV Setup's gallery showed the code itself
             all.contains(dev.tvremote.core.ontv.Launchers.UNSIGNED) -> t("errors.launcher_list_bad")
@@ -79,6 +81,7 @@ object Errors {
             all.contains(Roku.LIMITED) -> t("errors.roku_blocks_control_from")
             all.contains(Vidaa.NO_CERT) -> t("errors.hisense_tv_needs_certificate")
             all.contains(Vidaa.NO_ANSWER) -> t("errors.tv_no_answer_port")    // Hisense VIDAA, Roku: their remote service, not ADB
+            all.contains(Vidaa.BUSY) -> t("errors.vidaa_pairing_busy")
             all.contains("protected: the TV needs this app") -> t("errors.tv_needs_app_cannot")
             all.contains(dev.tvremote.core.scenes.Scenes.FACTORY_APP) -> t("errors.factory_app")
             else -> e.message ?: e.javaClass.simpleName

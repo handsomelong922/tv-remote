@@ -5,7 +5,34 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
 ## Unreleased
+- Several TVs: 📤 Copy apps from one TV to the others (each app read once, then installed on each TV, with progress and Stop); Install APK also takes a 💾 .tar backup
+- Apps: a backup (💾 .tar) restores again, here or on another TV; every backup began with an error line from the TV and was refused as "not a backup"
+- Several TVs: the app list opens as soon as one TV answers and grows as the others do (a TV that is off no longer holds the rest back); the asking box names the TVs still waited for and has Cancel. On the computer, each TV's row shows as it answers
+- Phone app: the remote screen loses its Disconnect button (Back and ‹ do the same)
 
+- Phone app: the “Look at the TV” screen scrolls with big fonts or a large display size (the Later button was off the screen), and the key's code wraps between pairs
+- Phone app: the list of TVs no longer keeps dialing a saved TV the phone cannot reach (a Tailscale address with Tailscale off, a home address while on another network), and finds a saved TV again after the router gives it a new address (thanks @stevene1919, #40)
+
+## 0.61.0 - 2026-12-05
+
+Web 0.61.0 · Phone app 0.58.0 · TV app 0.59.0 · TV Home 0.37.0 · TV Channels 0.27.0 · TV Games 0.27.0 · TV Apps 0.11.0
+
+- Wireless debugging pairing box (phone, computer, web): the pairing address also takes "ip port" and "192 168 1 5 38429" (a number pad has no colon), and a port above 65535 gets the plain "enter IP:port and code" words; the web address box now lets you type names.
+- Phone app: an LG, Samsung, Roku or VIDAA TV (or an Android TV on its remote link only) that does not answer now gets the self-check (off, other Wi-Fi, moved to a new address, VPN) instead of one guess.
+- Computer app and web page: the typed TV address is checked like the phone's box: "192 168 1 5", a name (tv.local, a Tailscale name) and "ip:port" work, a Downloader code or a wrong address says what is wrong in plain words instead of "not an IP address".
+- Anonymous reports (stats ping, crash, support) now carry the SHA-256 of the APK's signing certificate (the same for every install of a build); the census worker marks reports from builds signed by another key (forks) so they can be told apart. Nothing is blocked.
+- Sound output: More keys → Tools → Sound output lists the TV's outputs (speakers, HDMI ARC / eARC, optical, headphones, Bluetooth) and a tap switches to one (Android 10+); a button to the TV's own sound settings is always there.
+- Sound output: Back returns to Tools, two outputs with the same name are told apart, only the one in use is ticked, a refused or vanished output refreshes the list, and a TV whose sound screen cannot be opened says so instead of doing nothing.
+- Pasting more than 500 characters onto the TV now says the rest was cut; right-clicking the picture as a guest who may only watch no longer sends Back; Ctrl+Enter in Notify can no longer send a message twice.
+- Switching TV while a page was still reading the old one (Health: sleep, readings, locked apps; TV tab: remote buttons; Apps: open apps) left the new TV's card empty until the next refresh, and TV Apps showed the old TV's list for a moment; the new TV is now read at once.
+
+## 0.60.1 - 2026-12-04
+
+Web 0.60.1 · Phone app 0.57.1 · TV app 0.58.1 · TV Home 0.36.2 · TV Channels 0.26.2 · TV Games 0.26.2 · TV Apps 0.10.2
+
+- Find a feature: every result shows its icon; "support" / "support code" now finds Let support look at this TV (the top bar's 👁️ Support). The phone app's Manage screen had no way to it (no top bar): its TV tab has a Remote support card.
+- LG TVs (#36): newer webOS firmware closed the connection with "invalid origin"; the apps no longer send an Origin header to LG TVs, as other webOS libraries do.
+- VIDAA TVs (#39, thanks @stevene1919): pairing also tries the other makers' VIDAA logins (Toshiba, Sharp, Loewe, Philips...), says when another phone is already pairing, and reads more of the TV's state (screensaver, home screen, live TV).
 - Phone app: a phone whose video decoder refuses the TV's picture (Samsung Galaxy A20) no longer closes the app; it tries Android's own decoder, else says the picture could not start.
 - TV Setup: on a TV whose ADB port is open but USB debugging is off (a HiSilicon TV on Android 9), it no longer says "tick Always allow" for a question that can never show; it says to turn on USB debugging.
 - TV Home: no crash (divide by zero) drawing Play Next pictures on a screen with no room for a grid tile; the same guard in picture loading of TV Home and TV Channels.

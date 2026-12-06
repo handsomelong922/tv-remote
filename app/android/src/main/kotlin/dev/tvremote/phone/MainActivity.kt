@@ -209,6 +209,8 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     internal val reach = HashMap<String, Boolean>()                    // absent: not checked yet
     internal val trying = HashSet<String>()                            // TVs that did not answer, being asked again right now
     internal val awayFrom = HashMap<String, Boolean>()                 // a TV that is off can only be woken from its own Wi-Fi
+    internal val probeFails = java.util.concurrent.ConcurrentHashMap<String, Int>()     // consecutive failed on-link probe rounds per saved TV
+    internal val movedFindAt = java.util.concurrent.ConcurrentHashMap<String, Long>()   // last time Diagnose.Real().find ran for a saved TV
     internal val probe = Runnable { probeSaved() }
     internal var netWatch: android.net.ConnectivityManager.NetworkCallback? = null   // PickerScreen.kt: a network came or went, ask again
 
@@ -330,7 +332,7 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
             override fun put(key: String, value: String) { prefs.edit().putString(key, value).apply() }
         })
         dev.tvremote.core.Census.useTestFile(getExternalFilesDir(null))
-        dev.tvremote.core.CensusAndroid.use()                     // errors the guard catches are reported with the same switch
+        dev.tvremote.core.CensusAndroid.use(this)                   // errors the guard catches are reported with the same switch
         PhoneSupport.attach(this)                                 // support open before the app was closed goes on
         soundPace()                                               // Listen.kt
         reachAroundVpn()                                          // a TV at home stays reachable with a VPN on
@@ -738,13 +740,16 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
         line(T("allow.the_tv_is_asking"), 18f, MUTED, false, 10)
         line(T("phone.1_tick_always_allow"), 20f, TEXT, true, 26)
         val fp = try { dev.tvremote.core.adb.Adb(filesDir).fingerprint() } catch (e: Exception) { "" }
-        if (fp.isNotEmpty()) line(T("phone.the_code_on_the", "fp" to fp), 13f, MUTED, false, 18)
+        if (fp.isNotEmpty()) line(T("phone.the_code_on_the", "fp" to fp.replace(":", ":\u200B")), 13f, MUTED, false, 18)   // wraps between pairs, not inside one
         val helper = TextView(this).apply { textSize = 15f; setTextColor(ACCENT_TEXT); gravity = Gravity.CENTER; visibility = View.GONE }
         col.addView(helper, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18) })
         line(T("phone.this_screen_closes_by"), 15f, MUTED, false, 26)
         askSetup(fp, helper)
         col.addView(button(T("common.later"), CARD).apply { setOnClickListener { d.dismiss() } }, LinearLayout.LayoutParams(-1, dp(54)).apply { topMargin = dp(30) })
-        d.setContentView(col)
+        d.setContentView(android.widget.ScrollView(this).apply {       // big fonts (or a small phone): taller than the screen, so it scrolls
+            isFillViewport = true; setBackgroundColor(BG)
+            addView(col, android.widget.FrameLayout.LayoutParams(-1, -2))
+        })
         allowBox = d
         try { d.show() } catch (e: Exception) { allowBox = null }
     }

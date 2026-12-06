@@ -60,6 +60,7 @@
 - [Chụp màn hình TV](screenshot.md): Bấm Thêm phím trên tab Remote. _(chup man hinh screenshot anh png)_
 - [Video trên TV](video.md): Mở Thêm phím → Tiện ích → Video trên TV. _(video tren tv camera webcam khung phu overlay keo doi co video box pip tieng micro am thanh sound microphone)_
 - [Tắt màn hình, giảm độ sáng](screen-dim.md): Tắt màn hình nằm trong Thêm phím → Hẹn giờ tắt; Giảm độ sáng trong Thêm phím → Tiện ích, và trên TV ở Bảng điều khiển của TV Home (thanh… _(tat man hinh giam do sang loc anh sang xanh toi screen off dim night)_
+- [Chọn đầu ra âm thanh](sound-out.md): Bấm Thêm phím → Tiện ích → Âm thanh ra. _(am thanh ra dau ra loa tv loa ngoai soundbar arc earc hdmi optical cong quang tai nghe bluetooth sound output audio speakers)_
 
 ## Tự động
 - [Hẹn giờ tắt TV](sleep.md): Bấm Thêm phím → Hẹn giờ tắt, hoặc vào tab ⏰ Tự động → 😴 Hẹn giờ tắt TV. _(hen gio tat sleep timer tat man hinh van nghe)_

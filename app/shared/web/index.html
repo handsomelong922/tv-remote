@@ -98,8 +98,9 @@
         <div class="list" id="fleetlist"></div>
         <h3 data-i18n="fleet.do_title">Làm trên các TV đã chọn</h3>
         <div class="fleetdo">
-          <label class="linkbtn filebtn" id="fleetapk"><input type="file" accept=".apk,.apks,.xapk,.apkm,application/vnd.android.package-archive,application/zip,application/octet-stream"><span data-i18n="fleet.do_install">📦 Cài APK</span></label>
+          <label class="linkbtn filebtn" id="fleetapk"><input type="file" accept=".apk,.apks,.xapk,.apkm,.tar,application/x-tar,application/vnd.android.package-archive,application/zip,application/octet-stream"><span data-i18n="fleet.do_install">📦 Cài APK</span></label>
           <button type="button" id="fleetremove" data-i18n="fleet.do_remove">🗑 Gỡ app</button>
+          <button type="button" id="fleetcopy" data-i18n="fleet.do_copy">📤 Chép app sang TV khác</button>
           <button type="button" id="fleetlaunch" data-i18n="fleet.do_launcher">🖼️ Màn hình chính</button>
           <button type="button" id="fleetwelcome" data-i18n="fleet.do_welcome">🏠 Màn hình chào</button>
           <button type="button" id="fleetwelcomeoff" data-i18n="fleet.do_welcome_off">💤 Tắt màn hình chào</button>
@@ -112,7 +113,7 @@
         <div class="card-head"><h2 data-i18n="page.find_a_tv">🔍 Tìm TV</h2><button class="small primary" id="scan" data-i18n="page.scan">🔍 Quét mạng</button></div>
         <p class="note" id="scaninfo"></p>
         <div class="actions" id="scannone" hidden><button class="primary" id="scaninstall" data-i18n="setup.none_install">📺 Cài lên TV</button><button id="scanip" data-i18n="setup.none_ip">⌨️ Nhập IP</button><button id="scanagain" data-i18n="setup.none_again">↻ Quét lại</button></div>   <!-- nothing found: the next steps, not a dead end -->
-        <form class="line" id="ipf"><input id="ipin" placeholder="Nhập IP của TV, vd 192.168.1.88" title="Xem IP trên TV: Cài đặt → Mạng và Internet → bấm vào tên Wi-Fi đang kết nối." autocomplete="off" inputmode="decimal" data-i18n-title="page.to_see_the_ip" data-i18n-placeholder="page.type_the_tv"><button class="primary" data-i18n="page.connect">Kết nối</button></form>
+        <form class="line" id="ipf"><input id="ipin" placeholder="Nhập IP của TV, vd 192.168.1.88" title="Xem IP trên TV: Cài đặt → Mạng và Internet → bấm vào tên Wi-Fi đang kết nối." autocomplete="off" inputmode="url" data-i18n-title="page.to_see_the_ip" data-i18n-placeholder="page.type_the_tv"><button class="primary" data-i18n="page.connect">Kết nối</button></form>
         <div class="list" id="scanlist"></div>
       </section>
     </div>
@@ -417,6 +418,11 @@
         <p class="note" id="tsstate" data-i18n="tv.checking_whether_the_tv">Đang xem TV đã có Tailscale chưa...</p>
         <div class="actions"><button class="primary" id="tsgo" data-i18n="tv.install_and_sign_in">⚡ Cài và đăng nhập Tailscale</button></div>
       </section>
+      <section class="card" id="supcard" data-for="phone" data-needs="adb">   <!-- the phone's Manage screen has no top bar, so no 👁️ there -->
+        <h2 data-i18n="support.title">👁️ Hỗ trợ từ xa</h2>
+        <p class="note" data-i18n="support.tv_note">Người hỗ trợ đọc trạng thái và nhật ký của TV 30 phút, không đổi gì. Bạn đọc cho họ mã 8 số.</p>
+        <div class="actions"><button id="suptvcard" data-i18n="support.tv_title">Cho hỗ trợ xem TV này</button></div>
+      </section>
       <section class="card" data-adb-gated id="optcard">
         <h2 data-i18n="common.optimize_tv">⚡ Tối ưu TV</h2>
         <div class="actions">
@@ -684,6 +690,7 @@
 <script src="js/adbwho.js"></script>
 <script src="js/speed.js"></script>
 <script src="js/dim.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/video.js"></script>
 <script src="js/terminal.js"></script>
 <script src="js/voice.js"></script>

@@ -67,9 +67,14 @@ async function askTime(text, minutes, max = 1440) {
 // the one in use now (drawn on, css/kit.css), or -1. The menu closes first, then fn runs, so fn can ask the next question.
 // A menu opened from a choice of another (now, or once its list came in) has Back to it, and Esc goes there too.
 let menuFrom = null;
-function menuDlg(title, primary, items, current = -1, alone = false) {   // alone: a question of its own, never a Back to the last menu
+// the menu this screen was opened from (a Back button goes there), taken once; a dialog of its own (audio.js) asks too
+function menuTake(title, alone) {
   const from = !alone && menuFrom && menuFrom.title !== title && Date.now() - menuFrom.at < 8000 ? menuFrom.open : null;
   menuFrom = null;
+  return from;
+}
+function menuDlg(title, primary, items, current = -1, alone = false) {   // alone: a question of its own, never a Back to the last menu
+  const from = menuTake(title, alone);
   const icon = (name) => { const [n, tint] = name.split(':'); const s = el('span', { className: 'mi', innerHTML: '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>' }); if (tint) s.style.color = tint; return s; };   // "dot:#e5484d": remote.json's tint
   const back = () => { d.close(); from(); };
   const d = el('dialog', { className: 'ask menu' }, el('div', { className: 'card' },
@@ -296,6 +301,8 @@ const FRIENDLY = [
   [/apps:noapk/, T('core.fr_tvapps_noapk')],
   [/apps:offline/, T('core.fr_tvapps_offline')],
   [/launcher:home/, T('core.fr_launcher_home')],
+  [/audio:old/, T('errors.audio_old')],
+  [/audio:/, T('errors.audio_refused')],
   [/launcher:play/, T('core.fr_launcher_play')],
   [/launcher:noplay/, T('core.fr_launcher_noplay')],
   [/launcher:self/, T('core.fr_launcher_self')],
@@ -553,7 +560,7 @@ function askSaid() {
     } }));
     const box = el('input', { maxLength: 280, spellcheck: false, placeholder: T('said.text') });
     const d = el('dialog', { className: 'ask' }, el('form', { className: 'card', onsubmit: (e) => { e.preventDefault(); d.returnValue = 'yes'; d.close(); } },
-      el('p', { textContent: T('said.title') }), el('div', { className: 'fchips', role: 'group' }, ...chips), box,
+      el('p', { textContent: T('said.title') }), el('div', { className: 'fchips wrap', role: 'group' }, ...chips), box,
       el('div', { className: 'acts' }, el('button', { type: 'button', textContent: T('common.cancel'), onclick: () => d.close() }),
         el('button', { type: 'submit', className: 'primary', textContent: T('said.send') }))));
     d.addEventListener('close', () => { d.remove(); done(d.returnValue === 'yes' ? { problem, text: box.value.trim() } : null); });
