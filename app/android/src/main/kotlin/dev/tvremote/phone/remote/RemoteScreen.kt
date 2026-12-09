@@ -32,6 +32,7 @@ import dev.tvremote.phone.picture.stopDrawing
 import dev.tvremote.phone.picture.toggleFloat
 import dev.tvremote.phone.scenes.voice
 import dev.tvremote.phone.ui.ACCENT
+import dev.tvremote.phone.ui.BG
 import dev.tvremote.phone.ui.BTN
 import dev.tvremote.phone.ui.CARD
 import dev.tvremote.phone.ui.DIM
