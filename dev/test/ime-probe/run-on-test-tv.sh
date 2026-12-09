@@ -56,15 +56,18 @@ python - "$tmp/ui.xml" <<'PY2'
 import sys, xml.etree.ElementTree as E
 assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="前你好🙂后" for n in E.parse(sys.argv[1]).iter("node"))
 PY2
-ad shell am force-stop dev.tvremote.probe
-ad shell am start -W -n dev.tvremote.probe/.FieldFixture --ez password true
-ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
-ad exec-out cat /data/local/tmp/tvr-focus-test.xml >"$tmp/ui.xml"
-python - "$tmp/ui.xml" <<'PY2'
-import sys, xml.etree.ElementTree as E
-assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("password")=="true" for n in E.parse(sys.argv[1]).iter("node")), "fixture is not a password field"
-PY2
-result=$(submit "" '不可写入' | tr -d '\r')
+ad shell am start -W -S -n dev.tvremote.probe/.FieldFixture --ez password true
+for attempt in {1..6}; do
+    if ad logcat -d -s 'TvrImeFixture:I' >"$tmp/fixture.log" && grep -Fq 'focused=true password=true' "$tmp/fixture.log"; then break; fi
+    sleep 1
+done
+grep -Fq 'focused=true password=true' "$tmp/fixture.log"
+result=''
+for attempt in {1..3}; do
+    result=$(submit "" '不可写入' | tr -d '\r')
+    [[ "$result" == not_started ]] || break
+    sleep 1
+done
 printf 'Password-field result: %s\n' "$result"
 [[ "$result" == blocked ]]
 echo 'Password field was left alone.'

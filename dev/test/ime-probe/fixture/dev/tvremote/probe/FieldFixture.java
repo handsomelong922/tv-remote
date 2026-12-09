@@ -23,5 +23,10 @@ public final class FieldFixture extends Activity {
         setContentView(layout);
         box.requestFocus();
         box.setSelection(1, 3);
+        box.post(() -> {
+            int variant = box.getInputType() & InputType.TYPE_MASK_VARIATION;
+            android.util.Log.i("TvrImeFixture", "focused=" + box.isFocused() + " password=" +
+                (variant == InputType.TYPE_TEXT_VARIATION_PASSWORD));
+        });
     }
 }
