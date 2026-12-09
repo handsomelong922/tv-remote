@@ -32,8 +32,27 @@ submit() {
     python -c 'import struct,sys; a,b=(t.encode() for t in sys.argv[1:3]);sys.stdout.buffer.write(struct.pack(">I",len(a))+a+struct.pack(">I",len(b))+b)' "$1" "$2" |
        ad shell -T 'CLASSPATH=/data/local/tmp/tvr-focused-text-probe.jar app_process / dev.tvremote.focused.FocusedText'
 }
+wait_fixture() {
+    for attempt in {1..12}; do
+        if ad shell dumpsys window windows >"$tmp/windows" &&
+            grep -E 'mCurrentFocus=.*dev\.tvremote\.probe' "$tmp/windows" >/dev/null; then return; fi
+        sleep 1
+    done
+    grep -E 'mCurrentFocus|mFocusedApp' "$tmp/windows" | tail -5 || true
+    return 1
+}
+needed() {
+    local result=''
+    for attempt in {1..4}; do
+        result=$(submit "$1" "$2" | tr -d '\r')
+        [[ "$result" == not_started ]] || break
+        sleep 1
+    done
+    printf '%s\n' "$result"
+}
 ad shell am start -W -n dev.tvremote.probe/.FieldFixture
-result=$(submit "" '中文,TV123!' | tr -d '\r')
+wait_fixture
+result=$(needed "" '中文,TV123!')
 printf 'Initial focused insertion: %s\n' "$result"
 [[ "$result" == inserted ]]
 ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
@@ -44,7 +63,7 @@ nodes=list(E.parse(sys.argv[1]).iter("node"))
 assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="前中文,TV123!后" for n in nodes), "focused value did not match"
 print("Android 9 confirmed mixed Unicode insertion preserved surrounding text.")
 PY
-result=$(submit '中文,TV123!' '你好🙂' | tr -d '\r')
+result=$(needed '中文,TV123!' '你好🙂')
 printf 'Expected-suffix replacement: %s\n' "$result"
 [[ "$result" == inserted ]]
 result=$(submit 'wrong suffix' 'X' | tr -d '\r')
@@ -57,6 +76,7 @@ import sys, xml.etree.ElementTree as E
 assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="前你好🙂后" for n in E.parse(sys.argv[1]).iter("node"))
 PY2
 ad shell am start -W -S -n dev.tvremote.probe/.FieldFixture --ez password true
+wait_fixture
 for attempt in {1..6}; do
     if ad logcat -d -s 'TvrImeFixture:I' >"$tmp/fixture.log" && grep -Fq 'focused=true password=true' "$tmp/fixture.log"; then break; fi
     sleep 1
