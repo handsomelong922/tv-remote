@@ -1,7 +1,6 @@
 package dev.tvremote.core.picture
 
 import dev.tvremote.core.adb.Adb
-import dev.tvremote.core.ontv.RemoteLabels
 import java.nio.ByteBuffer
 import java.util.concurrent.TimeUnit
 
@@ -22,7 +21,11 @@ internal object FocusedTextEdit {
         val packet = packet(previous, typed) ?: return FocusedTextResult.NOT_STARTED
         var attempted = false
         return try {
-            val jar = RemoteLabels.install(adb, bytes)
+            val jar = FocusedEditorInstall.verifiedPath(bytes,
+                { path -> readHelper(adb, path, bytes.size) },
+                { path, payload -> adb.put(path, payload) },
+                recent
+            )
             if (!recent()) return FocusedTextResult.NOT_STARTED
             adb.exec("CLASSPATH=$jar app_process / dev.tvremote.focused.FocusedText 2>/dev/null").use { stream ->
                 if (!recent()) return FocusedTextResult.NOT_STARTED
@@ -50,4 +53,12 @@ internal object FocusedTextEdit {
             if (attempted) FocusedTextResult.UNCONFIRMED else FocusedTextResult.NOT_STARTED
         }
     }
+    // A cache filename is not evidence that this Android 9 device received all the bytes.
+    private fun readHelper(adb: Adb, path: String, size: Int): ByteArray? {
+        val until = System.nanoTime() + TimeUnit.SECONDS.toNanos(2)
+        return adb.exec("cat $path 2>/dev/null").use { stream ->
+            FocusedEditorInstall.readExact(size, { TimeUnit.NANOSECONDS.toMillis(until - System.nanoTime()) }, stream::read)
+        }
+    }
+
 }

@@ -14,7 +14,11 @@ import dev.tvremote.core.remote.Remote
 
 internal fun MainActivity.sendText() {
     val raw = textBox.text.committedForTv() ?: return
-    if (live) typedLive(raw)  // Flush the last committed edit before the Enter action.
+    if (!focusedDelivery.ready) return
+    if (live) {
+        typedLive(raw)
+        if (!focusedDelivery.ready) return  // Don't submit an empty TV search or clear the phone's draft.
+    }
     basic?.let {                                                  // keys only: the text goes into the field that has the focus on the TV
         val f = (it as? Atv)?.takeIf { a -> a.hasField }          // the TV's own text field: the box holds all its text
         if (f != null) {
@@ -42,7 +46,12 @@ internal fun MainActivity.sendText() {
         clearBox()
     } else if (s.isNotEmpty()) {
         if (s.any { it > '\u007f' }) {
-            sendFocused(tv, "", s) { state -> if (state == FocusedTextResult.INSERTED && textBox.text.toString() == raw) textBox.setText("") }
+            val ticket = focusedDelivery.begin() ?: return
+            sendFocused(tv, "", s) { state ->
+                val confirmed = state == FocusedTextResult.INSERTED
+                if (focusedDelivery.finish(ticket, confirmed, state == FocusedTextResult.UNCONFIRMED) &&
+                    confirmed && textBox.text.toString() == raw) textBox.setText("")
+            }
         } else {
             tv.text(s)
             textBox.setText("")
@@ -61,6 +70,7 @@ internal fun MainActivity.setLive(on: Boolean) {
 }
 
 internal fun MainActivity.clearBox() {
+    focusedDelivery.reset()
     quiet = true
     textBox.setText("")
     quiet = false
@@ -69,8 +79,9 @@ internal fun MainActivity.clearBox() {
 
 /** Live typing: make the TV's text follow the box by deleting what changed at the end and typing the new end. */
 internal fun MainActivity.typedLive(raw: String) {
-    if (!live || quiet) return
+    if (!live || quiet || !focusedDelivery.ready) return
     val now = phoneTypingText(raw, onTv)
+    if (now == onTv) return
     basic?.let { r ->                                             // keys only: through the TV's keyboard service when the app uses it, as key presses otherwise
         val it = r as? Atv
         if (it == null) {                                             // LG / Samsung: their keyboard link takes the change
@@ -98,10 +109,17 @@ internal fun MainActivity.typedLive(raw: String) {
     val original = onTv
     val previous = original.substring(same)
     val typed = now.substring(same)
-    onTv = now
     if (previous.any { it > '\u007f' } || typed.any { it > '\u007f' }) {
-        sendFocused(tv, previous, typed) { state -> if (state == FocusedTextResult.NOT_STARTED && onTv == now) onTv = original }
+        val ticket = focusedDelivery.begin() ?: return
+        sendFocused(tv, previous, typed) { state ->
+            val confirmed = state == FocusedTextResult.INSERTED
+            if (focusedDelivery.finish(ticket, confirmed, state == FocusedTextResult.UNCONFIRMED) && confirmed) {
+                onTv = now
+                textBox.text.committedForTv()?.let { typedLive(it) }
+            }
+        }
     } else {
+        onTv = now
         repeat(original.codePointCount(same, original.length)) { tv.press(67) }
         if (typed.isNotEmpty()) tv.text(typed)
     }
@@ -136,7 +154,7 @@ internal fun MainActivity.fieldShown(f: Atv.Field?) {
     // The TV echo of the previous edit must not replace an active local Pinyin composition.
     if (f != null && f.text == onTv && textBox.text.committedForTv() == null) return
     quiet = true
-    if (f == null) { if (live) textBox.setText("") }              // nothing to mirror any more; with Send, the words wait
+    if (f == null) { focusedDelivery.reset(); if (live) textBox.setText("") }              // nothing to mirror any more; with Send, the words wait
     else {
         if (f.text != textBox.text.toString()) {                  // the same text: the caret stays where the person put it
             val fromEnd = textBox.text.length - textBox.selectionEnd  // changed on the TV: the caret keeps its place from the end

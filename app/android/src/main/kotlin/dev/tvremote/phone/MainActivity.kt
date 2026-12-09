@@ -277,6 +277,7 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     internal var askBox: () -> Unit = {}                              // the "Hỏi TV" box opened and focused (RemoteScreen.kt)
     internal lateinit var liveBtn: IconButton
     internal var live = false
+    internal val focusedDelivery = dev.tvremote.phone.remote.FocusedDeliveryGate()
     internal var onTv = ""                                             // what the TV has received from the box so far
     internal var quiet = false                                         // the box is being changed by the app, not typed in
 
