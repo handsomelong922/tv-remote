@@ -344,7 +344,6 @@ internal fun MainActivity.buildRemote() {
     val kbdBtn = icon("@keyboard", T("rkey.keyboard"), BTN)
     val moreBtn = icon("@more", T("remote.more_keys"), BTN)
     controls.addView(first)
-    quickPanel(first, power, mic, kbdBtn, moreBtn)
     val kbd = col()
     val ime = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
     val showKbd = { on: Boolean ->
@@ -362,45 +361,33 @@ internal fun MainActivity.buildRemote() {
     controls.addView(kbd)
     // The remote's middle, one of three: the arrows; a touchpad of keys (swipes become arrow keys, a tap is OK: lists, a pointer
     // that follows the arrows); the mouse pad (Air Mouse: a real pointer moved by the phone or the finger, for a browser, selecting
-    // text, dragging). One button under it says which and opens the choice of the three.
+    // text, dragging). More opens the choice of the three.
     val arrows = dpad()
     val tpad = touchpad()
     val mpad = airPad()
     val modes = listOf("arrows" to "@move|" + T("remote_screen.mid_arrows"), "touch" to "@hand|" + T("remote_screen.mid_touch"), "mouse" to "@mouse|" + T("rkey.air"))
-    val mode = button(modes[0].second, BTN)                       // the one in use, with its icon
-    mode.textSize = 13f; mode.setPadding(dp(12), 0, dp(12), 0); mode.minHeight = 0; mode.minimumHeight = 0
     val pick = { m: String, asked: Boolean ->
         arrows.visibility = if (m == "arrows") View.VISIBLE else View.GONE
         tpad.visibility = if (m == "touch") View.VISIBLE else View.GONE
         mpad.visibility = if (m == "mouse") View.VISIBLE else View.GONE
-        mode.setLabel(modes.first { it.first == m }.second + "  ▾")
         airBtn?.setOn(m == "mouse", 16)
         prefs.edit().putString("mid", m).apply()
         airStart(m)                                                   // the gyroscope only while the mouse pad is shown
         val pad = if (m == "mouse") mpad else if (m == "touch") tpad else null
-        if (asked && pad != null) pad.post {                         // just switched on: the whole pad in sight, its chooser under it too
+        if (asked && pad != null) pad.post {                         // just switched on: the whole pad in sight
             val sv = pad.parent?.parent as? ScrollView ?: return@post
-            sv.smoothScrollTo(0, pad.top - maxOf(0, (sv.height - pad.height - dp(60)) / 2))
+            sv.smoothScrollTo(0, pad.top - maxOf(0, (sv.height - pad.height) / 2))
         }
     }
     airPick = { m -> pick(if (m == airMode()) "arrows" else m, true) }
     pick(prefs.getString("mid", null) ?: if (prefs.getBoolean("pad", false)) "touch" else "arrows", false)   // "pad": the old touchpad switch
-    mode.setOnClickListener {
+    quickPanel(first, power, mic, kbdBtn, moreBtn) {
         val subs = listOf(T("remote_screen.mid_arrows_sub"), T("remote_screen.mid_touch_sub"), T("remote_screen.mid_mouse_sub"))
         menu(T("remote_screen.mid_title"), modes.indexOfFirst { it.first == airMode() }, modes.mapIndexed { i, (m, t) ->
             Triple(t, subs[i]) { if (m == "mouse" && !airCan()) say(T("air.needs_adb"), true); pick(m, true) }
         })
     }
     controls.addView(remoteRow("nav", 0, 52, 0), gap(10)) // Keep navigation together; place the thumb controls below it.
-    controls.addView(arrows, gap(16))
-    controls.addView(tpad, LinearLayout.LayoutParams(-1, dp(250)).also { it.topMargin = dp(16) })
-    controls.addView(mpad, LinearLayout.LayoutParams(-1, dp(280)).also { it.topMargin = dp(16) })
-    val chips = LinearLayout(this)
-    chips.addView(mode, LinearLayout.LayoutParams(-2, dp(36)))
-    val sp2 = LinearLayout.LayoutParams(-2, -2)
-    sp2.gravity = Gravity.CENTER_HORIZONTAL
-    sp2.topMargin = dp(8)
-    controls.addView(chips, sp2)
     // the same rows, in the same order, as the two web remotes: remote.json
     // Volume on the left, channels on the right, each one tall bar for the thumb; the media keys between them.
     // The same block, in the same order, as the two web remotes.
@@ -413,7 +400,10 @@ internal fun MainActivity.buildRemote() {
     mp.rightMargin = dp(10)
     cluster.addView(mid, mp)
     cluster.addView(pill(T("remote.ch_2"), "@up", 166, T("remote_screen.channel_up"), "@down", 167, T("remote_screen.channel_down")), LinearLayout.LayoutParams(0, -1, 1f))
-    foldedMedia(controls, cluster)
+    controls.addView(cluster, gap(12))
+    controls.addView(arrows, gap(16))
+    controls.addView(tpad, LinearLayout.LayoutParams(-1, dp(250)).also { it.topMargin = dp(16) })
+    controls.addView(mpad, LinearLayout.LayoutParams(-1, dp(280)).also { it.topMargin = dp(16) })
 
     val line = LinearLayout(this)
     liveBtn = icon("@zap", T("remote_screen.live_typing"), BTN)    // lit while on (Typing.kt)
@@ -429,14 +419,7 @@ internal fun MainActivity.buildRemote() {
         sendText()
         true
     }
-    textBox.addTextChangedListener(object : android.text.TextWatcher {
-        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        override fun afterTextChanged(s: android.text.Editable?) {
-            if (!quiet && !s.isNullOrEmpty()) kbdWatch.typedByPerson()    // then the TV's keyboard going away must not take the box with it
-            typedLive(s.toString())
-        }
-    })
+    watchCommittedTyping()
     line.addView(textBox, LinearLayout.LayoutParams(0, dp(48), 1f))
     val send = icon("@send", T("notify.send"), ACCENT)
     send.setOnClickListener { sendText() }
@@ -702,7 +685,8 @@ internal fun MainActivity.touchpad(): View {
             MotionEvent.ACTION_POINTER_DOWN -> fingers = maxOf(fingers, e.pointerCount)
             MotionEvent.ACTION_MOVE -> if (fingers == 1 && live()) {
                 while (Math.abs(e.x - ax) >= step) { val right = e.x > ax; press(if (right) 22 else 21); ax += if (right) step else -step; moved = true }
-                while (Math.abs(e.y - ay) >= step) { val down = e.y > ay; press(if (down) 20 else 19); ay += if (down) step else -step; moved = true }
+                // Move focus opposite the swipe so the list itself follows the finger.
+                while (Math.abs(e.y - ay) >= step) { val fingerDown = e.y > ay; press(if (fingerDown) 19 else 20); ay += if (fingerDown) step else -step; moved = true }
             }
             MotionEvent.ACTION_UP -> if (!moved && live() && e.eventTime - downAt < 400) {
                 press(if (fingers >= 2) 4 else 23)

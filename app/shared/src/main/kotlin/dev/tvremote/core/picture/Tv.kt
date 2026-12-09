@@ -911,6 +911,33 @@ class Tv(
         }
     }
 
+    /** Run a direct edit in the same queue as keys; a picture session can carry both. */
+    fun focusedText(previous: String, typed: String, helper: () -> ByteArray, done: (FocusedTextResult) -> Unit) {
+        val source = this
+        val endpoint = carrier?.takeIf { it.control != null && !it.stopped } ?: this
+        val requested = System.nanoTime()
+        fun current() = !source.stopped && !endpoint.stopped &&
+            System.nanoTime() - requested < java.util.concurrent.TimeUnit.SECONDS.toNanos(8)
+        try {
+            endpoint.io.submit {
+                if (!current()) { done(FocusedTextResult.NOT_STARTED); return@submit }
+                val result = try {
+                    FocusedTextEdit.apply(endpoint.adb(), helper(), previous, typed, ::current)
+                } catch (e: Exception) { FocusedTextResult.NOT_STARTED }
+                if (result == FocusedTextResult.NOT_STARTED && previous.isEmpty() && current()) {
+                    // The helper did not attempt a write. On unsupported TVs retain their ordinary paste path.
+                    val c = endpoint.control
+                    if (c != null) try {
+                        c.write(ControlTyping.text(typed))
+                        done(FocusedTextResult.UNCONFIRMED)
+                        return@submit
+                    } catch (ignored: IOException) { }
+                }
+                done(result)
+            }
+        } catch (e: java.util.concurrent.RejectedExecutionException) { done(FocusedTextResult.NOT_STARTED) }
+    }
+
     /** action: 0 down, 1 up. */
     fun key(action: Int, code: Int, repeat: Int, meta: Int) {
         send(ByteBuffer.allocate(14).put(0.toByte()).put(action.toByte()).putInt(code).putInt(repeat).putInt(meta).array())

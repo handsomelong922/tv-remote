@@ -70,6 +70,16 @@ class AtvFieldTest {
         assertTrue(keys().isEmpty())
     }
 
+    @Test fun hanAndMixedTextUseTheTvKeyboardServiceWithoutClipboardOrKeys() {
+        inject("com.app", 5, status(9, ""))
+        show(9, "")
+        val mixed = "你好,TV123!𠀀🙂"
+        atv.type(0, mixed, false)
+        assertEquals(listOf<Any>(5L, 9L, mixed, mixed.length.toLong()), sent.mapNotNull { edit(it) }.single())
+        assertEquals(mixed, atv.currentField!!.text)
+        assertTrue(keys().isEmpty())
+    }
+
     @Test fun deletingIsBackspaceKeys() {
         show(1, "a")
         atv.type(1, "", false)

@@ -60,3 +60,35 @@ dependencies {
 }
 
 tasks.withType<Test>().configureEach { inputs.file("../shared/web/remote.json") }   // read from disk: a changed file runs the tests again
+
+// Phone-only ADB text fallback, isolated from the stock TV helper and never installed as an app.
+val focusedEditClasses by tasks.registering(JavaCompile::class) {
+    source = fileTree("src/focusedEdit/java") { include("**/*.java") }
+    classpath = files()
+    options.bootstrapClasspath = files(android.bootClasspath)
+    sourceCompatibility = "1.8"
+    targetCompatibility = "1.8"
+    options.compilerArgs.add("-Xlint:-options")
+    destinationDirectory.set(layout.buildDirectory.dir("focusedEdit/classes"))
+}
+val focusedEditAssets = layout.buildDirectory.dir("generated/assets/focusedEdit")
+val focusedEditJar by tasks.registering {
+    dependsOn(focusedEditClasses)
+    val classes = focusedEditClasses.flatMap { it.destinationDirectory }
+    inputs.dir(classes)
+    outputs.file(focusedEditAssets.map { it.file("tvr-focused-edit.jar") })
+    doLast {
+        val exe = if ("win" in System.getProperty("os.name").lowercase()) "d8.bat" else "d8"
+        val d8 = android.sdkDirectory.resolve("build-tools/${android.buildToolsVersion}/$exe")
+        val out = focusedEditAssets.get().file("tvr-focused-edit.jar").asFile
+        out.parentFile.mkdirs()
+        val inputs = classes.get().asFile.walk().filter { it.isFile && it.extension == "class" }.map { it.path }.sorted().toList()
+        out.delete()
+        val tool = ProcessBuilder(listOf(d8.path, "--release", "--min-api", "21", "--lib", android.bootClasspath.first().path,
+            "--output", out.path) + inputs).redirectErrorStream(true).start()
+        val log = tool.inputStream.bufferedReader().readText()
+        check(tool.waitFor() == 0) { "d8 focused-edit: $log" }
+    }
+}
+android.sourceSets["main"].assets.srcDir(focusedEditAssets)
+tasks.named("preBuild") { dependsOn(focusedEditJar) }

@@ -22,14 +22,13 @@ import dev.tvremote.phone.ui.row
 import dev.tvremote.phone.ui.setOn
 
 private const val SHORTCUT_PREF = "forkRemoteShortcuts"
-private const val MEDIA_PREF = "forkMediaExpanded"
 
 private fun MainActivity.shortcutWords(): Context =
     createConfigurationContext(Configuration(resources.configuration).apply { setLocale(Langs.locale(Words.lang)) })
 
 /** Uses the same remote.json entries, capability checks, and original button actions as the stock phone remote. */
 internal fun MainActivity.quickPanel(
-    topRow: LinearLayout, power: IconButton, mic: IconButton, keyboard: IconButton, toggle: IconButton
+    topRow: LinearLayout, power: IconButton, mic: IconButton, keyboard: IconButton, toggle: IconButton, openControlMode: () -> Unit
 ) {
     val spec = remoteSpec()
     val builtIn = linkedMapOf("power" to ("power" to power), "voice" to ("mic" to mic), "keyboard" to ("keyboard" to keyboard))
@@ -115,8 +114,7 @@ internal fun MainActivity.quickPanel(
             .setPositiveButton(words.getString(R.string.fork_shortcuts_edit)) { _, _ -> ui.post { editor() } }
             .setOnDismissListener { toggle.setOn(false, 16) }.create()
         greyRows()
-        val rows = listOf(state.top).filter { it.isNotEmpty() } + state.more.chunked(4)
-        rows.forEach { ids ->
+        state.more.chunked(4).forEach { ids ->
             val line = LinearLayout(this).apply { weightSum = 4f }
             for ((i, id) in ids.withIndex()) {
                 val original = buttons.getValue(id)
@@ -135,32 +133,14 @@ internal fun MainActivity.quickPanel(
             }
             body.addView(captioned(line), gap(8))
         }
+        body.addView(row("@mouse|" + T("remote_screen.mid_title")) {
+            popup.dismiss()
+            ui.post { if (!isFinishing && host != null) openControlMode() }
+        }, gap(8))
         popup.setCanceledOnTouchOutside(true)
         toggle.setOn(true, 16)
         popup.show()
         popup.window?.setDimAmount(0.13f)
     }
     redrawTop()
-}
-
-/** The media/volume/channel block stays under the touchpad, and only opens when asked. */
-internal fun MainActivity.foldedMedia(controls: LinearLayout, cluster: View) {
-    val words = shortcutWords()
-    fun show(open: Boolean, button: IconButton) {
-        cluster.visibility = if (open) View.VISIBLE else View.GONE
-        val label = words.getString(if (open) R.string.fork_shortcuts_less_media else R.string.fork_shortcuts_more_media)
-        button.setIcon(if (open) "@up" else "@down", button.currentTextColor)
-        button.contentDescription = label
-        button.caption = label
-        button.setOn(open, 16)
-    }
-    val button = icon("@down", "", BTN)
-    show(prefs.getBoolean(MEDIA_PREF, false), button)
-    button.setOnClickListener {
-        val open = cluster.visibility != View.VISIBLE
-        show(open, button)
-        prefs.edit().putBoolean(MEDIA_PREF, open).apply()
-    }
-    controls.addView(button, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(10) })
-    controls.addView(cluster, gap(8))
 }

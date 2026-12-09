@@ -15,7 +15,6 @@
   "fork_shortcuts_edit": "自定义快捷键",
   "fork_shortcuts_hint": "点选按键来调整顺序或位置。顶部最多三个快捷键，「更多」始终保留。",
   "fork_shortcuts_reset": "恢复默认",
-  "fork_shortcuts_less_media": "收起媒体按键",
-  "fork_shortcuts_more_media": "展开媒体按键",
-  "fork_shortcuts_swap": "与「%1$s」交换"
+  "fork_shortcuts_swap": "与「%1$s」交换",
+  "fork_focused_text_unconfirmed": "未能确认电视已收到文字，请先查看电视输入框再重试。"
 }

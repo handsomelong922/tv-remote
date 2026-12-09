@@ -15,7 +15,6 @@
   "fork_shortcuts_edit": "تعديل الاختصارات",
   "fork_shortcuts_hint": "اضغط على اختصار لنقله أو إخفائه. يمكنك تثبيت ثلاثة اختصارات في الأعلى. يبقى زر المزيد ظاهرًا دائمًا.",
   "fork_shortcuts_reset": "استعادة الإعدادات الأصلية",
-  "fork_shortcuts_less_media": "إخفاء أزرار الوسائط",
-  "fork_shortcuts_more_media": "عرض أزرار الوسائط",
-  "fork_shortcuts_swap": "بدّل مع %1$s"
+  "fork_shortcuts_swap": "بدّل مع %1$s",
+  "fork_focused_text_unconfirmed": "تعذّر تأكيد وصول النص. تحقّق من حقل التلفزيون قبل إعادة المحاولة."
 }

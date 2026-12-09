@@ -15,7 +15,6 @@
   "fork_shortcuts_edit": "Modifier les raccourcis",
   "fork_shortcuts_hint": "Touchez un raccourci pour le déplacer ou le masquer. Épinglez jusqu’à trois raccourcis en haut. Le bouton Plus reste visible.",
   "fork_shortcuts_reset": "Rétablir les réglages par défaut",
-  "fork_shortcuts_less_media": "Masquer les commandes multimédias",
-  "fork_shortcuts_more_media": "Afficher les commandes multimédias",
-  "fork_shortcuts_swap": "Échanger avec %1$s"
+  "fork_shortcuts_swap": "Échanger avec %1$s",
+  "fork_focused_text_unconfirmed": "Le texte n’a pas pu être confirmé. Vérifiez le champ sur le téléviseur avant de réessayer."
 }

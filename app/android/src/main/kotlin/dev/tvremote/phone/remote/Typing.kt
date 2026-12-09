@@ -1,6 +1,9 @@
 package dev.tvremote.phone.remote
 
 import dev.tvremote.phone.MainActivity
+import dev.tvremote.phone.media.say
+import dev.tvremote.core.picture.FocusedTextResult
+import dev.tvremote.core.picture.Tv
 import dev.tvremote.phone.ui.setOn
 
 import dev.tvremote.core.T
@@ -10,7 +13,8 @@ import dev.tvremote.core.remote.Remote
 // The text box: type then send, or live (the TV follows every letter); with or without ADB.
 
 internal fun MainActivity.sendText() {
-    val raw = textBox.text.toString()
+    val raw = textBox.text.committedForTv() ?: return
+    if (live) typedLive(raw)  // Flush the last committed edit before the Enter action.
     basic?.let {                                                  // keys only: the text goes into the field that has the focus on the TV
         val f = (it as? Atv)?.takeIf { a -> a.hasField }          // the TV's own text field: the box holds all its text
         if (f != null) {
@@ -37,8 +41,12 @@ internal fun MainActivity.sendText() {
         tv.press(66)
         clearBox()
     } else if (s.isNotEmpty()) {
-        tv.text(s)
-        textBox.setText("")
+        if (s.any { it > '\u007f' }) {
+            sendFocused(tv, "", s) { state -> if (state == FocusedTextResult.INSERTED && textBox.text.toString() == raw) textBox.setText("") }
+        } else {
+            tv.text(s)
+            textBox.setText("")
+        }
     }
 }
 
@@ -87,9 +95,31 @@ internal fun MainActivity.typedLive(raw: String) {
     var same = 0
     while (same < onTv.length && same < now.length && onTv[same] == now[same]) same++
     if (same > 0 && Character.isHighSurrogate(onTv[same - 1])) same--
-    repeat(onTv.codePointCount(same, onTv.length)) { tv.press(67) }
-    if (now.length > same) tv.text(now.substring(same))
+    val original = onTv
+    val previous = original.substring(same)
+    val typed = now.substring(same)
     onTv = now
+    if (previous.any { it > '\u007f' } || typed.any { it > '\u007f' }) {
+        sendFocused(tv, previous, typed) { state -> if (state == FocusedTextResult.NOT_STARTED && onTv == now) onTv = original }
+    } else {
+        repeat(original.codePointCount(same, original.length)) { tv.press(67) }
+        if (typed.isNotEmpty()) tv.text(typed)
+    }
+}
+
+/** Used only for phone-supplied, committed Unicode when there is no compatible direct IME field. */
+private fun MainActivity.sendFocused(tv: Tv, previous: String, typed: String, result: (FocusedTextResult) -> Unit) {
+    tv.focusedText(previous, typed, { assets.open("tvr-focused-edit.jar").use { it.readBytes() } }) { state ->
+        ui.post {
+            if (isFinishing || this.tv !== tv) return@post
+            if (state != FocusedTextResult.INSERTED) {
+                val lang = dev.tvremote.i18n.Langs.locale(dev.tvremote.core.Words.lang)
+                val localized = createConfigurationContext(android.content.res.Configuration(resources.configuration).apply { setLocale(lang) })
+                say(localized.getString(dev.tvremote.phone.R.string.fork_focused_text_unconfirmed), true)
+            }
+            result(state)
+        }
+    }
 }
 
 /** The TV's field gets the box's change: Backspaces back to where it differs, then the rest typed (#31). */
@@ -103,6 +133,8 @@ private fun MainActivity.fieldEdit(f: Atv, now: String) {
 
 /** The TV's text field appeared, changed or went (Atv.onField): the box starts with what is in it, with its label as the hint. */
 internal fun MainActivity.fieldShown(f: Atv.Field?) {
+    // The TV echo of the previous edit must not replace an active local Pinyin composition.
+    if (f != null && f.text == onTv && textBox.text.committedForTv() == null) return
     quiet = true
     if (f == null) { if (live) textBox.setText("") }              // nothing to mirror any more; with Send, the words wait
     else {

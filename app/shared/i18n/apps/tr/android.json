@@ -15,7 +15,6 @@
   "fork_shortcuts_edit": "Kısayolları düzenle",
   "fork_shortcuts_hint": "Taşımak veya gizlemek için bir kısayola dokun. Üste en fazla üç kısayol sabitleyebilirsin. Diğer düğmesi her zaman görünür.",
   "fork_shortcuts_reset": "Varsayılanları geri yükle",
-  "fork_shortcuts_less_media": "Medya tuşlarını gizle",
-  "fork_shortcuts_more_media": "Medya tuşlarını göster",
-  "fork_shortcuts_swap": "%1$s ile yer değiştir"
+  "fork_shortcuts_swap": "%1$s ile yer değiştir",
+  "fork_focused_text_unconfirmed": "Metnin TV’ye ulaştığı doğrulanamadı. Tekrar denemeden önce TV’deki alanı kontrol et."
 }

@@ -54,7 +54,7 @@ jobs:
           for name in modules:
               assert set(load(p/'apps/en'/name)) == set(load(p/'apps/zh'/name)), f'Chinese key mismatch: {name}'
           PY
-          node --test app/shared/tests/{i18n,remote,checklist,setup_offer}.test.js
+          node --test app/shared/tests/{i18n,remote,checklist,setup_offer,fork_phone_remote}.test.js
       - name: Build unsigned Release only
         run: |
           set -euo pipefail
@@ -81,7 +81,7 @@ jobs:
           for tool in aapt aapt2 apksigner zipalign; do test -x "$bt/$tool"; done
           # Leave upstream's VERSION file untouched; later upstream versions still win.
           upstream_version=$(cat app/android/VERSION)
-          floor="0.59.4"
+          floor="0.59.5"
           export VERSION_NAME=$(printf '%s\n' "$upstream_version" "$floor" | sort -V | tail -1)
           # Upstream JVM benchmarks locate their git-ignored per-runner baseline under dev/perf.
           mkdir -p dev/perf/.local
@@ -165,6 +165,7 @@ jobs:
           grep -qx zh "$RUNNER_TEMP/configurations.txt"
           unzip -Z1 unsigned/tv-remote.apk > "$RUNNER_TEMP/entries.txt"
           grep -qx 'assets/i18n/zh.json' "$RUNNER_TEMP/entries.txt"
+          grep -qx 'assets/tvr-focused-edit.jar' "$RUNNER_TEMP/entries.txt"
       - name: Sign and verify with the fixed fork certificate
         env:
           KEYSTORE_B64: ${{ secrets.FORK_RELEASE_KEYSTORE_B64 }}

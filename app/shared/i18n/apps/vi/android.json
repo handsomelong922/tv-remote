@@ -15,7 +15,6 @@
   "fork_shortcuts_edit": "Sửa phím tắt",
   "fork_shortcuts_hint": "Chạm vào phím tắt để đổi chỗ hoặc ẩn. Ghim tối đa ba phím lên hàng trên. Nút Thêm luôn hiện.",
   "fork_shortcuts_reset": "Khôi phục mặc định",
-  "fork_shortcuts_less_media": "Thu gọn phím phát và âm lượng",
-  "fork_shortcuts_more_media": "Hiện phím phát và âm lượng",
-  "fork_shortcuts_swap": "Đổi chỗ với %1$s"
+  "fork_shortcuts_swap": "Đổi chỗ với %1$s",
+  "fork_focused_text_unconfirmed": "Chưa xác nhận TV đã nhận chữ. Hãy xem ô nhập trên TV trước khi thử lại."
 }

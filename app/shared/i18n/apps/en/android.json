@@ -15,7 +15,6 @@
   "fork_shortcuts_edit": "Edit shortcuts",
   "fork_shortcuts_hint": "Tap a shortcut to move or hide it. Pin up to three to the top row. More always stays visible.",
   "fork_shortcuts_reset": "Restore defaults",
-  "fork_shortcuts_less_media": "Hide media controls",
-  "fork_shortcuts_more_media": "Show media controls",
-  "fork_shortcuts_swap": "Swap with %1$s"
+  "fork_shortcuts_swap": "Swap with %1$s",
+  "fork_focused_text_unconfirmed": "Could not confirm the text reached the TV. Check the TV field before trying again."
 }
