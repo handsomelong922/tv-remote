@@ -121,7 +121,7 @@ class PinActivity : Activity() {
             val now = System.currentTimeMillis()
             val open = if (homeUnlock) !Rules.hasCode(o) || HomeControl.homeOpenUntil > now
                 else if (kidsOff) !Rules.kidsMode(o)
-                else if (total) Rules.unlockUntil(o, now) > 0 || (Rules.totalLeftSec(o, try { stats.today(now, true).first } catch (e: Exception) { JSONObject() }, Kids.free(this@PinActivity, now), now) ?: 1L) > 0
+                else if (total) Rules.unlockUntil(o, now) > 0 || (Rules.totalLeftSec(o, try { stats.today(now, true).first } catch (e: Exception) { JSONObject() }, Kids.free(this@PinActivity, now), now) { from -> try { stats.since(from, now, true).first } catch (e: Exception) { JSONObject() } } ?: 1L) > 0
                 else if (grant > 0) Rules.unlockUntil(o, now) > 0
                 else if (pkg == packageName) !Rules.hasCode(o)             // TV Setup's rule screens: free for kids mode, never without the code
                 else !Rules.needsPin(o, pkg, now, Kids.free(this@PinActivity, now))
@@ -183,8 +183,8 @@ class PinActivity : Activity() {
             Lockout.right(this)
             RemoteService.unlocked(how, pkg)
             if (homeUnlock) { HomeControl.homeOpenUntil = System.currentTimeMillis() + HomeControl.HOME_OPEN_MIN * 60_000L; showing = null; finish(); return }
-            if (kidsOff) { Rules.change(this, JSONObject().put("do", "kids").put("mode", "list")); showing = null; finish(); return }
-            if (total || grant > 0) Rules.change(this, JSONObject().put("do", "unlock").put("minutes", if (grant > 0) grant else TOTAL_UNLOCK_MIN)) else Guard.unlock(pkg)
+            if (kidsOff) { Rules.changeActive(this, JSONObject().put("do", "kids").put("mode", "list")); showing = null; finish(); return }
+            if (total || grant > 0) Rules.changeActive(this, JSONObject().put("do", "unlock").put("minutes", if (grant > 0) grant else TOTAL_UNLOCK_MIN)) else Guard.unlock(pkg)
             showing = null
             finish()
             return
@@ -218,6 +218,7 @@ class PinActivity : Activity() {
 
     private fun home() {
         showing = null
+        if (homeUnlock) { finish(); return }                        // TV Home's own lock (a kids home above all): back to the screen it was opened from, never the system's home (a way out for a child)
         try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { }
         finish()
     }

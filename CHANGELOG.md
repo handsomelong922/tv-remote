@@ -5,6 +5,42 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
 ## Unreleased
+
+- TV Home widgets get "OK opens" (issue #44): OK on a widget can open an app you pick (say your own weather app) instead of its own screen or menu; hold OK or Menu still opens the widget's menu. Set it in the widget's ⚙ on the TV or from the phone or computer app (not on Recently opened or Now playing, whose OK acts on what is inside them).
+- TV Home's weather map follows the weather widget's unit: °F shows °F and mph (issue #44); it was always °C and km/h.
+
+## 0.62.2 - 2026-12-08
+
+Web 0.62.2 · Phone app 0.59.2 · TV app 0.60.2 · TV Home 0.37.2 · TV Channels 0.27.1 · TV Games 0.27.1 · TV Apps 0.11.1
+
+- The TV's own Manage page (Files tab): "Send files from a phone" sits beside the file pickers most TVs cannot use; one scan opens the Files upload in the folder the TV shows, through a one-time invite. An APK sent there installs from the list.
+- Optimize TV knows China-market TVs better (Coocaa, Skyworth, TCL/FFalcon, Xiaomi, Hisense/Vidda, XGIMI, Formovie, OnePlus): 15 more safe suggestions and 12 more never-disable patterns from GenTV's device reports (MIT).
+- Guide, Turn on ADB by hand: steps for China-market TVs by brand and model (Xiaomi PatchWall, TCL/FFalcon, Coocaa, Skyworth, Hisense/Vidda).
+- Chinese (简体中文) is a new UI language for every app and the web page: `app/shared/i18n/zh.json` and `app/shared/i18n/apps/zh/`, picked in Settings > Language (or shown automatically on a Chinese-language phone, computer or TV).
+
+## 0.62.1 - 2026-12-08
+
+Web 0.62.1 · Phone app 0.59.1 · TV app 0.60.1 · TV Home 0.37.1 · TV Channels 0.27.0 · TV Games 0.27.0 · TV Apps 0.11.0
+- Move to a new TV and Copy settings carry every TV Home profile's home screen (look, apps, folders, widgets) as well as its limits, matched by name; a profile the new TV lacks is made (5 at most), QR codes and own photos stay behind. An older TV Home restores the main home only and says so (needs the next TV Home).
+- Move to a new TV: the backup file keeps each TV Home profile's own limits and locks; restoring puts them on the profile of the same name (one the new TV lacks is named, main is never touched). The Auto tab's For row marks a limited profile with a lock.
+- TV Home profiles each get their own limits (app limits, schedules, locks, kids mode, total time, bedtime, volume): the Auto tab shows a For chip row when the TV has two profiles or more, and a profile with no limit is not limited; the PIN and the sleep timer stay shared.
+- TV picture: Full screen where the browser refuses it (a WebView, a page in a frame) now fills the page instead of doing nothing; ✕ or Esc leaves.
+- TV Home: Look → Widget height (Compact / Normal / Tall) and Space between apps (Tight / Normal / Wide), so the second row of apps fits under the widgets, issue #45.
+- TV Home: profiles, a home screen of its own for each person (adults, kids): a button in the top bar switches, each profile has its own limits (set in TV Setup, Auto tab): a limited profile shows a lock, asks the PIN to leave it or change it, and can show only the apps you pick, issue #46.
+- TV Home: the weather widget can show °F (its ⚙ → Temperature unit), issue #44.
+- TV Home: pinning a link from the phone or computer works while another app is playing (it failed with "could not pin this link").
+- TV Home: "Opens with" lists every app that takes the link (SmartTube, TizenTube…), also on TVs where YouTube is set to always open them.
+
+- Kids mode → Total TV time: time windows, each with its own most minutes (06:00–12:00 at most 1 h, 17:00–21:00 at most 2 h); outside them no limit (needs TV Setup 0.60.1)
+- Health → Sleep: tap a day to see when the TV was turned on and off, and for how long
+- TV Home: the photo frame reads its photos again a minute later when none could be read (after a power cut the TV's storage can come after Home), instead of staying empty until photos are added again (#32)
+- TV Home: the photo frame's and the tiles' own pictures are kept in TV Home's own storage, out of reach of other apps' cleaners; photos lost at power cuts on a Xiaomi TV (#32)
+
+## 0.62.0 - 2026-12-06
+
+Web 0.62.0 · Phone app 0.59.0 · TV app 0.60.0 · TV Home 0.37.0 · TV Channels 0.27.0 · TV Games 0.27.0 · TV Apps 0.11.0
+- Phone app: a saved TV that got a new address on the same Wi-Fi is found again by itself; while away from home, TVs that cannot be reached from there are not tried (#40, by StevenE)
+- Files: 📤 Send to other TVs: a file or folder goes straight from this TV to the saved TVs you tick, all at once, into the same folder, with progress and Stop (phone and computer apps)
 - Several TVs: 📤 Copy apps from one TV to the others (each app read once, then installed on each TV, with progress and Stop); Install APK also takes a 💾 .tar backup
 - Apps: a backup (💾 .tar) restores again, here or on another TV; every backup began with an error line from the TV and was refused as "not a backup"
 - Several TVs: the app list opens as soon as one TV answers and grows as the others do (a TV that is off no longer holds the rest back); the asking box names the TVs still waited for and has Cancel. On the computer, each TV's row shows as it answers

@@ -1,6 +1,6 @@
 # App, volume and memory limits
 
-1. Tab **⏰ Automation → ⏳ Daily app limits**.
+1. Tab **⏰ Auto → ⏳ Daily app limits**.
 2. Tap **Add an app limit**, pick the app and minutes per day (30 min to 4 h).
 3. When time is up the TV warns, then closes that app.
 4. **+30 min** gives the app 30 more minutes today; **Reset** takes them back.
@@ -16,3 +16,7 @@
 > 💡 The app could not be closed (ADB is off, or TV Setup can’t connect)? It says so once and tries again; the “app closed” alert is not sent by mistake.
 
 > 💡 A home screen (TV Home, the TV's own) cannot get a limit: closing it only opens it again.
+
+> 💡 Some hours only: **＋ Add a time window** on the **📺 Total TV time** card (Kids mode) (e.g. 6:00–12:00, at most 1 hour). Outside windows, no limit.
+
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.

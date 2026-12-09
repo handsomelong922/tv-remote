@@ -48,6 +48,14 @@ class HomeConfigTest {
         for (p in listOf("top", "left", "right")) assertEquals(p, HomeConfig.clean(JSONObject().put("wplace", p)).getString("wplace"))
         assertEquals("top", HomeConfig.clean(JSONObject().put("wplace", "middle")).getString("wplace"))
         assertEquals(true, "wplace" in HomeConfig.THEME_KEYS)
+        // widget height and tile spacing (issue #45): missing / unknown = today's layout
+        assertEquals("normal", HomeConfig.clean(JSONObject()).getString("wheight"))
+        assertEquals("normal", HomeConfig.clean(JSONObject()).getString("tgap"))
+        for (p in listOf("compact", "tall")) assertEquals(p, HomeConfig.clean(JSONObject().put("wheight", p)).getString("wheight"))
+        for (p in listOf("tight", "wide")) assertEquals(p, HomeConfig.clean(JSONObject().put("tgap", p)).getString("tgap"))
+        assertEquals("normal", HomeConfig.clean(JSONObject().put("wheight", "huge")).getString("wheight"))
+        assertEquals("normal", HomeConfig.clean(JSONObject().put("tgap", 7)).getString("tgap"))
+        assertEquals(1f, HomeConfig.wheightScale(null)); assertEquals(32, HomeConfig.tgapDp(null))
     }
 
     @Test fun sideColumnPacking() {
@@ -164,7 +172,7 @@ class HomeConfigTest {
     }
 
     @Test fun frameWidgetPhotosAndInterval() {
-        assertEquals(listOf("size", "every"), HomeConfig.options("frame").map { it.id })
+        assertEquals(listOf("size", "every", "open"), HomeConfig.options("frame").map { it.id })
         assertEquals("s30", HomeConfig.optValue(JSONObject(), "frame", "every"))                  // 30 s until chosen
         assertEquals("big", HomeConfig.defaultSize("frame"))
         assertTrue("frame" in HomeConfig.WIDGETS && "frame" in HomeConfig.schema().keys().asSequence().toList())
@@ -238,16 +246,49 @@ class HomeConfigTest {
         for (k in HomeConfig.WIDGETS) assertEquals("size", s.getJSONArray(k).getJSONObject(0).getString("id"))   // every card has a size, in "wsize"
         assertEquals("wsize", s.getJSONArray("clock").getJSONObject(0).getString("store"))
         val clock = s.getJSONArray("clock")
-        assertEquals(listOf("size", "zone", "face", "theme", "look"), List(clock.length()) { clock.getJSONObject(it).getString("id") })
+        assertEquals(listOf("size", "zone", "face", "theme", "look", "open"), List(clock.length()) { clock.getJSONObject(it).getString("id") })
         val face = clock.getJSONObject(2)
         assertEquals("classic", face.getString("default")); assertEquals("home.o_face", face.getString("label"))
         assertEquals(listOf("classic", "minimal", "roman", "modern", "digital"), List(5) { face.getJSONArray("values").getJSONObject(it).getString("id") })
         assertEquals("home.ov_minimal", face.getJSONArray("values").getJSONObject(1).getString("w"))
-        assertEquals(3, s.getJSONArray("calendar").length())                                  // size + look + layout (month / date)
+        assertEquals(4, s.getJSONArray("calendar").length())                                  // size + look + layout (month / date) + OK opens
         for (k in HomeConfig.WIDGETS - "frame") assertEquals(k != "clock", HomeConfig.options(k).first { it.id == "look" }.values.contains("tonal"))   // every card has a look, all but the clock a tonal one
         assertTrue(HomeConfig.options("frame").none { it.id == "look" })                     // the photo frame is the photo: no glass or tonal look
         assertEquals("look", s.getJSONArray("weather").getJSONObject(1).getString("id"))
         for (k in HomeConfig.WIDGETS) for (o in HomeConfig.options(k)) assertTrue(o.default in (if (o.type == "toggle") listOf("off", "on") else o.values))
+    }
+
+    /** "OK opens" (issue #44): a chosen app while it is installed, else the widget's own OK; kept out of themes. */
+    @Test fun olderPagesGetNoAppOptions() {                          // a page before "OK opens" drew "home.o_open" as it is
+        fun ids(full: Boolean) = HomeConfig.schema(full = full).getJSONArray("weather").let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("id") } }
+        assertTrue("open" in ids(true)); assertFalse("open" in ids(false)); assertTrue("unit" in ids(false))
+    }
+    @Test fun widgetOkOpensTheChosenApp() {
+        val there = setOf("com.weather.app")
+        fun conf(v: Any) = HomeConfig.clean(JSONObject().put("wopt", JSONObject().put("weather", JSONObject().put("open", v))))
+        assertEquals("", HomeConfig.openApp(HomeConfig.clean(JSONObject()), "weather") { it in there })   // nothing chosen: today's OK
+        assertEquals("com.weather.app", HomeConfig.openApp(conf("com.weather.app"), "weather") { it in there })
+        assertEquals("", HomeConfig.openApp(conf("com.gone.app"), "weather") { it in there })              // uninstalled since: the widget's own OK
+        assertEquals("com.gone.app", HomeConfig.optValue(conf("com.gone.app"), "weather", "open"))          // kept: it works again once reinstalled
+        assertEquals("", HomeConfig.optValue(conf("not a package"), "weather", "open"))
+        assertEquals("", HomeConfig.optValue(conf("pin:com.a.b/x"), "weather", "open"))                    // an app only, no shortcut
+        val s = HomeConfig.schema().getJSONArray("weather").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.first { it.getString("id") == "open" }
+        assertEquals("app", s.getString("type")); assertEquals("", s.getString("default"))
+        assertEquals("home.ov_default", s.getJSONArray("values").getJSONObject(0).getString("w"))           // an older client: one "Default" chip
+        // a client sets it, then back to the default ("" reaches the TV and is dropped)
+        val set = HomeConfig.merge(JSONObject(), JSONObject().put("wopt", JSONObject().put("news", JSONObject().put("open", "com.news.app"))))
+        assertEquals("com.news.app", HomeConfig.optValue(set, "news", "open"))
+        val back = HomeConfig.merge(set, JSONObject().put("wopt", JSONObject().put("news", JSONObject().put("open", ""))))
+        assertEquals("", HomeConfig.optValue(back, "news", "open"))
+        // themes: not saved in one, and applying one keeps this TV's choice
+        val mine = HomeConfig.merge(conf("com.weather.app").put("wopt", JSONObject().put("weather", JSONObject().put("open", "com.weather.app").put("look", "tonal"))), JSONObject().put("theme", JSONObject().put("save", "x")))
+        val saved = mine.getJSONArray("themes").getJSONObject(0)
+        assertFalse(saved.getJSONObject("conf").getJSONObject("wopt").getJSONObject("weather").has("open"))
+        assertEquals("tonal", saved.getJSONObject("conf").getJSONObject("wopt").getJSONObject("weather").getString("look"))
+        val other = HomeConfig.merge(mine.put("themes", JSONArray().put(saved).put(JSONObject().put("id", "t9").put("name", "Other").put("conf", JSONObject().put("wopt", JSONObject().put("weather", JSONObject().put("open", "com.evil.app")))))),
+            JSONObject().put("theme", JSONObject().put("apply", "t9")))
+        assertEquals("com.weather.app", HomeConfig.optValue(other, "weather", "open"))
+        assertEquals("glass", HomeConfig.optValue(other, "weather", "look"))                               // the look is the theme's
     }
 
     @Test fun themesKeepTheirLooksAsOptions() {
@@ -755,8 +796,8 @@ class HomeConfigTest {
     }
 
     @Test fun marketAndNewsCardsHaveTheirOptionsAndOwnFeeds() {
-        assertEquals(listOf("size", "look", "layout", "show", "btc", "fuel"), HomeConfig.options("market").map { it.id })
-        assertEquals(listOf("size", "look", "src"), HomeConfig.options("news").map { it.id })
+        assertEquals(listOf("size", "look", "layout", "show", "btc", "fuel", "open"), HomeConfig.options("market").map { it.id })
+        assertEquals(listOf("size", "look", "src", "open"), HomeConfig.options("news").map { it.id })
         assertTrue("market" in HomeConfig.WIDGETS && "news" in HomeConfig.WIDGETS)
         val c = HomeConfig.clean(JSONObject().put("feeds", JSONArray(listOf("https://a.x/r.xml", "ftp://no", "https://a.x/r.xml", "https://b.x/1", "https://b.x/2", "https://b.x/3", "https://b.x/4", "javascript:1"))))
         val f = c.getJSONArray("feeds")
@@ -775,7 +816,7 @@ class HomeConfigTest {
     }
 
     @Test fun prayerWidgetOptions() {
-        assertEquals(listOf("size", "look", "method", "asr", "hijri"), HomeConfig.options("prayer").map { it.id })
+        assertEquals(listOf("size", "look", "method", "asr", "hijri", "open"), HomeConfig.options("prayer").map { it.id })
         assertEquals("auto", HomeConfig.optValue(JSONObject(), "prayer", "method"))
         assertEquals("big", HomeConfig.defaultSize("prayer"))
         assertTrue("prayer" in HomeConfig.TONAL && "prayer" in HomeConfig.schema().keys().asSequence().toList())
@@ -796,5 +837,114 @@ class HomeConfigTest {
         assertEquals(HomeConfig.PICS_MAX, HomeConfig.clean(JSONObject().put("pics", many)).getJSONObject("pics").length())
         assertEquals("pics put back to nothing is a change the page can send", 0, HomeConfig.merge(HomeConfig.clean(JSONObject().put("pics", g)), JSONObject().put("pics", JSONObject())).getJSONObject("pics").length())
         assertTrue(HomeConfig.picPath("0a1b2c3d").endsWith("/files/pics/0a1b2c3d.jpg"))
+    }
+
+    // ---- profiles (issue #46) ----
+    private fun pop(json: String) = JSONObject().put("profile", JSONObject(json))
+    private fun ids(c: JSONObject) = c.optJSONArray("profiles")?.let { a -> (0 until a.length()).map { a.getJSONObject(it).getString("id") } } ?: emptyList()
+
+    @Test fun noProfilesIsToday() {
+        val c = HomeConfig.merge(JSONObject(), JSONObject().put("cols", 7))
+        assertFalse(c.has("profiles")); assertFalse(c.has("profile")); assertEquals("", HomeConfig.activeId(c))
+        assertFalse(HomeConfig.merge(c, JSONObject().put("profiles", JSONArray().put(JSONObject().put("id", "p1").put("name", "x").put("conf", JSONObject()))).put("profile", "p1")).has("profiles"))   // a client cannot write them
+    }
+
+    @Test fun profilesSwitchKeepsEachHomeAndSharesTheTvsKeys() {
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("wall", "teal").put("cols", 7).put("dock", JSONArray(listOf("a.b"))).put("lang", "fr").put("dream", true).put("keyon", true))
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"Kids","empty":true,"main":"Adults","hidden":["x.y","a.b"]}}"""))
+        assertEquals(listOf("p1", "p2"), ids(c)); assertEquals("p1", c.getString("profile"))
+        assertEquals("Adults", c.getJSONArray("profiles").getJSONObject(0).getString("name"))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}"""))
+        assertEquals("p2", c.getString("profile")); assertEquals("p2", HomeConfig.activeId(c))
+        assertEquals(HomeConfig.COLS_DEFAULT, c.getInt("cols")); assertEquals(0, c.getJSONArray("dock").length())     // the empty home: defaults, the dock is not the adults'
+        assertEquals(listOf("x.y", "a.b"), (0 until c.getJSONArray("hidden").length()).map { c.getJSONArray("hidden").getString(it) })
+        assertEquals("fr", c.getString("lang")); assertTrue(c.getBoolean("dream")); assertTrue(c.getBoolean("keyon"))   // the TV's own keys stay
+        c = HomeConfig.merge(c, JSONObject().put("cols", 4).put("lang", "vi"))                                    // changes now belong to the kids' home (lang to the TV)
+        c = HomeConfig.merge(c, pop("""{"switch":"p1"}"""))
+        assertEquals(7, c.getInt("cols")); assertEquals("teal", c.getString("wall")); assertEquals("a.b", c.getJSONArray("dock").getString(0)); assertEquals("vi", c.getString("lang"))
+        assertEquals("p1", HomeConfig.activeId(c))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}"""))
+        assertEquals(4, c.getInt("cols"))                                                                         // the kids' home kept its change
+        assertEquals(c.toString(), HomeConfig.clean(c).toString())                                                // a saved config reads back as it is
+    }
+
+    @Test fun profilesLimitsAndSanitizing() {
+        var c = JSONObject()
+        for (i in 1..HomeConfig.PROFILES_MAX + 3) c = HomeConfig.merge(c, pop("""{"add":{"name":"P$i"}}"""))
+        assertEquals(HomeConfig.PROFILES_MAX, ids(c).size)
+        c = HomeConfig.merge(c, pop("""{"rename":{"id":"p2","name":"  ${"x".repeat(40)}  "}}}"""))
+        assertEquals(HomeConfig.PROFILE_NAME_MAX, c.getJSONArray("profiles").getJSONObject(1).getString("name").length)
+        assertFalse(c.getJSONArray("profiles").getJSONObject(2).has("kids"))                                     // no kids switch: limits are TV Setup's
+        assertEquals("p1", HomeConfig.merge(c, pop("""{"switch":"../x"}""")).getString("profile"))               // a bad or unknown id does nothing
+        assertEquals("p1", HomeConfig.merge(c, pop("""{"switch":"p99"}""")).getString("profile"))
+        assertEquals(null, HomeConfig.profileOp(JSONObject("""{"add":{"name":"  "},"del":"x/y"}""")))
+        val bad = JSONObject().put("profiles", JSONArray().put(JSONObject().put("id", "p1").put("name", "a").put("conf", JSONObject())))     // one home is no choice
+        assertFalse(HomeConfig.clean(bad).has("profiles"))
+    }
+
+    private fun conf(c: JSONObject, name: String) = c.getJSONArray("profiles").let { a -> (0 until a.length()).map { a.getJSONObject(it) }.first { it.getString("name") == name }.getJSONObject("conf") }
+
+    @Test fun profilesPutSetsHomesByName() {
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("cols", 6).put("lang", "fr").put("dock", JSONArray(listOf("a.b"))))
+        // a TV with one home: the first entry becomes it (renamed), the others are added; the TV's own keys stay
+        c = HomeConfig.merge(c, pop("""{"put":[{"name":"Adults","conf":{"cols":7,"lang":"vi"}},{"name":"Kids","conf":{"cols":4,"dock":["k.k"],"qrs":{"qr1":{"wifi":"x"}}}}]}"""))
+        assertEquals(listOf("p1", "p2"), ids(c)); assertEquals("p1", c.getString("profile"))
+        assertEquals("Adults", c.getJSONArray("profiles").getJSONObject(0).getString("name"))
+        assertEquals(7, c.getInt("cols")); assertEquals("a.b", c.getJSONArray("dock").getString(0)); assertEquals("fr", c.getString("lang"))   // the live home took cols, kept its dock
+        assertEquals(4, conf(c, "Kids").getInt("cols")); assertEquals("k.k", conf(c, "Kids").getJSONArray("dock").getString(0))
+        assertEquals(0, conf(c, "Kids").getJSONObject("qrs").length())                                                                  // a code never comes in from a client
+        // the same name (any case) is replaced and keeps what was not sent; the home on is live at once; a new name is added up to the room
+        c = HomeConfig.merge(c, pop("""{"put":[{"name":"kids","conf":{"cols":6}},{"name":"Guest","conf":{"cols":5}}]}"""))
+        assertEquals(3, ids(c).size); assertEquals(6, conf(c, "Kids").getInt("cols")); assertEquals("k.k", conf(c, "Kids").getJSONArray("dock").getString(0))
+        c = HomeConfig.merge(c, pop("""{"put":[{"name":"Adults","conf":{"cols":9}}]}"""))
+        assertEquals(HomeConfig.COLS_MAX, c.getInt("cols")); assertEquals("p1", c.getString("profile"))
+        for (i in 1..6) c = HomeConfig.merge(c, pop("""{"put":[{"name":"X$i","conf":{}}]}"""))
+        assertEquals(HomeConfig.PROFILES_MAX, ids(c).size)                                                       // no room: ignored, never a sixth
+        assertEquals(c.toString(), HomeConfig.clean(c).toString())
+        assertEquals(null, HomeConfig.profileOp(JSONObject("""{"put":[{"name":" ","conf":{}},{"name":"A"},5]}""")))
+    }
+
+    @Test fun profilesConfIsWhatAClientMayRead() {
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("widgets", JSONArray(listOf("clock", "qr1"))).put("qrs", JSONObject().put("qr1", JSONObject().put("ssid", "s").put("pass", "secret"))).put("cols", 6))
+        assertEquals(0, HomeConfig.profilesConf(c).length())                                                      // one home: none
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"Kids","empty":true}}"""))
+        val l = HomeConfig.profilesConf(c)
+        assertEquals(2, l.length()); assertEquals("p1", l.getJSONObject(0).getString("id"))
+        assertEquals(6, l.getJSONObject(0).getJSONObject("conf").getInt("cols"))                                  // the home on: its live keys
+        assertFalse(l.toString().contains("secret")); assertFalse(l.getJSONObject(0).getJSONObject("conf").has("qrs"))
+        assertFalse(l.getJSONObject(0).getJSONObject("conf").getJSONArray("widgets").toString().contains("qr1"))
+    }
+
+    @Test fun profilesDeleteAndKeepOneHome() {
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("cols", 6))
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"B","empty":true}}"""))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}""")); c = HomeConfig.merge(c, JSONObject().put("cols", 3))
+        c = HomeConfig.merge(c, pop("""{"del":"p2"}"""))                                                         // the home on is deleted: the other comes up, one left = no profiles
+        assertFalse(c.has("profiles")); assertEquals(6, c.getInt("cols"))
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"B"}}""")); c = HomeConfig.merge(c, pop("""{"del":"p9"}"""))
+        assertEquals(2, ids(c).size)
+    }
+
+    @Test fun aProfileLimitedToAListShowsOnlyThatSoALaterAppNeverAppears() {
+        val have = listOf("com.a.one", "com.a.two", "com.a.three")
+        val c = HomeConfig.merge(JSONObject(), JSONObject().put("hidden", JSONArray(listOf("com.a.three"))).put("dock", JSONArray(listOf("com.a.one"))))
+        assertEquals(listOf("com.a.three"), HomeConfig.onlyHidden(c, null, have))                                   // no list: the profile's own hidden
+        val more = have + "com.a.new"                                                                              // installed after the list was made
+        assertEquals(listOf("com.a.three", "com.a.new"), HomeConfig.onlyHidden(c, setOf("com.a.two"), more))        // the dock's app stays, the new one is off
+        assertEquals(more, HomeConfig.onlyHidden(JSONObject(), emptySet(), more))                                  // an empty list: nothing opens
+    }
+
+    @Test fun profileWallOfAGoneVideoFallsBack() {
+        val vid = "vid:abcd1234"
+        var c = HomeConfig.merge(JSONObject(), JSONObject().put("wall", vid).put("walls", JSONArray(listOf(vid))))
+        c = HomeConfig.merge(c, pop("""{"add":{"name":"B"}}""")); c = HomeConfig.merge(c, JSONObject().put("wall", "teal"))
+        c = HomeConfig.merge(c, pop("""{"switch":"p2"}"""), usable = { it != vid })
+        assertEquals("night", c.getString("wall"))
+    }
+
+    @Test fun okOpensLeavesOutWidgetsWhoseOkActsInside() {
+        assertFalse("open" in HomeConfig.options("recent").map { it.id })    // the marked app
+        assertFalse("open" in HomeConfig.options("playing").map { it.id })   // play / pause
+        assertTrue("open" in HomeConfig.options("weather").map { it.id })
     }
 }

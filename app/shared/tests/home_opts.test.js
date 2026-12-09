@@ -8,7 +8,7 @@ const vm = require('node:vm');
 
 const src = fs.readFileSync(path.join(__dirname, '../web/js/home.js'), 'utf8');
 const sizes = src.slice(src.indexOf('const HOME_BIG_KINDS'), src.indexOf('// HomeConfig.pack, the same rule'));
-const from = src.indexOf('const homeOpt'), to = src.indexOf('// One dialog for every widget');
+const from = src.indexOf('const homeSchema'), to = src.indexOf('// One dialog for every widget');
 assert.ok(from > 0 && to > from);
 const sb = { T: (k) => k, HOME_WIDGET_WORDS: { weather: 'home.w_weather' }, el: (tag, o = {}, ...kids) => ({ tag, ...o, kids }) };
 vm.createContext(sb);
@@ -52,4 +52,17 @@ test('a time zone is worded "City · UTC +1" (offset now, no DST / STD); "local"
   assert.equal(sb.zw('America/New_York', jul), 'New York · UTC -4');   // follows daylight time by itself
   assert.equal(sb.zw('Asia/Kolkata', jan), 'Kolkata · UTC +5:30');
   assert.equal(sb.zw('Atlantic/Reykjavik', jan), 'Reykjavik · UTC');
+});
+
+test('"OK opens" (an app option) reads a package, anything else is the default', () => {
+  const s = { weather: [{ id: 'open', type: 'app', default: '', values: [{ id: '', w: 'home.ov_default' }] }] };
+  assert.equal(sb.homeOpt({ wschema: s }, 'weather', 'open'), '');
+  assert.equal(sb.homeOpt({ wschema: s, wopt: { weather: { open: 'com.my.weather' } } }, 'weather', 'open'), 'com.my.weather');
+  assert.equal(sb.homeOpt({ wschema: s, wopt: { weather: { open: 'pin:com.a.b/x' } } }, 'weather', 'open'), '');
+  assert.equal(sb.homeOpt({ wschema: s, wopt: { weather: { open: 5 } } }, 'weather', 'open'), '');
+});
+
+test('a page reads "wschema_full" (with "OK opens") before "wschema" (without, for older pages)', () => {
+  const full = { weather: [{ id: 'open', type: 'app', default: '', values: [{ id: '' }] }] };
+  assert.equal(sb.homeOpt({ wschema: { weather: [] }, wschema_full: full, wopt: { weather: { open: 'com.example.wx' } } }, 'weather', 'open'), 'com.example.wx');
 });

@@ -14,7 +14,7 @@ import org.json.JSONObject
 object Store {
     var onChange: (() -> Unit)? = null                                // the screen, while it exists; changes come on the main thread
 
-    private fun prefs(c: Context) = c.getSharedPreferences("home", Context.MODE_PRIVATE)
+    internal fun prefs(c: Context) = c.getSharedPreferences("home", Context.MODE_PRIVATE)
 
     /**
      * The settings as they are now: motion starts off on a weak box (little RAM) until someone chooses, and "dream" is what the
@@ -57,6 +57,7 @@ object Store {
         // on until someone turns it off: older builds saved "off" for 2 GB boxes nobody had asked (it costs no memory, only frames)
         if (!prefs(c).getBoolean("anim_chosen", false)) conf.put("anim", true)
         conf.put("dream", Dream.isOn(c))
+        ProfileLimits.only(c, HomeConfig.activeId(conf))?.let { conf.put("hidden", org.json.JSONArray(HomeConfig.onlyHidden(conf, it, Apps.packages(c)))) }   // TV Setup limits this profile to a list: an app installed later is not on it, so it stays off
         return conf.put("theme", themeNow(conf))
     }
 
@@ -75,8 +76,9 @@ object Store {
      * can do and what it offers. Built only for them: TV Home's own screens never read it and paid ~6 ms a read on the FPT box.
      */
     fun forClients(c: Context, conf: JSONObject): JSONObject {
-        return conf.put("wsizes", true).put("colsOk", true).put("rowsOk", true).put("wrows2", true).put("keysOther", true).put("rowsMax", rowsFit)   // an older TV Home has none: the page offers it the old layout chips
-            .put("wschema", HomeConfig.schema(android.os.Build.VERSION.SDK_INT))                  // what each widget offers in its settings (an older one has none: its looks were "wstyles")
+        return conf.put("wsizes", true).put("colsOk", true).put("rowsOk", true).put("wrows2", true).put("keysOther", true).put("rowsMax", rowsFit).put("wheightOk", true).put("tgapOk", true)   // an older TV Home has none: the page offers it the old layout chips
+            .put("wschema", HomeConfig.schema(android.os.Build.VERSION.SDK_INT, full = false))                  // what each widget offers in its settings (an older one has none: its looks were "wstyles")
+            .put("wschema_full", HomeConfig.schema(android.os.Build.VERSION.SDK_INT))   // + "OK opens" ("wschema" without: older pages drew its raw word ids)
             .put("wweb", true)                                    // the background can be a web page (an older one would clean it away)
             .put("wrotate", true)                                 // the background can turn through a set (an older one has one choice)
             .put("wsug", true)                                    // the site's suggestions are walls of their own ("sug:<id>"), in a set with the rest
@@ -88,6 +90,9 @@ object Store {
             .put("qrOk", true)                                    // QR widgets (an older one would clean them away)
             .put("foldersOk", true)                               // folders on the grid (HomeConfig "folders", "folder:<id>" in tiles and order)
             .put("infoOk", true)                                  // the market and news widgets, own RSS links ("feeds"), the weather map
+            .put("profilesOk", true)                              // profiles: saved homes (HomeConfig "profiles", "profile"); the clients read names and which are limited, not each home's settings
+            .also { o -> o.optJSONArray("profiles")?.let { a -> o.put("profiles", org.json.JSONArray((0 until a.length()).map { i -> a.getJSONObject(i).let { p -> JSONObject().put("id", p.getString("id")).put("name", p.getString("name")).put("limited", ProfileLimits.limited(c, p.getString("id"))) } })) } }
+            .put("profilesPutOk", true)                           // every profile's home can be read ("pconf" -> [profilesConf]) and set by name (profile.put): Move to a new TV, Copy settings
             .put("themesOk", true)                                // themes (HomeConfig "theme"): the ready-made ones ([get] has which look is on now)
             .put("themesBuiltin", org.json.JSONArray(HomeConfig.ready.map { r -> JSONObject().put("id", r.id).put("names", JSONObject(r.names)).put("conf", r.conf).put("look", r.look).put("tiles", org.json.JSONArray(r.live)).also { o -> if (r.community) o.put("community", true).put("by", r.by) } }))
             .let { Keys.report(c, it) }                           // keys that open apps: "keysOk", and whether TV Setup took them
@@ -95,6 +100,9 @@ object Store {
             .let { Pins.report(c, it) }                           // shortcuts: "pinsOk", what the apps offer ([Target] "pin:...")
             .put("keysHave", Keys.have(c))                        // the keys this remote has (the quick keys screen greys out the others)
     }
+
+    /** Every profile's home for a client that asked ("pconf"): [HomeConfig.profilesConf] of the saved settings. */
+    fun profilesConf(c: Context): org.json.JSONArray = HomeConfig.profilesConf(saved(c) ?: JSONObject())
 
     /** The first start: a dock of the well-known apps this TV has, so the screen is not empty before anyone sets it up. */
     private fun first(c: Context): JSONObject {
@@ -154,13 +162,15 @@ object Store {
     private const val TUCK_MIN = 4                                // the grid keeps at least this many apps for a first run to tuck the rest
 
     /** @throws SecurityException "dream" without WRITE_SECURE_SETTINGS (a client grants it over ADB first; the TV's own switch falls back to the system's screen) */
-    fun change(c: Context, change: JSONObject): JSONObject {
+    fun change(c: Context, change0: JSONObject): JSONObject {
+        val change = tuckForProfile(c, change0)
         if (change.has("dream")) Dream.set(c, change.optBoolean("dream"))
         val n = HomeConfig.merge(get(c), change, { k -> LiveWidgets.status(c) == LiveWidgets.OK && LiveWidgets.available(c).any { it.key == k } },
-            { it == HomeConfig.BING || Walls.usable(c, it) })           // Bing is fetched once it shows, so a theme with it is not turned into Night on a TV that has none yet
+            { it == HomeConfig.BING || Walls.usable(c, it) })
         if (change.has("wall")) Videos.forgetPerf(c, change.optString("wall"))   // a video that was too slow gets another try when it is chosen again
         val e = prefs(c).edit().putString("conf", n.toString())
-        val applied = change.optJSONObject("theme")?.has("apply") == true      // a theme sets the motion and the background too
+        val switched = change.optJSONObject("profile")?.let { it.has("switch") || it.has("del") } == true   // another home: its own background
+        val applied = switched || change.optJSONObject("theme")?.has("apply") == true      // a theme sets the motion and the background too
         if (change.has("anim") || applied) e.putBoolean("anim_chosen", true)  // from now on the choice is theirs
         if (change.has("wall") || change.has("walls") || change.has("wevery") || applied) e.putLong("wlast", System.currentTimeMillis())   // a new choice gets its whole turn
         e.apply()
@@ -168,7 +178,21 @@ object Store {
         synchronized(this) { themeKey = null }                    // [raw] is still the text before this change
         val out = effective(c, JSONObject(n.toString()))
         change.optJSONObject("theme")?.let { ThemeShots.after(c, it, n) }   // the previews' pictures: taken when a theme is saved, dropped when it goes
+        if (change.has("profile")) ProfileLimits.announce(c, n)            // TV Setup is told which profile is on (a change of the list or of the one on)
         onChange?.invoke()
+        return out
+    }
+
+    /**
+     * A new empty profile starts with every installed app off the grid (still in + Add, as on a first run): the op carries the list, the
+     * clients do not know which apps this TV has. A change with no such op is returned as it is.
+     */
+    private fun tuckForProfile(c: Context, change: JSONObject): JSONObject {
+        val op = change.optJSONObject("profile") ?: return change
+        if (op.optJSONObject("add") == null) return change
+        val all = Apps.packages(c).sorted().take(300)                          // 300 = HomeConfig HIDDEN_MAX
+        val out = JSONObject(change.toString()); val o = out.getJSONObject("profile")
+        o.optJSONObject("add")?.let { if (it.optBoolean("empty")) it.put("hidden", org.json.JSONArray(all)) }
         return out
     }
 

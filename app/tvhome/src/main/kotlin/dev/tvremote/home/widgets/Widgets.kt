@@ -96,6 +96,7 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
         internal val MEDIUM get() = Font.medium
         internal val BOLD get() = Font.bold
         private val BIG = setOf("system", "usage", "calendar", "weather", "air", "market", "news", "recent", "adblock", "prayer")
+        const val MIN_DESIGN_DP = 700                                  // the row's width before it is scaled up: below it three widgets squeeze their words
         const val BIG_H = 180                                          // dp: the widgets' height, fixed: the favourites stay on screen
         const val ROW_GAP = 16                                          // dp between the two rows of "top2"
         fun rowsH(rows: Int) = BIG_H * rows + ROW_GAP * (rows - 1)
@@ -184,6 +185,8 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
     /** The widgets the D-pad can stop on (weather: its map; news: the reader), left to right; the screen says where Up, Down and OK go. */
     val hot = ArrayList<View>()
     var onOpen: ((String) -> Unit)? = null
+    /** OK on widget [k]: true when it started the app chosen in its "OK opens" (HomeConfig "open"), false to do the widget's own OK. */
+    var onApp: ((String) -> Boolean)? = null
     /** Edit mode: every widget at rest wears an outline ("you can change this"). Set before [show]. */
     var editing = false
     /** Long OK or Menu on any widget: its small menu (size, look, hide...), live on the widget itself. */
@@ -235,7 +238,7 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
             if (editing) addState(intArrayOf(), android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(22).toFloat(); setStroke(dp(2), HOT_FILL_EDGE) })   // at rest: the outline says "you can change this"
         }
         v.setOnFocusChangeListener { _, f -> if (k == "news") newsFocused = f; onFocus?.invoke(v, f); if (k == "recent") { recentFocused = f; recentMark() } }   // after onFocus: the pane goes on to the marked icon
-        v.setOnClickListener { if (editing) onOpen?.invoke(k) else when (k) { "recent" -> recentOpen(); "adblock" -> adblockToggle(); "playing" -> playing?.ok() ?: Unit; else -> onOpen?.invoke(k) } }   // these two act on OK; the others open their screen or their menu
+        v.setOnClickListener { if (editing) onOpen?.invoke(k) else if (onApp?.invoke(k) == true) Unit else when (k) { "recent" -> recentOpen(); "adblock" -> adblockToggle(); "playing" -> playing?.ok() ?: Unit; else -> onOpen?.invoke(k) } }   // these two act on OK; the others open their screen or their menu
         v.setOnLongClickListener { onMenu?.invoke(k, v); true }
         v.setOnKeyListener { _, code, e ->
             if (code == KeyEvent.KEYCODE_MENU) { if (e.action == KeyEvent.ACTION_UP) onMenu?.invoke(k, v); return@setOnKeyListener true }
@@ -325,7 +328,7 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
         val air = "air" in want
         val prayer = "prayer" in want && Weather.placeStale(a, typed)      // the prayer times need the weather's place, nothing else of it
         if (("weather" in want || air || prayer) && Weather.due(a, typed, air = air)) Weather.refresh(a, typed, resources.locale0().language, air) { onWeather?.invoke() }
-        val wx = if ("weather" in want) Weather.cached(a) else null
+        val wx = if ("weather" in want) Weather.cached(a)?.let { Weather.shown(it, opt("weather", "unit") == "fahrenheit") } else null
         val btc = opt("market", "btc") == "on"; val fuel = opt("market", "fuel") == "on"
         if ("market" in want && Market.due(a, btc, fuel)) Market.refresh(a, btc, fuel) { onWeather?.invoke() }
         val feeds = if ("news" in want) News.urls(opt("news", "src"), resources.locale0().language, Store.get(a).optJSONArray("feeds").let { l -> List(l?.length() ?: 0) { l!!.getString(it) } }) else emptyList()
@@ -347,10 +350,37 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
      * settings pack ("top2" with widgets enough: 2); the last [show]'s count was 1 at start, so the grid sat a row high and then jumped.
      */
     fun hold(rows: Int) {
-        val lp = layoutParams
-        if (!side && lp != null && lp.height != dp(rowsH(rows))) { lp.height = dp(rowsH(rows)); layoutParams = lp }   // a side column has no height to keep: the grid is beside it
+        fit(rows)
         if (visibility == View.GONE) visibility = View.INVISIBLE
     }
+
+    /**
+     * "wheight" (issue #45): the row is built at its normal size, [scale] times that on the screen. It is laid out [scale] ^ -1 as wide
+     * and as tall as the screen gives, drawn from its top-left corner at [scale]; the margin under it takes back (or adds) what the
+     * scaling changed, so the grid sits under what is seen. A side column has no height to give: 1.
+     */
+    var scale = 1f
+    /** Room (px) the screen leaves for the row as seen: header above it and one whole app row under it are taken off (0 = unknown). */
+    var seenRoom = 0
+    /** What [scale] comes to: a bigger one stops where the row (and one app row under it) fits, and where its narrower layout still has [MIN_DESIGN_DP]. */
+    private var eff = 1f
+    private fun fit(rows: Int) {
+        val lp = layoutParams as? LinearLayout.LayoutParams ?: return
+        val h = dp(rowsH(rows))
+        var s = if (side) 1f else scale
+        if (s > 1f) {          // never push the first app row off, never narrow the widgets' words: "tall" is as tall as that allows (1 = normal)
+            if (seenRoom > 0) s = minOf(s, seenRoom.toFloat() / h)
+            s = minOf(s, (a.resources.displayMetrics.widthPixels - dp(96)).toFloat() / dp(MIN_DESIGN_DP)).coerceAtLeast(1f)
+        }
+        eff = s
+        val w = if (s == 1f) -1 else Math.round((a.resources.displayMetrics.widthPixels - dp(96)) / s)
+        val under = Math.round(h * (s - 1f))
+        if (!side && (lp.height != h || lp.width != w || lp.bottomMargin != under)) { lp.height = h; lp.width = w; lp.bottomMargin = under; layoutParams = lp }
+        pivotX = 0f; pivotY = 0f; scaleX = s; scaleY = s
+    }
+
+    /** The row's bottom as the person sees it (px, in its parent): [fit] scales it from its top, [getBottom] is the unscaled layout. */
+    fun seenBottom() = top + Math.round(height * (if (side) 1f else eff))
 
     fun show(want: List<String>, f: Facts, note: String, label: (String) -> String, sizes: JSONObject = JSONObject(), qrs: JSONObject = JSONObject()) {
         val keep = hot.firstOrNull { it.hasFocus() }?.tag
@@ -366,7 +396,8 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
         shownRows = rowsPacked.size
         val tall = layoutParams
         val want0 = if (side) -2 else dp(rowsH(shownRows))
-        if (tall != null && tall.height != want0) { tall.height = want0; layoutParams = tall }
+        if (side && tall != null && tall.height != want0) { tall.height = want0; layoutParams = tall }
+        fit(shownRows)                                           // also beside the grid: drops the scale the row had as a top row
         orientation = if (side || shownRows > 1) VERTICAL else HORIZONTAL
         placed = keys - rowsPacked.last().waiting.toSet()
         if ("frame" !in placed) { frame?.release(); frame = null }       // off, or no room: nothing held, no timer
@@ -383,7 +414,7 @@ class Widgets(internal val a: Activity, internal val dp: (Number) -> Int) : Line
         val line: LinearLayout = if (shownRows > 1) LinearLayout(a).apply { orientation = HORIZONTAL; clipChildren = false; clipToPadding = false
             gravity = if (Store.get(a).optBoolean("center", false)) Gravity.CENTER_HORIZONTAL else Gravity.START
             this@Widgets.addView(this, LayoutParams(-1, dp(BIG_H)).apply { if (r > 0) topMargin = dp(ROW_GAP) }) } else this
-        val room = (if (side) sideW(a.resources.displayMetrics) else if (width > 0) width else a.resources.displayMetrics.widthPixels - dp(96)) - gap * (if (side) 0 else packed.cols.size - 1)
+        val room = (if (side) sideW(a.resources.displayMetrics) else if (width > 0) width else Math.round((a.resources.displayMetrics.widthPixels - dp(96)) / eff)) - gap * (if (side) 0 else packed.cols.size - 1)
         val sum = maxOf(HomeConfig.FLOOR, packed.cols.sumOf { it.weight })
         packed.cols.forEachIndexed { i, col ->
             val w = if (side) room else room * col.weight / sum

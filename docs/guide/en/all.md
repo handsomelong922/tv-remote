@@ -73,7 +73,7 @@ Without ADB the Manage page shows you how to turn it on: tap **🧭 Turn ADB on 
 
 A small app on the TV: it runs the TV's web page, the sleep timer, app limits and more.
 
-> 📱 **Have the phone or computer app? No Downloader needed.** Pick the TV (ADB on), open **Manage → ⏰ Automation**, press **⚡ Install TV Setup on the TV**. If the TV asks about Play Protect, choose Install anyway.
+> 📱 **Have the phone or computer app? No Downloader needed.** Pick the TV (ADB on), open **Manage → ⏰ Auto**, press **⚡ Install TV Setup on the TV**. If the TV asks about Play Protect, choose Install anyway.
 
 ### Only the TV: install with Downloader
 
@@ -179,7 +179,19 @@ Optional, and usually not needed: TV Setup opens the switch itself. Without ADB 
 
 > 💡 The TV’s address: TV Setup shows it. By hand: **Settings → Network & Internet** → the Wi-Fi name, like `192.168.1.20`. Menu names vary a little by brand.
 
-> 💡 Xiaomi TV (China version): **Settings → Account & Security → ADB调试**. The app's **Steps to turn on ADB** button gives steps by brand.
+| China-market TV | Turn on ADB (menus change with firmware) |
+| --- | --- |
+| Xiaomi / Redmi MFTP0, MFTR0 | **Settings → About**, press OK 7 times on **产品型号** (product model). Then **账号与安全** (Account & Security) → **ADB 调试** → **允许** (allow). The TV asks **允许USB调试** on first connect. |
+| Xiaomi MFFU0, ASTP0, MTEQ0 | Network ADB **closes on every reboot** (standby is fine). Switch it on again after each power cycle. |
+| TCL / FFalcon 雷鸟 R34A0, Q10G Pro | **Settings → System → 本机信息** (device info), press **Up Down Left Right** 2–3 rounds until an ADB switch shows at the bottom. It stays on across reboots. |
+| FFalcon R34A0, 65S585C Pro, TCL Q10G Pro | The firmware **blocks installing apps over ADB** even with ADB on. |
+| TCL MT9655 TQ, Android 14 | No Developer options or Wireless debugging. The only recorded way in: a USB cable to a computer. |
+| TCL 50DP660 | Factory menu: **Picture → Advanced Settings → Brightness**, highlight **Contrast**, type **1 9 5 0**, then **Other → ADB**. Also turn on USB debugging. Change nothing else there. |
+| Coocaa 酷开 K3 Pro | Developer options are hidden: switch ADB on in Coocaa's factory menu. It **resets on every reboot**. |
+| Skyworth 创维 8R40 (K5C) | The only ADB switch: **设置 → 基本设置 → 设备信息 → 更多信息** (Settings → Basic → Device info → More). **Never disable** `com.tianci.de` or `com.skyworthdigital.stb.dataprovider`: that page crashes and only a factory reset fixes it. |
+| Hisense 65D62QH, Vidda MT9653, Skyworth 65A3F | 🔓 The TV **never asks “Allow USB debugging?”**: any device on your network can connect while ADB is on. Turn ADB off when done, or rely on TV Setup's own protection. |
+
+> 💡 The app's **Steps to turn on ADB** button gives steps by brand. China-market steps are from [GenTV](https://github.com/Elaine-Lynn/GenTV) (MIT).
 
 > 💡 In **🧭 Turn ADB on for me**, the **Open Settings through another home screen** list has **TV Home** first. “Not available” on a provider box: the provider locked it, ask them.
 
@@ -523,9 +535,9 @@ A home screen with no ads, set up from the phone or computer. Install it from th
 ### Tips
 
 - On the TV: the gear at the top right → Quick settings → Customize, or the Menu key.
-- Hold OK on an app: open, pin, move, hide, rename, assign a key, lock or limit its time (asks the parent PIN), force stop, clear cache.
+- Hold OK on an app: open, pin, move, hide, rename, assign a key, lock or limit it (PIN), force stop, clear cache.
 - Widgets **Big** or **Small**: 1-2 rows above the apps, or beside.
-- **Columns**: 4 to 8 apps per row (default 5).
+- **Columns** (4–8), **widget height**, **space between apps**: Compact fits a second row.
 - Home pressed in an app: back on TV Home, on that app.
 - **TV Home screensaver**: a big clock and the background while the TV is idle.
 - A locked app shows a padlock, a limited one ⏳ and minutes left.
@@ -543,7 +555,7 @@ TV Home has two more widgets that read their data straight from the source, with
 | --- | --- |
 | Market | SJC bar and 9999 ring gold, Vietcombank rates, optional Bitcoin and fuel (RON 95, E5, diesel). A box or a scrolling ticker. Refreshes ~20 min; offline it keeps the last numbers with their time |
 | News | Headlines and pictures from the RSS of VnExpress, Tuoi Tre, Thanh Nien, Dan Tri, VietnamNet (English TV: BBC, NPR, the Guardian, Al Jazeera). Add up to 5 RSS links of your own from the phone. OK opens a big-text reader |
-| Weather | OK opens Windy's map full screen at your city (rain, wind, temperature, satellite, PM2.5), a button per layer, **Play the forecast**; Back closes |
+| Weather | OK opens Windy's map full screen at your city (rain, wind, temperature, satellite, PM2.5), a button per layer, **Play the forecast**; Back closes. ⚙: °C or °F (°F: the map shows wind in mph too) |
 | Recently opened | The last 4-6 apps; Left / Right pick, OK opens |
 | Now playing | Music or a video playing behind Home (SmartTube, Spotify…): the app, the title, OK pauses / plays. With nothing playing it shows the last one, OK opens that app again. Needs TV Setup with ADB on |
 | Ad blocking | OK turns an ad-blocking DNS on / off (AdGuard...). Not the ads inside YouTube videos. If the DNS fails, it goes back in ~10 s |
@@ -558,6 +570,8 @@ TV Home has two more widgets that read their data straight from the source, with
 > 💡 On the TV Home app and the web page. The sources are in a signed list on the site, so one can move without an app update.
 
 > 💡 A widget’s ⚙ has a **Tonal** style (a warm widget, like weather and system) on every widget except the clock.
+
+> 💡 **OK opens** in ⚙: pick an app (say, your own weather app) and OK on the widget opens it. **Default**: as before. Hold OK or Menu still opens the widget's menu. Not on Recently opened or Now playing.
 
 > 💡 The clock has a **Time zone** option: pick one of ~75 cities and its time, date and face follow that city (default: the TV's own).
 
@@ -672,6 +686,21 @@ A theme changes the whole home screen in one press: background, widgets and wher
 - Hold OK on a theme (web: the ⓘ button) to see what it sets.
 - Ready-made themes update from the website, no new TV Home needed.
 
+## TV Home profiles (adults, kids)
+
+A home screen of its own for each person, as in Kodi: background, widgets, apps, folders. The TV's own settings (language, screensaver, keys, PIN) are shared.
+
+1. On the TV: ⚙ → **Customize** → **Profiles** → **Add: copy of this home** or **empty home**, name it. Phone, computer: **Customize TV Home** → **Profiles**.
+2. Once there are profiles, the top bar has a round button with the name's first letter: press OK to switch.
+3. Hold OK on a profile to rename it, see its **Limits** or delete it (5 at most).
+
+### Tips
+
+- Limits are set for each profile in the phone or computer app: **Auto** tab, choose the profile.
+- A profile with limits shows a lock and asks the PIN (set in TV Setup) to leave it or change it; it can show only the apps you pick. An empty profile only has the apps you add.
+- **To another TV** (the backup file and **Some settings**) carries every profile: home screen and limits, by name. A profile the new TV lacks is made (5 at most).
+- With no profiles nothing changes and there is no extra button.
+
 ## Sun sky and OLED care
 
 Two options for TV Home's look, worked out on the TV with no network.
@@ -690,7 +719,7 @@ The Settings button (gear) on the top bar opens a panel in Android's look. Big t
 
 Small tiles: Network (Wi-Fi name), Inputs (or Bluetooth when the TV has no inputs), Mic button (Google / TV Setup Voice; only when the remote has a mic button), Kids mode.
 
-Kids mode: tap to turn on; when on, a tap (asks the PIN) picks the apps or turns it off. Needs TV Setup (greyed without it).
+Kids mode: tap to turn on; when on, a tap (asks the PIN) picks the apps or turns it off. Needs TV Setup. Acts on the profile in front.
 
 Round buttons: Clear RAM, TV settings, Turn off the TV (Screensaver, Screen off, Restart, Power off).
 
@@ -877,6 +906,7 @@ The **📁 Files** tab is the TV's file manager.
 | Play on the TV | Tap **▶ TV** by the file. |
 | Install an APK already there | Tap **Install this APK on the TV**. |
 | Download · Rename · Delete | In the **⋯** menu. |
+| Send to other TVs | **⋯** → **📤 Send to other TVs**, tick saved TVs. A file or folder goes straight to all of them at once, into the same folder. Phone and computer apps. |
 | Fetch a link onto the TV | **⬇️ Download to the TV**, paste the link. |
 | Install an APK from a link or file | **📦 Install an APK**. Split bundles **.apks ·.xapk ·.apkm** work too: only the parts that fit the TV go in, and a.xapk's.obb files are copied beside it. |
 | Run commands | **⌨️ Terminal** (for the technical). Each command and its output has its own copy button, plus **Copy all** and **Clear**. |
@@ -885,6 +915,7 @@ The **📁 Files** tab is the TV's file manager.
 
 ### Tips
 
+- No app on the phone: on the TV, TV Setup → **Manage on this TV** → **Files** → **📱 Send files from a phone**, then scan the QR. One-time code, same Wi-Fi.
 - An APK that clashes with a TV system app: tap **Install as a separate app**; it is renamed (.copy) and installed beside the built-in one. Not for.apks /.xapk.
 - No room to install: tap **Clear cache and try again**, or **Clear data** / **Uninstall** one of the 5 biggest apps.
 
@@ -899,7 +930,7 @@ The **🩺 Health** tab shows how the TV is doing.
 | Now → RAM | In use / cached / free, apps by memory (with Stop), Free up RAM. |
 | Now → Network | The speed now, totals since start, open connections, apps by traffic, Speed test. |
 | History | Charts over time, and which apps crash. |
-| Sleep | When the TV was on or off. |
+| Sleep | When the TV was on or off. Tap a day to see each time it was turned on and off, and for how long. |
 | Capabilities | What the TV supports. |
 
 > 💡 History empty (“No data yet”) on a TV that will not let ADB read TV Setup's folder, such as a TCL on Android 11? Update to the newest TV Setup: the app shows an **Update** button.
@@ -940,7 +971,7 @@ No phone or computer at hand? Do it on the TV itself with the TV's own remote.
 
 1. Open **TV Setup** on the TV.
 2. Choose **Manage on this TV**. The TV then asks: scan the QR code to manage on a phone (easier typing), or choose **Manage on the TV**.
-3. You get the tabs **Apps**, **Files**, **Health**, **Automation** and **Setup**. Use the arrows and OK to choose. A mouse (Air Mouse, a USB one) clicks and scrolls across the whole screen.
+3. You get the tabs **Apps**, **Files**, **Health**, **Auto** and **Setup**. Use the arrows and OK to choose. A mouse (Air Mouse, a USB one) clicks and scrolls across the whole screen.
 4. Press **Back** to close or leave.
 
 TV Setup also has: **Optimize TV** / **Undo**, **Tailscale**, **Update** (TV Setup's tile, first in the row of apps), a switch for the web remote, and **Unpair** for every device.
@@ -1043,11 +1074,11 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 ## Sleep timer
 
-1. Tap **More keys → Sleep timer**, or open **⏰ Automation → 😴 Sleep timer**.
+1. Tap **More keys → Sleep timer**, or open **⏰ Auto → 😴 Sleep timer**.
 2. Pick 30 minutes, 1 hour or 2 hours. Other lengths (15 min, 45 min, 1h30) and **Custom…** (minutes or a time like 23:30) are under **Other times**.
 3. To keep listening: **Screen off / on**. The first key on the TV's remote only turns the screen back on; it does not open the app in focus.
 4. Cancel with **Cancel the timer**. Want more time: **15 more minutes**.
-5. Asleep in front of the TV? Open **⏰ Automation → 📺 Turn off when nobody uses it**, pick 1 to 4 hours. No key that long: the TV asks “Still watching?”, then turns off.
+5. Asleep in front of the TV? Open **⏰ Auto → 📺 Turn off when nobody uses it**, pick 1 to 4 hours. No key that long: the TV asks “Still watching?”, then turns off.
 
 > 💡 The timer lives on the TV, so it runs even when your phone is off.
 
@@ -1059,7 +1090,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 ## Bedtime
 
-1. Tab **⏰ Automation → 🌙 Bedtime**.
+1. Tab **⏰ Auto → 🌙 Bedtime**.
 2. Tap **Add a bedtime** and choose the start and end.
 3. Save. In that window, if anyone turns the TV on, it warns first and goes off a minute later.
 
@@ -1069,9 +1100,11 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 Bedtime, limits and schedules wait while the TV's clock is still wrong after it starts (some boxes boot in the wrong year). Times follow the TV's clock; if the TV is in another time zone, the page says so.
 
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
+
 ## Welcome screen
 
-1. Tab **⏰ Automation → 🏠 Welcome screen**, tap **Choose a video or picture** (mp4, webm, mkv, jpg, png, webp; 200 MB at most).
+1. Tab **⏰ Auto → 🏠 Welcome screen**, tap **Choose a video or picture** (mp4, webm, mkv, jpg, png, webp; 200 MB at most).
 2. Choose **Every time it is on** or **After a restart**; for a picture, the seconds. Tap **Show now** to see it at once.
 3. Each time the TV turns on, the welcome screen shows. Any key closes it. Several TVs: **📦 Several TVs at once → ⋯ → Set welcome screen**.
 
@@ -1079,7 +1112,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 ## App, volume and memory limits
 
-1. Tab **⏰ Automation → ⏳ Daily app limits**.
+1. Tab **⏰ Auto → ⏳ Daily app limits**.
 2. Tap **Add an app limit**, pick the app and minutes per day (30 min to 4 h).
 3. When time is up the TV warns, then closes that app.
 4. **+30 min** gives the app 30 more minutes today; **Reset** takes them back.
@@ -1096,9 +1129,13 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 A home screen (TV Home, the TV's own) cannot get a limit: closing it only opens it again.
 
+> 💡 Some hours only: **＋ Add a time window** on the **📺 Total TV time** card (Kids mode) (e.g. 6:00–12:00, at most 1 hour). Outside windows, no limit.
+
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
+
 ## Kids mode: quick setup
 
-1. Tab **⏰ Automation → 🛡️ Kids mode → ⚡ Quick setup**, tap **Start**: pick the kids' apps, TV time a day and a bedtime.
+1. Tab **⏰ Auto → 🛡️ Kids mode → ⚡ Quick setup**, tap **Start**: pick the kids' apps, TV time a day and a bedtime.
 2. Tap **Apply**. If there is no PIN yet, set one.
 3. **Undo quick setup** removes only what it set. Rules you made stay, and so does the PIN. Every phone and computer sees the same (it is kept on the TV).
 
@@ -1108,9 +1145,11 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 Turn kids mode off: **Turn off kids mode** on the Kids mode card, or the same tile on TV Setup's screen (asks the PIN).
 
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
+
 ## Lock apps with a PIN
 
-1. Tab **⏰ Automation → 🔒 Lock apps with a PIN**, tap **＋ Add**.
+1. Tab **⏰ Auto → 🔒 Lock apps with a PIN**, tap **＋ Add**.
 2. Pick the app. The first time, also set a PIN of 4 to 8 digits.
 3. Open that app on the TV: it asks for the PIN. Type it with the remote's number keys or the keypad on screen.
 
@@ -1118,18 +1157,20 @@ Once unlocked it stays open until another app comes up or the TV turns off; open
 
 > 💡 Needs TV Setup. The PIN is kept only on the TV (hashed), never sent anywhere.
 
-1. **🛡️ Kids mode** (same Automation tab): **⚡ Quick setup** does it in one tap, or pick **Lock some apps** / **Kids' apps only**. Other apps ask for a code; TV settings stay locked.
-2. Open **Other ways to unlock** to add **Google Authenticator** (scan the QR, type 6 digits; the TV clock must be right, the page warns if off) or ask a parent on Telegram.
-3. Save the 8 **backup codes** when adding Authenticator (each works once). If a child may know the PIN: change it, or turn it off once Authenticator is on.
+1. **🛡️ Kids mode** (same Auto tab): **⚡ Quick setup** does it in one tap, or pick **Lock some apps** / **Kids' apps only**. Other apps ask for a code; TV settings stay locked.
+2. Open **Other ways to unlock** to add **Google Authenticator** (scan the QR, type 6 digits) or ask a parent on Telegram.
+3. Save the 8 **backup codes** (each works once). If a child may know the PIN, change it.
 4. **Open 30 min / 1 hour / 2 hours / Rest of today**, **Lock now**, and the **📺 Total TV time** card per day (+30 min when needed).
 
 > 💡 Turn Kids mode off: the red **Turn off kids mode** button here, on TV Setup's main screen, or TV Home → **Quick settings**.
+
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
 
 ## App schedule: days and hours
 
 For example: YouTube opens only Monday to Friday, 16:00 to 18:00, at most 30 minutes. Outside those hours the app is closed at once and the TV says why.
 
-1. Tab **⏰ Automation → 📅 App schedule**, tap **＋ Add**.
+1. Tab **⏰ Auto → 📅 App schedule**, tap **＋ Add**.
 2. Pick the app, the days it may open, and the start and end time. For a cap on minutes inside the window choose **At most**. To block an app for good tap **Block entirely**.
 3. Different hours on different days (Mon–Fri 16:00–18:00, Sat and Sun 08:00–22:00)? Tap **＋ Add a time window**, each with its own days and hours, remove with **✕**. Up to 8; inside any one it may open.
 
@@ -1139,11 +1180,13 @@ No PIN is asked inside the window, unless the app also has a [PIN lock](#lock). 
 
 > 💡 Needs a recent TV Setup (several windows need a newer one). The schedule runs on the TV itself, no phone needs to stay on. It cannot block YouTube Shorts alone, only the whole app.
 
+> 💡 Several TV Home profiles? Pick **For** at the top of ⏰ Auto: each has its own locks. The PIN is shared.
+
 ## Scenes (one tap, many steps)
 
 A scene is a chain of steps run with one tap. For example “Movie”: turn on the TV, open Netflix, set volume 20.
 
-1. Tab **⏰ Automation → 🎬 Scenes → ＋ New scene**.
+1. Tab **⏰ Auto → 🎬 Scenes → ＋ New scene**.
 2. Name it and pick an icon.
 3. Tap **＋ Add step** and choose a kind (table below).
 4. Tap **▶ Try** to test, **💾 Save** to keep.
@@ -1290,11 +1333,11 @@ Home Assistant sends the token in the `x-tvr-hook` header, out of the logs.
 
 > 💡 **🧹 Check-out** (guesthouses): clears the chosen apps' data, sets the volume, signs out paired browsers, goes Home. Asks first.
 
-> 💡 **📦 To another TV** → **📋 Some settings**: tick groups, **Take from this TV**, switch TV, **Show what changes**, **Apply**. Save a file to carry it to another TV's web page.
+> 💡 **📦 To another TV** → **📋 Some settings**: tick groups, **Take from this TV**, switch TV, **Show what changes**, **Apply**. Save a file to carry it to another TV's web page. Profiles go too.
 
 > 💡 Apps the other TV lacks are left out; own photo walls and QR codes are not copied. App locks need a PIN: type a new one for the other TV, the old one cannot be read back.
 
-> 💡 **📦 To another TV** → **📦 The whole TV, by file**: **Save backup file** on the old TV, then on the new one **Open backup file**, tick items, **Restore**. PINs are not in the file.
+> 💡 **📦 To another TV** → **📦 The whole TV, by file**: **Save backup file** on the old TV, then on the new one **Open backup file**, tick items, **Restore**. Profiles are in, PINs not.
 
 ## See every TV at a glance
 
@@ -1388,7 +1431,7 @@ Menu paths from [cleanyour.tv](https://cleanyour.tv/not-android).
 ## App settings
 
 1. Tap **🛠️** in the top corner to open **Settings**.
-2. **Theme**: system, light or dark. **Language**: Tiếng Việt, English, Русский, Français or العربية (the page reads right to left).
+2. **Theme**: system, light or dark. **Language**: Tiếng Việt, English, Русский, Français, العربية, Türkçe or 简体中文 (the page reads right to left).
 3. **When pressing a key** (phone): vibrate or not. **The TV’s keyboard**: whether the [typing box opens by itself](#typing) when the TV selects a text field.
 4. **Change only the letters you edited** (newer TVs, off by default): a mid-text edit is not retyped to the end.
 5. **App on this computer**: **🔄 Check for a new version** and **Quit** (stops the program; the TV is not affected).

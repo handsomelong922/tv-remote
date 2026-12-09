@@ -14,3 +14,5 @@
 4. **Mở khóa 30 phút / 1 giờ / 2 giờ / Hết hôm nay**, **Khóa lại ngay**, và thẻ **📺 Tổng giờ xem TV** mỗi ngày (+30p khi cần).
 
 > 💡 Tắt chế độ trẻ em: nút đỏ **Tắt chế độ trẻ em** ở thẻ này hoặc màn hình chính TV Setup, hay TV Home → **Cài đặt nhanh**.
+
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.

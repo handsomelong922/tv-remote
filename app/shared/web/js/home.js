@@ -43,8 +43,11 @@ const HOME_KEY_WORDS = { 183: 'home.key_red', 184: 'home.key_green', 185: 'home.
 const homeKeyName = (code) => HOME_KEY_WORDS[code] ? T(HOME_KEY_WORDS[code]) : code >= 7 && code <= 16 ? String(code - 7) : T('home.key_code', { n: code });   // KEYCODE_0 is 7
 const homeThemeName = (t) => (t.names || {})[window.LANG] || (t.names || {}).en || t.id;   // a ready-made theme's name in the page's language (the signed list's)
 const HOME_THEME_KEYS = ['wall', 'walls', 'wurl', 'wcol', 'wdir', 'wmode', 'wsnap', 'wkeep', 'wevery', 'shade', 'wfit', 'wfade', 'widgets', 'wsize', 'wopt', 'wplace', 'cols', 'center', 'rows', 'focus', 'tstyle', 'accent', 'motion', 'anim', 'clock24', 'greet'];   // HomeConfig.THEME_KEYS (tvcopy.test.js keeps them equal)
+// "wopt" without "OK opens" (the "app" options), for what carries a look to this TV or another: a theme file, Copy settings
+const homeNoOpen = (w) => { const o = {}; for (const k of Object.keys(w || {})) { const e = { ...w[k] }; delete e.open; if (Object.keys(e).length) o[k] = e; } return o; };
 const HOME_THEME_FILE_MAX = 32768;                                 // a theme file is a few KB; more is not one
-const HOME_THEMES_MAX = 12;                                           // HomeConfig.THEMES_MAX
+const HOME_PROFILES_MAX = 5, HOME_PROFILE_NAME_MAX = 16;              // HomeConfig.PROFILES_MAX, PROFILE_NAME_MAX
+const HOME_THEMES_MAX = 12;                                          // HomeConfig.THEMES_MAX
 const HOME_PHOTO_MAX = 10;                                            // HomeConfig.PHOTO_MAX
 const HOME_FRAME_MAX = 10;                                            // HomeConfig.FRAME_MAX
 let homeShots = { mine: {}, ready: {}, now: null };                  // the theme previews' backgrounds (TV Home's themeshots), by theme id; now: {key, jpg} the wall in use
@@ -84,6 +87,10 @@ function homePack(keys, big, note) {
 // HomeConfig.packColumn, the side column ("wplace" left / right): the same walk with the screen's height (dp) as the budget; a block's weight is its height
 const HOME_H = { full: 180, half: 90, gap: 12 };   // HomeConfig.H_FULL / H_HALF / H_GAP
 const HOME_PLACES = ['top', 'top2', 'left', 'right'];   // HomeConfig.WPLACES
+const HOME_WHEIGHTS = ['normal', 'compact', 'tall'];   // HomeConfig.WHEIGHTS: the widgets row's height (issue #45)
+const HOME_WHEIGHT_WORDS = { normal: 'home.wheight_normal', compact: 'home.wheight_compact', tall: 'home.wheight_tall' };
+const HOME_TGAPS = ['normal', 'tight', 'wide'];
+const HOME_TGAP_WORDS = { normal: 'home.tgap_normal', tight: 'home.tgap_tight', wide: 'home.tgap_wide' };   // HomeConfig.TGAPS: the gap between app tiles
 const HOME_PLACE_WORDS = { top: 'home.wplace_top', top2: 'home.wplace_top2', left: 'home.wplace_left', right: 'home.wplace_right' };
 // HomeConfig.packRows ("top2"): the first row without the note, the rest in a second row with the note; one row when all fits in one
 function homePackRows(keys, big, note, rows) {
@@ -155,11 +162,14 @@ const HOME_OPT_WORDS = ['home.o_size', 'home.o_face', 'home.o_theme', 'home.o_lo
   'home.o_layout', 'home.o_show', 'home.o_btc', 'home.o_fuel', 'home.o_src', 'home.ov_card', 'home.ov_ticker', 'home.ov_all', 'home.ov_gold', 'home.ov_rates', 'home.ov_auto', 'home.ov_mine', 'home.ov_both',
   'home.o_method', 'home.o_asr', 'home.o_hijri', 'home.ov_mwl', 'home.ov_isna', 'home.ov_egypt', 'home.ov_ummalqura', 'home.ov_karachi', 'home.ov_jakim', 'home.ov_kemenag', 'home.ov_singapore',
   'home.ov_turkey', 'home.ov_tehran', 'home.ov_morocco', 'home.ov_standard', 'home.ov_hanafi', 'home.ov_hijri_m1', 'home.ov_hijri_0', 'home.ov_hijri_p1',
-  'home.o_zone', 'home.zone_tv', 'home.o_every', 'home.ov_s10', 'home.ov_s30', 'home.ov_m1', 'home.ov_m5', 'home.ov_m15'];
+  'home.o_unit', 'home.ov_celsius', 'home.ov_fahrenheit', 'home.o_zone', 'home.zone_tv', 'home.o_every', 'home.ov_s10', 'home.ov_s30', 'home.ov_m1', 'home.ov_m5', 'home.ov_m15', 'home.o_open', 'home.ov_default', 'home.w_open_hint'];
+// "wschema_full" has the "app" options too ("OK opens"); "wschema" leaves them out for pages before them
+const homeSchema = (c) => c.wschema_full || c.wschema || {};
 // A widget's options, from the schema its TV Home reports ("wschema": HomeConfig.options): what was chosen, else the default
 const homeOpt = (c, k, id) => {
-  const o = ((c.wschema || {})[k] || []).find((x) => x.id === id);
+  const o = (homeSchema(c)[k] || []).find((x) => x.id === id);
   const v = id === 'size' ? homeSize(c, k) : (((c.wopt || {})[k] || {})[id]);
+  if (o && o.type === 'app') return typeof v === 'string' && /^[A-Za-z]\w*(\.\w+)+$/.test(v) ? v : o.default;   // "OK opens": a package (Target's APP shape), '' the default
   return o && o.values.some((x) => x.id === v) ? v : o ? o.default : '';
 };
 // A time-zone value as the TV words it: "Paris · UTC +1" (the offset now, so it follows daylight time), "local" = the TV's own zone. Twin: WidgetSettings.zoneLabel
@@ -210,8 +220,8 @@ function homeCardPrev(k, c) {
 
 // One dialog for every widget, drawn from the schema: the layout strip of the widgets that are on with this one framed, the widget at the
 // chosen options, a row of chips per option. Each press goes to the TV at once ([send]) and repaints the strip and the widget here.
-function homeWidgetDlg(k, c0, title, send) {
-  const w = c0.widgets || [], opts = (c0.wschema || {})[k] || [];
+function homeWidgetDlg(k, c0, title, send, apps) {                  // [apps]: the TV's apps ({pkg, label}), for "OK opens"
+  const w = c0.widgets || [], opts = homeSchema(c0)[k] || [];
   const c = { ...c0, wsize: { ...(c0.wsize || {}) }, wopt: JSON.parse(JSON.stringify(c0.wopt || {})) };
   const strip = el('div', { className: 'wstrip' }), stage = el('div', { className: 'wstage' }), rows = el('div', { className: 'wopts' });
   const d = el('dialog', { className: 'ask wset' }, el('div', { className: 'card' },
@@ -234,12 +244,24 @@ function homeWidgetDlg(k, c0, title, send) {
     return el('button', { type: 'button', className: 'appchoice', 'aria-label': T(o.label), onclick: () => menuDlg(T(o.label), -1, o.values.map((v) => [homeZoneWord(v.id), '', () => set(o, v.id)]), o.values.findIndex((v) => v.id === now), true) },
       el('span', { textContent: homeZoneWord(now) }));
   };
+  // "OK opens": a button with the app (or "Default"); the picker lists the apps alone. An app gone from the TV reads "Default", as TV Home then acts
+  const appBtn = (o) => {
+    const now = homeOpt(c, k, o.id), a = now && (apps || []).find((x) => x.pkg === now);
+    const word = now ? (a && a.label) || appName(now) : T('home.ov_default');   // a chosen app the list lacks (hidden, still loading) is still named: the TV opens it
+    const b = el('button', { type: 'button', className: 'appchoice', 'aria-label': T(o.label) + ': ' + word, onclick: async () => {
+      const p = await pickTarget(title + ' · ' + T(o.label), now, {}, (apps || []).filter((x) => x.pkg !== HOME_PKG), { none: true, noneWord: T('home.ov_default'), hint: 'home.w_open_hint' });
+      if (p !== null) set(o, p);
+    } });
+    if (now) { const icon = appIcon(now); onMeta(now, (m) => icon.fill(m)); b.append(icon); }
+    b.append(el('span', { textContent: word }));
+    return b;
+  };
   const paint = () => {
     const bigs = w.filter((x) => homeSize(c, x) === 'big');
     strip.replaceChildren(packGlyphRows(homeRowsOf(c, w, bigs), bigs, { mark: k, conf: c }));
     stage.replaceChildren(homeCardPrev(k, c));
     rows.replaceChildren(...opts.map((o) => el('div', { className: 'wopt' }, el('span', { className: 'lbl', textContent: T(o.label) }),
-      o.id === 'zone' ? zoneBtn(o) : el('div', { className: 'fchips', role: 'group', 'aria-label': T(o.label) }, ...o.values.map((v) => {
+      o.type === 'app' ? appBtn(o) : o.id === 'zone' ? zoneBtn(o) : el('div', { className: 'fchips', role: 'group', 'aria-label': T(o.label) }, ...o.values.map((v) => {
         const on = homeOpt(c, k, o.id) === v.id;
         return el('button', { type: 'button', className: on ? 'on' : '', 'aria-pressed': String(on), textContent: T(v.w), onclick: () => set(o, v.id) });
       })))));
@@ -539,6 +561,8 @@ async function homeOpen() {
   const ddarkTimes = el('div', { className: 'ddark' }, el('label', {}, el('span', { textContent: T('home.ddark_from') }), ddarkFrom), el('label', {}, el('span', { textContent: T('home.ddark_to') }), ddarkTo));
   const center = el('input', { type: 'checkbox', onchange: () => send({ center: center.checked }) });   // the app grid's tiles in the middle of their row (HomeConfig "center", default off)
   const wplaceHead = el('h3', { textContent: T('home.wplace') }), wplace = el('div', { className: 'fchips wrap' });   // where the widgets sit (HomeConfig "wplace", default top); only a TV Home that reports it
+  const wheightHead = el('h3', { textContent: T('home.wheight') }), wheight = el('div', { className: 'fchips wrap' });   // HomeConfig "wheight" (default normal); only a TV Home that reports "wheightOk"
+  const tgapHead = el('h3', { textContent: T('home.tgap') }), tgap = el('div', { className: 'fchips wrap' });   // HomeConfig "tgap" (default normal); only a TV Home that reports "tgapOk"
   // remote keys that open an app, and the app that opens each time the TV turns on (HomeConfig keyon / keyapps / autoon / autoapp).
   // Both default off. TV Home answers a key on its own screen; TV Setup does it everywhere and the power-on app: said under each
   const keyOn = el('input', { type: 'checkbox', onchange: () => send({ keyon: keyOn.checked }) });
@@ -731,7 +755,7 @@ async function homeOpen() {
     const c = r.config;
     drawPrev(c);
     drawTiles(c); drawFolders(c);
-    drawThemes(c);
+    drawThemes(c); drawProfiles(c);
     orderHead.hidden = orderBox.hidden = c.order === undefined;      // a TV Home older than its own order
     if (c.order !== undefined) orderDraw(c, r.apps);
     hidden.replaceChildren(...c.hidden.map((p) => row(p, [el('button', { type: 'button', className: 'small', textContent: T('home.show'), onclick: () => send({ hidden: c.hidden.filter((x) => x !== p) }) })])));
@@ -843,6 +867,11 @@ async function homeOpen() {
     center.checked = !!c.center;
     wplaceHead.hidden = wplace.hidden = c.wplace === undefined;      // a TV Home older than it
     wplace.replaceChildren(...HOME_PLACES.filter((k) => k !== 'top2' || c.wrows2 || c.wplace === 'top2').map((k) => el('button', { type: 'button', className: (c.wplace || 'top') === k ? 'on' : '', 'aria-pressed': String((c.wplace || 'top') === k), onclick: () => send({ wplace: k }) }, T(HOME_PLACE_WORDS[k]))));   // "top2": only a TV Home that reports "wrows2" (an older one reads it as top)
+    const pickChips = (box, keys, cur, key, words) => box.replaceChildren(...keys.map((k) => el('button', { type: 'button', className: cur === k ? 'on' : '', 'aria-pressed': String(cur === k), onclick: () => send({ [key]: k }) }, T(words[k]))));
+    wheightHead.hidden = wheight.hidden = !c.wheightOk || c.wplace === 'left' || c.wplace === 'right';   // beside a widget column the widgets have no height to give
+    pickChips(wheight, HOME_WHEIGHTS, c.wheight || 'normal', 'wheight', HOME_WHEIGHT_WORDS);
+    tgapHead.hidden = tgap.hidden = !c.tgapOk;
+    pickChips(tgap, HOME_TGAPS, c.tgap || 'normal', 'tgap', HOME_TGAP_WORDS);
     center.closest('label').hidden = c.center === undefined;          // a TV Home older than it
     const ka = c.keyapps || {}, kOk = !!c.keysOk;                     // an older TV Home has neither: shown, with its update
     keyOn.checked = !!c.keyon;
@@ -879,7 +908,7 @@ async function homeOpen() {
     const wstyle = (k, v) => send({ wstyle: { ...(c.wstyle || {}), [k]: v } });
     const styleChips = (k) => el('div', { className: 'fchips wstyle', role: 'group', 'aria-label': T('home.style') },
       ...c.wstyles[k].map((v) => el('button', { type: 'button', className: styleOf(k) === v ? 'on' : '', 'aria-pressed': String(styleOf(k) === v), textContent: HOME_STYLE_WORDS[v] ? T(HOME_STYLE_WORDS[v]) : v, onclick: () => wstyle(k, v) })));
-    const gear = (k) => tool('🛠️', T('home.wset'), () => homeWidgetDlg(k, c, HOME_WIDGET_WORDS[k] ? T(HOME_WIDGET_WORDS[k]) : qrs[k] ? homeQrName(qrs[k]) : k, send));
+    const gear = (k) => tool('🛠️', T('home.wset'), () => homeWidgetDlg(k, c, HOME_WIDGET_WORDS[k] ? T(HOME_WIDGET_WORDS[k]) : qrs[k] ? homeQrName(qrs[k]) : k, send, r.apps));
     wList.replaceChildren(...(w || []).map((k, i) => el('div', { className: 'item' },
       el('div', { className: 'name' }, el('span', { textContent: HOME_WIDGET_WORDS[k] ? T(HOME_WIDGET_WORDS[k]) : qrs[k] ? homeQrName(qrs[k]) : T('home.w_newer', { k }) }), ...(waits(k, i) ? [el('small', { textContent: waits(k, i) })] : [])),
       el('div', { className: 'acts' },
@@ -1048,6 +1077,7 @@ async function homeOpen() {
     if (mine.length >= HOME_THEMES_MAX && !mine.some((t) => t.name.toLowerCase() === name.toLowerCase())) { toast(T('home.theme_full')); return; }
     const conf = {};
     for (const k of HOME_THEME_KEYS) if (k in d.conf) conf[k] = d.conf[k];
+    if (conf.wopt && typeof conf.wopt === 'object') conf.wopt = homeNoOpen(conf.wopt);   // a theme is a look: which app OK opens stays this TV's (HomeConfig.withOpen)
     // its own photos and videos (media): checked against the room TV Home has, then uploaded one by one, and the keys in the settings follow
     const vid = r.video;
     const room = { photos: r.config.wrotate ? HOME_PHOTO_MAX - (r.photos || []).length : 1, videos: vid ? (vid.libmax || 12) - (vid.items || []).length : 0, videoMax: vid ? vid.max : 0 };
@@ -1219,6 +1249,34 @@ async function homeOpen() {
     put(themeNote, 'textContent', T(themeSave.disabled ? 'home.theme_full' : 'home.theme_note'));
   }
 
+  // profiles: saved homes on one TV (HomeConfig "profiles" / "profile", issue #46); a TV Home older than them reports no "profilesOk" and the part hides
+  const profHint = el('p', { className: 'note', textContent: T('home.prof_hint') }), profList = el('div', { className: 'list proflist' });
+  const profName = el('input', { type: 'text', maxLength: HOME_PROFILE_NAME_MAX, placeholder: T('home.prof_name_ph'), 'aria-label': T('home.prof_name') });
+  const profAdd = (empty) => {
+    const have = (r.config.profiles || []).length;
+    send({ profile: { add: { name: profName.value.trim() || T('home.prof_name_n', { n: (have || 1) + 1 }), empty, main: T('home.prof_main') } } });
+    profName.value = '';
+  };
+  const profCopy = el('button', { type: 'button', className: 'primary', textContent: T('home.prof_copy'), onclick: () => profAdd(false) });
+  const profEmpty = el('button', { type: 'button', textContent: T('home.prof_empty'), onclick: () => profAdd(true) });
+  profName.addEventListener('keydown', (e) => { if (e.key === 'Enter') profCopy.click(); });
+  const profNote = el('p', { className: 'note', textContent: T('home.prof_note') });
+  const profLine = el('div', { className: 'line' }, profName, profCopy, profEmpty);
+  function drawProfiles(c) {
+    const list = c.profiles || [], full = list.length >= HOME_PROFILES_MAX;
+    profList.replaceChildren(...list.map((p) => {
+      const on = c.profile === p.id;
+      return el('div', { className: 'item' }, el('div', { className: 'name' },
+        el('span', { textContent: p.name + (p.limited ? ' · ' + T('home.prof_limited') : '') + (on ? ' · ' + T('home.prof_on') : '') })),
+        el('div', { className: 'acts' },
+          el('button', { type: 'button', className: 'small' + (on ? '' : ' primary'), textContent: T('home.prof_switch'), disabled: on, onclick: () => send({ profile: { switch: p.id } }) }),
+          el('button', { type: 'button', className: 'small', textContent: T('home.rename_edit'), onclick: async () => { const v = await ask(T('home.prof_name'), { value: p.name, ok: T('home.rename_ok') }); if (v && String(v).trim()) send({ profile: { rename: { id: p.id, name: String(v).trim() } } }); } }),
+          el('button', { type: 'button', className: 'small danger', textContent: T('home.prof_del'), onclick: async () => { if (await ask(T('home.prof_del_q', { name: p.name }), { ok: T('home.prof_del'), danger: true })) send({ profile: { del: p.id } }); } })));
+    }));
+    profCopy.disabled = profEmpty.disabled = full;
+    put(profNote, 'textContent', T(full ? 'home.prof_full' : 'home.prof_note'));
+  }
+
   const page = homeLink.direct;
   // one block of a page (.hsect): its head, if any, is a small-capitals title; a block with nothing shown hides itself (CSS :has)
   const sect = (head, ...kids) => el('div', { className: 'hsect' }, ...(head ? [typeof head === 'string' ? el('h3', { className: 'secthead', textContent: T(head) }) : head] : []), ...kids);
@@ -1226,6 +1284,7 @@ async function homeOpen() {
   const vFold = UI.card(T('home.v_head'), { fold: true }, vfpsHead, vfps, vresHead, vres);   // the video's own settings, in the videos' part
   const GROUPS = [
     ['themes', 'star', 45, 'home.themes', [themeHint, themeMineHead, themeMine, themeLine, themeNote, themeReadyHead, themeReady, themeCommHead, themeComm]],
+    ['profiles', 'users', 120, 'home.profiles', [profHint, profList, profLine, profNote]],
     ['bg', 'image', 330, 'home.wall', [multiRow, multiNote, everyHead, every, everyNote, shadeHead, shade, shadeNote, fitHead, fit, fitNote, fadeRow, fadeNote,
       hPhotos, photoAct, wPhotos, holdNote, galHead, gal, credit,                       // the person's own first, as TV Home's own screen
       hOnline, wOnline, pageBox, webHead, webLine, webModeHead, webMode, webEveryHead, webEvery, webKeep, webModeNote, sugHead, sugBox, sugNote,
@@ -1236,7 +1295,7 @@ async function homeOpen() {
       sect(showHead, check(shows.showClock, 'home.show_clock'), check(shows.showDate, 'home.show_date'), check(fixHead, 'home.fix_head'), check(shows.showNet, 'home.show_net'), check(showInputs, 'home.show_inputs'), check(shows.showGear, 'home.show_gear'),
         check(shows.showAdd, 'home.show_add'), check(shows.showSuggest, 'home.show_suggest'), check(shows.showWatch, 'home.show_watch'), check(infold, 'home.show_infold'), watchAtHead, watchAt),
       sect('home.sec_motion', check(anim, 'home.anim'), motionHead, motion, focusHead, focus, tstyleHead, tstyle, accentHead, accent),
-      sect('home.sec_grid', colsHead, cols, check(center, 'home.center'), wplaceHead, wplace, rowsHead, rowsLine, rowsNote),
+      sect('home.sec_grid', colsHead, cols, check(center, 'home.center'), wplaceHead, wplace, wheightHead, wheight, tgapHead, tgap, rowsHead, rowsLine, rowsNote),
       sect('home.sec_edit', check(lockLayout, 'home.lock_layout'), orderHead, orderBox, foldHead, foldNote, foldBox),
       sect(null, tilesHead, tilesNote, addHome, tilesList),
       sect(null, el('div', { className: 'card-head' }, el('h3', { textContent: T('home.hidden') }), addHidden), hidden),
@@ -1281,6 +1340,8 @@ async function homeOpen() {
   function sums(c) {
     rows.themes.hidden = !c.themesOk;                                // a TV Home older than the themes
     put(subs.themes, 'textContent', !c.themesOk ? '' : !c.theme ? T('home.theme_custom') : ((c.themes || []).find((t) => t.id === c.theme) || {}).name || homeThemeName((c.themesBuiltin || []).find((t) => t.id === c.theme) || { id: c.theme }));
+    rows.profiles.hidden = !c.profilesOk;                            // a TV Home older than profiles
+    put(subs.profiles, 'textContent', !c.profilesOk ? '' : (c.profiles || []).length ? ((c.profiles || []).find((p) => p.id === c.profile) || {}).name || '' : T('home.prof_none'));
     const set = c.wrotate && c.wevery && c.wevery !== 'off' && c.wall !== 'web';
     put(subs.bg, 'textContent', [set ? T('home.sum_bg_set', { n: (c.walls || []).length }) : wallWord(c), c.shadeOk ? T('home.sum_shade', { n: c.shade ?? 50 }) : ''].filter(Boolean).join(' · '));
     put(subs.look, 'textContent', [c.focus !== undefined ? T(c.focus === 'ring' ? 'home.focus_ring' : 'home.focus_glass') : '',

@@ -179,7 +179,19 @@ Không bắt buộc, và thường không cần làm: TV Setup tự mở chỗ b
 
 > 💡 Địa chỉ TV: TV Setup hiện sẵn. Tự tìm: **Cài đặt → Mạng & Internet** → bấm tên Wi-Fi, dạng `192.168.1.20`. Tên các mục có thể khác chút tùy hãng.
 
-> 💡 TV Xiaomi bản nội địa: **Cài đặt → Tài khoản & Bảo mật → ADB调试**. Nút **Các bước bật ADB** trong app chia từng bước theo hãng.
+| TV bán ở Trung Quốc | Bật ADB (menu đổi theo bản phần mềm) |
+| --- | --- |
+| Xiaomi / Redmi MFTP0, MFTR0 | **Cài đặt → Giới thiệu**, bấm OK 7 lần vào **产品型号** (model). Rồi **账号与安全** (Tài khoản & Bảo mật) → **ADB 调试** → **允许** (cho phép). TV hỏi **允许USB调试** lần nối đầu. |
+| Xiaomi MFFU0, ASTP0, MTEQ0 | ADB mạng **đóng lại mỗi lần khởi động lại** (chờ máy thì không sao). Bật lại sau mỗi lần cắt điện. |
+| TCL / FFalcon 雷鸟 R34A0, Q10G Pro | **Cài đặt → Hệ thống → 本机信息** (thông tin máy), bấm **Lên Xuống Trái Phải** 2–3 vòng tới khi hiện công tắc ADB ở cuối. Giữ qua các lần khởi động lại. |
+| FFalcon R34A0, 65S585C Pro, TCL Q10G Pro | Firmware **chặn cài app qua ADB** dù ADB đã bật. |
+| TCL MT9655 TQ, Android 14 | Không có Tùy chọn nhà phát triển lẫn Gỡ lỗi không dây. Cách duy nhất từng ghi nhận: cáp USB nối máy tính. |
+| TCL 50DP660 | Menu nhà máy: **Hình ảnh → Nâng cao → Độ sáng**, chọn **Độ tương phản**, gõ **1 9 5 0**, rồi **Other → ADB**. Bật cả Gỡ lỗi USB. Đừng đổi gì khác. |
+| Coocaa 酷开 K3 Pro | Tùy chọn nhà phát triển bị ẩn: bật ADB trong menu nhà máy của Coocaa. **Mỗi lần khởi động lại ADB tắt**, phải bật lại. |
+| Skyworth 创维 8R40 (K5C) | Công tắc ADB duy nhất: **设置 → 基本设置 → 设备信息 → 更多信息** (Cài đặt → Cơ bản → Thông tin máy → Thêm). **Đừng tắt** `com.tianci.de` hay `com.skyworthdigital.stb.dataprovider`: trang đó lỗi, chỉ khôi phục gốc mới sửa được. |
+| Hisense 65D62QH, Vidda MT9653, Skyworth 65A3F | 🔓 TV **không bao giờ hỏi “Cho phép gỡ lỗi USB?”**: mọi thiết bị trong mạng nối được khi ADB bật. Tắt ADB khi xong việc, hoặc để lớp bảo vệ riêng của TV Setup lo. |
+
+> 💡 Nút **Các bước bật ADB** trong app chia từng bước theo hãng. Nguồn các bước TV Trung Quốc: [GenTV](https://github.com/Elaine-Lynn/GenTV) (MIT).
 
 > 💡 Trong **🧭 Bật ADB giúp tôi**, danh sách **Mở Cài đặt qua màn hình chính khác** có **TV Home** đứng đầu. Trang báo “không dùng được” ở box nhà mạng: nhà mạng đã khóa, hỏi tổng đài.
 
@@ -523,9 +535,9 @@ Bật **Chọn nhiều hình nền**, đánh ✓ hoặc **Chọn tất cả**: c
 ### Mẹo
 
 - Trên TV: bánh răng góc trên phải → Cài đặt nhanh → Tùy chỉnh, hoặc phím Menu.
-- Giữ OK trên app: mở, ghim, dời, ẩn, đổi tên, gán phím, khóa hoặc giới hạn giờ (hỏi mã PIN phụ huynh), dừng, xóa bộ nhớ đệm.
+- Giữ OK trên app: mở, ghim, dời, ẩn, đổi tên, gán phím, khóa hoặc giới hạn giờ (cần PIN), dừng, xóa bộ nhớ đệm.
 - Widget **To** hoặc **Nhỏ**: 1-2 hàng trên app, hoặc bên cạnh.
-- **Số cột**: 4 đến 8 app mỗi hàng (mặc định 5).
+- **Số cột** (4–8), **chiều cao widget**, **khoảng cách giữa app**: widget Gọn chừa chỗ cho hàng app thứ hai.
 - Bấm Home trong một app: về TV Home, đứng đúng ở app đó.
 - **Màn chờ TV Home**: đồng hồ lớn và hình nền khi TV rảnh.
 - App bị khóa có ổ khóa, app có giới hạn hiện ⏳ phút còn lại.
@@ -543,7 +555,7 @@ TV Home có thêm hai widget lấy số liệu thẳng từ nguồn, không qua 
 | --- | --- |
 | Thị trường | Giá vàng SJC và nhẫn 9999, tỷ giá Vietcombank, tùy chọn Bitcoin, giá xăng (RON 95, E5, dầu DO). Dạng ô hoặc dòng chạy chữ. Làm mới ~20 phút; mất mạng thì giữ số cũ kèm giờ |
 | Tin tức | Tiêu đề và hình từ RSS của VnExpress, Tuổi Trẻ, Thanh Niên, Dân Trí, VietnamNet (TV tiếng Anh: BBC, NPR, Guardian, Al Jazeera). Thêm tối đa 5 link RSS riêng từ điện thoại. Bấm OK mở bản đọc chữ to |
-| Thời tiết | Bấm OK: bản đồ Windy toàn màn hình tại thành phố của bạn (mưa, gió, nhiệt độ, vệ tinh, PM2.5), mỗi lớp một nút, **Xem diễn biến** chạy dự báo; Back để đóng |
+| Thời tiết | Bấm OK: bản đồ Windy toàn màn hình tại thành phố của bạn (mưa, gió, nhiệt độ, vệ tinh, PM2.5), mỗi lớp một nút, **Xem diễn biến**; Back đóng. ⚙: độ C hoặc độ F (kèm gió mph) |
 | Mở gần đây | 4-6 app vừa mở; Trái / Phải chọn, OK mở |
 | Đang phát | Nhạc, video đang phát sau Home (SmartTube, Spotify…): app, tên bài, OK dừng / phát tiếp. Không có gì phát thì hiện bài phát lần trước, OK mở lại app. Cần TV Setup đã bật ADB |
 | Chặn quảng cáo | OK bật / tắt DNS chặn quảng cáo (AdGuard…). Không chặn quảng cáo trong video YouTube. DNS không chạy thì ~10 giây sau tự trả về |
@@ -558,6 +570,8 @@ TV Home có thêm hai widget lấy số liệu thẳng từ nguồn, không qua 
 > 💡 Có trên app TV Home và trang web. Nguồn số liệu nằm trong danh sách ký trên trang web nên đổi nguồn không cần cập nhật app.
 
 > 💡 Trong ⚙ của widget có kiểu **Tonal** (widget ấm, cùng kiểu thời tiết, hệ thống), cho mọi widget trừ đồng hồ.
+
+> 💡 **Bấm OK sẽ mở** trong ⚙: chọn app (vd. app thời tiết) mà OK trên widget sẽ mở. **Mặc định**: như cũ. Giữ OK hoặc Menu: menu widget. Trừ Mở gần đây, Đang phát.
 
 > 💡 Đồng hồ có thêm **Múi giờ**: chọn một trong ~75 thành phố, giờ, ngày và mặt đồng hồ theo thành phố đó (mặc định: giờ của TV).
 
@@ -672,6 +686,21 @@ Một chủ đề đổi cả màn hình chính trong một lần bấm: hình n
 - Giữ OK trên một chủ đề (web: nút ⓘ) để xem nó chỉnh những gì.
 - Chủ đề có sẵn được cập nhật từ trang web, không cần cài lại TV Home.
 
+## Hồ sơ TV Home (người lớn, trẻ em)
+
+Mỗi người một màn hình chính riêng, như Kodi: hình nền, widget, app, thư mục. Cài đặt của cả TV (ngôn ngữ, màn hình chờ, phím, mã PIN) dùng chung.
+
+1. Trên TV: ⚙ → **Tùy chỉnh** → **Hồ sơ** → **Thêm: sao chép màn hình này** hoặc **màn hình trống**, đặt tên. Điện thoại, máy tính: **Tùy chỉnh TV Home** → **Hồ sơ**.
+2. Có hồ sơ rồi thì thanh trên cùng có nút tròn mang chữ cái đầu: bấm OK để đổi người.
+3. Giữ OK trên một hồ sơ để đổi tên, xem **Giới hạn** hoặc xoá (tối đa 5).
+
+### Mẹo
+
+- Giới hạn đặt riêng cho từng hồ sơ trong app điện thoại hoặc máy tính: tab **Tự động**, chọn hồ sơ.
+- Hồ sơ có giới hạn hiện ổ khóa và hỏi mã PIN (đặt trong TV Setup) để rời đi hoặc để sửa; nó có thể chỉ hiện các app bạn chọn. Hồ sơ trống chỉ có app bạn thêm vào.
+- **Sang TV khác** (file sao lưu và **Vài cài đặt**) mang theo mọi hồ sơ: màn hình và giới hạn, theo tên. Hồ sơ TV mới chưa có sẽ được tạo (tối đa 5).
+- Chưa có hồ sơ nào thì mọi thứ giữ nguyên như cũ, không có nút nào thêm.
+
 ## Bầu trời và màn OLED
 
 Hai tùy chọn cho nền của TV Home, tính trên TV, không cần mạng.
@@ -690,7 +719,7 @@ Nút Cài đặt (bánh răng) trên thanh trên mở bảng theo kiểu Android
 
 Ô nhỏ: Mạng (tên Wi-Fi), Nguồn vào (hoặc Bluetooth nếu TV không có nguồn vào), Nút mic (đổi Google / TV Setup Voice; chỉ hiện khi remote có nút mic), Khoá trẻ em.
 
-Khoá trẻ em: chạm để bật; bật rồi thì chạm (hỏi mã PIN) để chọn app hoặc tắt. Cần TV Setup.
+Khoá trẻ em: chạm để bật; bật rồi thì chạm (hỏi mã PIN) để chọn app hoặc tắt. Cần TV Setup. Áp cho hồ sơ đang mở.
 
 Nút tròn: Dọn RAM, Cài đặt TV, Tắt TV (Màn chờ, Tắt màn hình, Khởi động lại, Tắt hẳn).
 
@@ -877,6 +906,7 @@ Tab **📁 Tệp** là trình quản lý tệp của TV.
 | Xem trên TV | Bấm **▶ TV** cạnh tệp. |
 | Cài APK đã có trên TV | Bấm **Cài APK này lên TV**. |
 | Tải về máy bạn · Đổi tên · Xóa | Trong menu **⋯**. |
+| Gửi sang TV khác | **⋯** → **📤 Gửi sang TV khác**, tick các TV đã lưu. Tệp hoặc thư mục đi thẳng sang các TV cùng lúc, vào cùng thư mục. App điện thoại và máy tính. |
 | Tải link về TV | **⬇️ Tải file về TV**, dán link. |
 | Cài APK từ link hoặc tệp | **📦 Cài APK**. Nhận cả gói chia nhỏ **.apks ·.xapk ·.apkm**: chỉ phần hợp TV được cài; file.obb của.xapk được chép kèm. |
 | Gõ lệnh | **⌨️ Terminal** (cho người rành). Mỗi lệnh và kết quả có nút chép riêng, cộng **Chép tất cả** và **Xóa**. |
@@ -885,6 +915,7 @@ Tab **📁 Tệp** là trình quản lý tệp của TV.
 
 ### Mẹo
 
+- Điện thoại chưa có app: trên TV, TV Setup → **Quản lý trên TV** → tab **Tệp** → **📱 Gửi tệp từ điện thoại**, rồi quét QR. Mã dùng một lần, cùng Wi-Fi.
 - APK trùng app hệ thống của TV: bấm **Cài thành app riêng**, file đổi tên gói (.copy) rồi cài cạnh app có sẵn. Không dùng cho.apks /.xapk.
 - TV hết chỗ để cài: bấm **Dọn bộ nhớ đệm rồi thử lại**, hoặc **Xóa dữ liệu** / **Gỡ** một trong 5 app chiếm nhiều chỗ nhất.
 
@@ -899,7 +930,7 @@ Tab **🩺 Sức khỏe** cho biết TV đang khỏe hay mệt.
 | Hiện tại → RAM | Đang dùng / bộ đệm / trống, app giữ bộ nhớ (nút Dừng), Dọn RAM. |
 | Hiện tại → Mạng | Tốc độ lúc này, tổng từ lúc bật, số kết nối, app dùng mạng, Đo tốc độ. |
 | Lịch sử | Biểu đồ theo thời gian, và app nào hay bị đóng đột ngột. |
-| Giấc ngủ | TV bật hay tắt lúc nào. |
+| Giấc ngủ | TV bật hay tắt lúc nào. Bấm vào một ngày để xem giờ bật, giờ tắt và bật bao lâu. |
 | Khả năng | TV hỗ trợ gì. |
 
 > 💡 Lịch sử trống (“Chưa có dữ liệu”) trên TV không cho ADB đọc thư mục của TV Setup, như TCL Android 11? Cập nhật TV Setup bản mới nhất: app sẽ hiện nút **Cập nhật**.
@@ -1069,6 +1100,8 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 
 > 💡 Giờ đi ngủ, giới hạn và lịch chờ khi đồng hồ TV còn sai sau khi bật (có box khởi động với sai năm). Giờ theo đồng hồ TV; TV khác múi giờ thì trang báo.
 
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
+
 ## Màn hình chào
 
 1. Tab **⏰ Tự động → 🏠 Màn hình chào**, bấm **Chọn video hoặc ảnh** (mp4, webm, mkv, jpg, png, webp; tối đa 200 MB).
@@ -1096,6 +1129,10 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 
 > 💡 Màn hình chính (TV Home, của TV) không đặt giới hạn được: đóng nó chỉ khiến nó mở lại.
 
+> 💡 Chỉ vài khung giờ: **＋ Thêm khung giờ** ở thẻ **📺 Tổng giờ xem TV** (Chế độ trẻ em) (vd 6:00–12:00 tối đa 1 giờ). Ngoài khung không giới hạn.
+
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
+
 ## Chế độ trẻ em: thiết lập nhanh
 
 1. Tab **⏰ Tự động → 🛡️ Chế độ trẻ em → ⚡ Thiết lập nhanh**, bấm **Bắt đầu**: chọn app cho trẻ, giờ xem TV mỗi ngày và giờ ngủ.
@@ -1107,6 +1144,8 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 > 💡 Khóa bố cục TV Home: bật **Hỏi mã PIN khi sửa TV Home** trong Cài đặt TV Home. Đúng PIN thì mở 10 phút.
 
 > 💡 Tắt chế độ trẻ em: nút **Tắt chế độ trẻ em** trên thẻ Chế độ trẻ em, hoặc ô cùng tên trên màn hình TV Setup (hỏi PIN).
+
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
 
 ## Khóa app bằng mã PIN
 
@@ -1125,6 +1164,8 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 
 > 💡 Tắt chế độ trẻ em: nút đỏ **Tắt chế độ trẻ em** ở thẻ này hoặc màn hình chính TV Setup, hay TV Home → **Cài đặt nhanh**.
 
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
+
 ## Lịch mở app theo ngày và giờ
 
 Ví dụ: YouTube chỉ mở từ thứ Hai đến thứ Sáu, 16:00 đến 18:00, tối đa 30 phút. Ngoài giờ app bị đóng ngay và TV hiện thông báo.
@@ -1138,6 +1179,8 @@ Giờ qua nửa đêm (22:00 đến 02:00) tính cho ngày bắt đầu, cả s�
 Trong giờ không hỏi PIN, trừ app đã khóa bằng [mã PIN](#lock). Cho thêm phút hôm nay: **＋30 phút** ở dòng của app. Ngoài giờ, **＋30 phút** mở app 30 phút.
 
 > 💡 Cần TV Setup bản mới (nhiều khung giờ cần bản mới hơn). Lịch chạy ngay trên TV, không cần điện thoại bật. Không chặn được riêng YouTube Shorts: chỉ chặn được cả app.
+
+> 💡 Nhiều hồ sơ TV Home? Chọn **Cho** ở đầu tab ⏰ Tự động: mỗi hồ sơ khóa riêng. PIN dùng chung.
 
 ## Cảnh (một nút làm nhiều việc)
 
@@ -1290,11 +1333,11 @@ Home Assistant gửi mã qua header `x-tvr-hook`, không lộ trong log.
 
 > 💡 **🧹 Trả phòng** (nhà nghỉ): xoá dữ liệu app đã chọn, đặt âm lượng, đăng xuất trình duyệt đã ghép, về Home. Có hỏi trước.
 
-> 💡 **📦 Sang TV khác** → **📋 Vài cài đặt**: tích nhóm, **Lấy từ TV này**, đổi TV, **Xem sẽ đổi gì**, **Áp dụng**. Lưu thành tệp để mang sang trang web của TV khác.
+> 💡 **📦 Sang TV khác** → **📋 Vài cài đặt**: tích nhóm, **Lấy từ TV này**, đổi TV, **Xem sẽ đổi gì**, **Áp dụng**. Lưu thành tệp mang sang TV khác. Có cả hồ sơ.
 
 > 💡 App TV kia không có thì bị bỏ qua; ảnh nền riêng và mã QR không chép. Khoá app cần PIN: gõ PIN mới cho TV kia, vì PIN cũ không đọc ngược được.
 
-> 💡 **📦 Sang TV khác** → **📦 Cả TV, qua file**: **Lưu file sao lưu** trên TV cũ, rồi trên TV mới **Mở file sao lưu**, tích mục cần, **Khôi phục**. PIN không nằm trong file.
+> 💡 **📦 Sang TV khác** → **📦 Cả TV, qua file**: **Lưu file sao lưu** trên TV cũ, rồi trên TV mới **Mở file sao lưu**, tích mục cần, **Khôi phục**. Có hồ sơ, không có PIN.
 
 ## Xem tình trạng mọi TV
 
@@ -1388,7 +1431,7 @@ Trong app điện thoại hay máy tính: **Thêm** › **Tiện ích** › **T�
 ## Cài đặt của app
 
 1. Bấm **🛠️** ở góc trên để mở **Cài đặt**.
-2. **Giao diện**: theo máy, sáng hoặc tối. **Ngôn ngữ**: Tiếng Việt, English, Русский, Français hoặc العربية (trang đọc từ phải sang trái).
+2. **Giao diện**: theo máy, sáng hoặc tối. **Ngôn ngữ**: Tiếng Việt, English, Русский, Français, العربية, Türkçe hoặc 简体中文 (trang đọc từ phải sang trái).
 3. **Khi bấm nút** (điện thoại): rung hoặc không rung. **Bàn phím của TV**: có [tự mở ô gõ](#typing) khi TV chọn ô chữ hay không.
 4. **Chỉ sửa đúng chữ vừa đổi** (TV đời mới, mặc định tắt): sửa giữa câu không phải gõ lại phần sau.
 5. **App trên máy tính**: **🔄 Kiểm tra bản mới** và **Tắt** (dừng chương trình, TV không bị ảnh hưởng).

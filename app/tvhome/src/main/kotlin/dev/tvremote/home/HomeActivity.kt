@@ -119,6 +119,7 @@ class HomeActivity : Activity() {
     private lateinit var dateLine: TextView
     private lateinit var rule: View
     private lateinit var greetLine: TextView
+    private lateinit var profilePill: BarBtn                  // profiles (HomeConfig "profiles"): GONE with none saved, no listener or timer of its own
     private lateinit var netPill: BarBtn
     private lateinit var settingsPill: BarBtn
     private lateinit var inputsPill: BarBtn                    // showInputs, default off: GONE then, no listener or timer of its own
@@ -222,7 +223,7 @@ class HomeActivity : Activity() {
         shortcutWatch = Pins.watch(this) { r -> bg.execute(r) }
         if (!Pins.listed(this)) bg.execute { Pins.refresh(this) }       // the first Home: + Add has the apps' shortcuts to list
         Store.advance(this, true)                                     // a rotation on "each time Home is shown" (or one that fell due while away): before the first paint, so nothing is drawn twice
-        conf = Store.shown(this); readNames(); Pics.ids = picIds(); if (Pics.dir(this).isDirectory) bg.execute { Pics.sweep(this, Pics.ids.values + Pics.frame) }; Pins.resize(pinW())
+        conf = Store.shown(this); readNames(); Pics.ids = picIds(); if (Pics.present(this)) bg.execute { Pics.sweep(this, Pics.ids.values + Pics.frame) }; Pins.resize(pinW())
         val root = FrameLayout(this)
         backdrop = Backdrop(window.decorView)
 
@@ -272,6 +273,7 @@ class HomeActivity : Activity() {
         slot.addView(left, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL))
         head.addView(slot, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = -dp(14); rightMargin = dp(16) })   // its padding is the ring's room: the clock stays where it was
         bar = TopBar(this, ::dp)
+        profilePill = BarBtn(this, R.drawable.ic_user, getString(R.string.g_profiles), ::dp) { if (editing) barMenu(profilePill) else profileMenu() }
         netPill = BarBtn(this, R.drawable.ic_wifi, getString(R.string.wifi), ::dp) { if (editing) barMenu(netPill) else open(Settings.ACTION_WIFI_SETTINGS) }
         inputsPill = BarBtn(this, R.drawable.ic_input, getString(R.string.inputs), ::dp) { if (editing) barMenu(inputsPill) else inputs() }
         // one button for the TV's settings, TV Home's and the everyday switches: the Control Center (ui/ControlCenter.kt); a second button beside it read as the same thing
@@ -279,7 +281,7 @@ class HomeActivity : Activity() {
             if (editing) { barMenu(settingsPill); return@BarBtn }
             open = dev.tvremote.home.ui.ControlCenter.show(this, bar.capsule, { open(it) }, { inputs() }, { customize() })
         }
-        for (b in listOf(netPill, inputsPill, settingsPill)) bar.add(b)
+        for (b in listOf(profilePill, netPill, inputsPill, settingsPill)) bar.add(b)
         for (b in bar.buttons) b.setOnLongClickListener { barMenu(b); true }
         for (b in bar.buttons) b.setOnKeyListener { v, code, e ->           // Down from the bar: the widget below it first, the grid only when there is none
             if (code == KeyEvent.KEYCODE_MENU) { if (e.action == KeyEvent.ACTION_UP) barMenu(v as BarBtn); return@setOnKeyListener true }
@@ -294,6 +296,7 @@ class HomeActivity : Activity() {
         col.addView(head); col.head = head
         widgets = Widgets(this, ::dp).apply { visibility = View.GONE; onWeather = { runOnUiThread { if (!isDestroyed) widgetsRead() } } }
         widgets.onMenu = ::widgetMenu
+        widgets.onApp = ::widgetApp
         // the widgets are in the first screen (a side column, or the rows over the grid: back up from the grid in two rows the page stayed down, row 1 cut)
         widgets.onFocus = { v, f -> if (f) { glassTo(v); scrollToY(0) } else glassOff() }
         widgets.onMark = { glassTo(it, r = dp(12).toFloat()) }
@@ -326,6 +329,7 @@ class HomeActivity : Activity() {
             addDataScheme("package")
         }
         registerReceiver(changed, pkgs)
+        ProfileLimits.announce(this)                                  // with 2+ profiles TV Setup learns which is on (and its limits come back); with none nothing runs
         registerReceiver(tick, IntentFilter().apply {
             addAction(Intent.ACTION_TIME_TICK); addAction(Intent.ACTION_TIME_CHANGED); addAction(Intent.ACTION_TIMEZONE_CHANGED)
             @Suppress("DEPRECATION") addAction(ConnectivityManager.CONNECTIVITY_ACTION)
@@ -556,6 +560,15 @@ class HomeActivity : Activity() {
     private fun lookName(v: String) = resources.getIdentifier("home_ov_$v", "string", packageName).let { if (it != 0) getString(it) else v }
     private fun widgetName(k: String) = getString(resources.getIdentifier("w_$k", "string", packageName).takeIf { it != 0 } ?: R.string.w_qr)
 
+    /** "OK opens" (issue #44): the chosen app, through the PIN pad when TV Home locks it; false (the widget's own OK) when none is chosen or it is gone. */
+    private fun widgetApp(k: String): Boolean {
+        val pkg = HomeConfig.openApp(conf, k) { Apps.one(this, it) != null }
+        if (pkg.isEmpty()) return false
+        fun start() { lastOpened = pkg; if (!Apps.launch(this, pkg)) toast(R.string.no_open) }
+        if (HomeLock.isLocked(this, pkg)) askPin(Apps.one(this, pkg)?.label ?: pkg) { start() } else start()
+        return true
+    }
+
     private fun widgetMenu(k: String, v: View) {
         val opts = HomeConfig.options(k).map { it.id }
         val on = Store.list(this, "widgets")
@@ -593,6 +606,7 @@ class HomeActivity : Activity() {
         switchItem(R.drawable.ic_message, R.string.greet, "greet"), switchItem(R.drawable.ic_updown, R.string.fix_head, "fixHead", false), moreItem(), editItem()), anchor = headLeft)
 
     private fun barMenu(b: BarBtn) {
+        if (b === profilePill) { profileMenu(); return }                   // hold or Menu on the chip: the same chooser
         val gear = b === settingsPill
         val ins = b === inputsPill
         elementMenu(b.label, listOf(hideItem(if (gear) R.string.el_hide_gear else if (ins) R.string.el_hide_inputs else R.string.el_hide_net, if (gear) "showGear" else if (ins) "showInputs" else "showNet"), moreItem(), editItem()),
@@ -707,6 +721,10 @@ class HomeActivity : Activity() {
      */
     /** Where the widgets sit ([HomeConfig] "wplace"): top (the row under the top bar), left / right (a column beside the grid). */
     private fun place() = conf.optString("wplace").takeIf { it in HomeConfig.WPLACES } ?: HomeConfig.WPLACES[0]
+    /** The gap between app tiles, across and down ("tgap": tight / normal / wide; [GRID_GAP] is the normal one). */
+    /** About one app row's height before the grid is laid out (tiles are about 0.56 as tall as wide). */
+    private fun tileRowEstimate() = ((resources.displayMetrics.widthPixels - dp(96) - (gridCols() - 1) * gridGap()) / gridCols() * 0.56f).toInt()
+    private fun gridGap() = dp(HomeConfig.tgapDp(conf.optString("tgap")))
     /** The widgets stand in a column beside the grid now (and there are some). */
     private fun sideNow() = HomeConfig.side(place()) && !noWidgets
 
@@ -747,7 +765,7 @@ class HomeActivity : Activity() {
     private fun gridCols(): Int {
         val c = conf.optInt("cols", HomeConfig.COLS_DEFAULT)
         if (!sideNow()) return c
-        val gap = dp(GRID_GAP); val base = (resources.displayMetrics.widthPixels - dp(96) - (c - 1) * gap) / c
+        val gap = gridGap(); val base = (resources.displayMetrics.widthPixels - dp(96) - (c - 1) * gap) / c
         return ((gridRoom() + gap) / (base * 0.88f + gap)).toInt().coerceIn(minOf(3, c), c)
     }
     private fun gridRoom() = resources.displayMetrics.widthPixels - dp(96) - (if (sideNow()) Widgets.sideW(resources.displayMetrics) + dp(SIDE_GAP) else 0)
@@ -758,8 +776,8 @@ class HomeActivity : Activity() {
         val rowH = if (rows > 0) grid.getChildAt(0).height else 0
         val want = conf.optDouble("rows", 0.0).let { if (it >= 1) it else if (noWidgets) 1.2 else 0.0 }
         if (want > 0 && rows > 0 && rowH == 0) return                   // new rows, not laid out yet: the next layout asks again
-        val above = if (noWidgets || sideNow()) head.bottom else (widgets.parent as View).top + widgets.bottom
-        val least = dp(if (noWidgets) 48 else 36); val gap = dp(GRID_GAP)
+        val above = if (noWidgets || sideNow()) head.bottom else (widgets.parent as View).top + widgets.seenBottom()
+        val least = dp(if (noWidgets) 48 else 36); val gap = gridGap()
         if (rowH > 0 && scroll.height > 0) {
             val room = scroll.height - above - least
             val n = maxOf(0, (room + gap) / (rowH + gap)); val f = (room - n * (rowH + gap)).toDouble() / rowH
@@ -817,6 +835,8 @@ class HomeActivity : Activity() {
         val none = want.isEmpty() && note.isEmpty()
         if (none) noWidgets = true                                    // else kept until the read says: reset to false here, chosen widgets with nothing to show rebuilt the grid without end
         widgets.roomPx = (if (scroll.height > 0) scroll.height else resources.displayMetrics.heightPixels) - (if (head.bottom > 0) head.bottom else dp(118)) - dp(SIDE_TOP) - dp(16)   // two full blocks (2 x 180 + 12) under a head with the time (126 dp): 20 dp less above them than the row has, they fit
+        widgets.scale = HomeConfig.wheightScale(conf.optString("wheight"))   // before hold / show: they lay the row out for it
+        widgets.seenRoom = (resources.displayMetrics.heightPixels - ((widgets.parent as? View)?.top?.takeIf { it > 0 } ?: dp(150)) - dp(36) - dp(HomeConfig.tgapDp(conf.optString("tgap"))) - tileRowEstimate()).coerceAtLeast(0)
         peek()                                                        // the grid's margin is peek()'s alone: set here too, every minute's read made it jump
         if (none) { widgets.visibility = View.GONE; placedSet(emptyList()); return }
         val sig = want.joinToString(",") + "|" + note.isNotEmpty()
@@ -999,6 +1019,10 @@ class HomeActivity : Activity() {
         val bx = b[0] - dp(16) - tipView.measuredWidth
         val leftEnd = if (headLeft.isShown && headLeft.width > 0) l[0] + headLeft.width else 0
         if (bx >= leftEnd + dp(24)) { x = bx; at = b[1] + (bar.height - tipView.measuredHeight) / 2; tipBelow = false }   // above the row now: Up from row 1 reaches its ✕
+        if (!tipBelow && at == y - h - dp(24) && widgets.isShown && !sideNow()) {   // neither beside the gear nor under the row: above the row is ON the widgets; the band between the top bar and the widgets, under the gear, is free
+            val gapY = at(widgets)[1] - tipView.measuredHeight - dp(8)       // hard under the widgets' top, clear of the buttons (the bar's box is taller than they are)
+            if (gapY >= b[1] + bar.height * 6 / 10) { at = gapY; x = maxOf(leftEnd + dp(8), b[0] + bar.width - tipView.measuredWidth) }
+        }
         val lp = tipView.layoutParams as FrameLayout.LayoutParams
         if (lp.topMargin != at || lp.leftMargin != x) { lp.topMargin = at; lp.leftMargin = x; tipView.requestLayout() }
     }
@@ -1028,6 +1052,7 @@ class HomeActivity : Activity() {
 
     private val changed = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
+            Apps.forgetPackages()                                     // a profile limited to a list measures it against what is installed now (HomeConfig.onlyHidden)
             val pkg = i.data?.schemeSpecificPart
             if (pkg == null) { loadApps(); return }
             if (i.action == Intent.ACTION_PACKAGE_REMOVED && i.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return   // the new version's ADDED follows
@@ -1065,7 +1090,7 @@ class HomeActivity : Activity() {
             val list = Apps.list(this)
             list.forEach { it.load(this) }                            // the pictures off the main thread: dozens of apps on a slow chip
             if (Pins.can(this)) Links.installed(this)                 // + Add's channel rows, ready before it opens
-            runOnUiThread { if (!isDestroyed) { apps = (list + apps.filter { it.grid }).sortedBy { it.label.lowercase() }; shownKey = ""; show() } }
+            runOnUiThread { if (!isDestroyed) { apps = (list + apps.filter { it.grid }).sortedBy { it.label.lowercase() }; if (ProfileLimits.only(this, HomeConfig.activeId(conf)) != null) conf = Store.shown(this); shownKey = ""; show() } }
         }
     }
 
@@ -1097,6 +1122,7 @@ class HomeActivity : Activity() {
                     && one.info?.iconResource == was.info?.iconResource && one.info?.bannerResource == was.info?.bannerResource
                     && one.info?.applicationInfo?.sourceDir == was.info?.applicationInfo?.sourceDir) return@runOnUiThread
                 apps = (apps.filter { it.pkg != pkg } + listOfNotNull(one)).sortedBy { it.label.lowercase() }
+                if (ProfileLimits.only(this, HomeConfig.activeId(conf)) != null) conf = Store.shown(this)   // a home limited to a list's "hidden" is measured against the installed apps: read again with the new one
                 shownKey = ""; show()
                 pinsRead()                                            // an app's pins leave with it
             }
@@ -1170,7 +1196,7 @@ class HomeActivity : Activity() {
         val rest = Tiles.grid(conf, apps.map { it.pkg }, pins.map { it.pkg }) { k -> byKey[k].let { it != null && it.pin != null && !it.grid } }   // the one order (Tiles.kt, TilesTest walks it)
             .drop(dockPkgs.size).map { byKey.getValue(it) }
         val cols = gridCols()
-        val gap = dp(GRID_GAP)
+        val gap = gridGap()
         val w = tileW()                                               // one size for every tile: the favourites are only the first ones
         val cells: MutableList<View> = (favs + rest).distinct().map { tile(it, w, made) }.toMutableList()   // one App, one tile: a second addView of it is a crash, not a twin
         if (suggestSetup()) cells.add(favs.indexOfFirst { it.pkg !in Store.OWN }.let { if (it < 0) favs.size else it }, moves(Tile(this, null, w, getString(R.string.suggest_setup), ::dp,
@@ -1201,7 +1227,7 @@ class HomeActivity : Activity() {
         bg.execute { now.forEach { it.load(this) }; runOnUiThread { if (!isDestroyed) { shownKey = ""; show() } } }
     }
 
-    private fun tileW(): Int { val cols = gridCols(); return (gridRoom() - (cols - 1) * dp(GRID_GAP)) / cols }
+    private fun tileW(): Int { val cols = gridCols(); return (gridRoom() - (cols - 1) * gridGap()) / cols }
 
     /** [breaks]: where a row starts early (the Play Next row stands alone); [strip]: the cells that are one sideways-scrolling [Strip] whatever their number. */
     private fun fill(cells: List<View>, cols: Int, gap: Int, breaks: Set<Int> = emptySet(), strip: IntRange = IntRange.EMPTY) {
@@ -1318,7 +1344,7 @@ class HomeActivity : Activity() {
         val rows = (0 until grid.childCount).map { r -> (grid.getChildAt(r) as ViewGroup).let { row -> (0 until row.childCount).map { row.getChildAt(it) } } }
         val next = m.iterator()                                       // apps take the apps' places in order; every other tile (Play Next, + Add, Get TV Setup) keeps its own,
         val laid = rows.map { row -> row.map { v -> if ((v as? Tile)?.app != null) next.next() else v } }   // so the Play Next row stays a row (laid out i / cols, it broke the grid: the user, 2026-10-26)
-        val gap = dp(GRID_GAP)
+        val gap = gridGap()
         for (r in 0 until grid.childCount) (grid.getChildAt(r) as ViewGroup).removeAllViews()
         laid.forEachIndexed { r, row ->                               // the same rows (a step moves no row): their fade and the page stay, nothing is re-made or veiled
             row.forEachIndexed { i, v -> (grid.getChildAt(r) as ViewGroup).addView(v, LinearLayout.LayoutParams(-2, -2).apply { if (i > 0) leftMargin = gap }) }
@@ -1666,7 +1692,7 @@ class HomeActivity : Activity() {
     private fun readPics() {
         val wasFrame = Pics.frame
         val now = picIds(); val was = Pics.ids
-        if (now == was) { if (Pics.frame != wasFrame && Pics.dir(this).isDirectory) { val keep = now.values + Pics.frame; bg.execute { Pics.sweep(this, keep) } }; return }   // a frame photo removed: its file goes
+        if (now == was) { if (Pics.frame != wasFrame && Pics.present(this)) { val keep = now.values + Pics.frame; bg.execute { Pics.sweep(this, keep) } }; return }   // a frame photo removed: its file goes
         Pics.ids = now
         val changed = (now.keys + was.keys).filter { now[it] != was[it] }.toSet()
         val mine = (apps + pins).filter { it.pkg in changed }
@@ -2153,6 +2179,10 @@ class HomeActivity : Activity() {
         clock.visibility = if (HomeConfig.barClock(conf, placed)) View.VISIBLE else View.GONE   // a clock widget is the clock then
         dateLine.visibility = if (HomeConfig.barDate(conf, placed)) View.VISIBLE else View.GONE
         rule.visibility = if (clock.isShown && (dateLine.isShown || greetLine.isShown)) View.VISIBLE else View.GONE   // the line between them only while there are two sides
+        Profiles.on(conf).let { p ->                                       // the chip: only with profiles, the name's first letter in a ring
+            profilePill.visibility = if (p != null) View.VISIBLE else View.GONE
+            if (p != null) { profilePill.setImageDrawable(Profiles.initial(this, p.name)); profilePill.label = p.name; profilePill.contentDescription = getString(R.string.pf_chip, p.name); bar.relabel(profilePill) }
+        }
         netPill.visibility = if (conf.optBoolean("showNet", true)) View.VISIBLE else View.GONE
         inputsPill.visibility = if (conf.optBoolean("showInputs", false)) View.VISIBLE else View.GONE
         settingsPill.visibility = if (conf.optBoolean("showGear", true)) View.VISIBLE else View.GONE
@@ -2758,6 +2788,19 @@ class HomeActivity : Activity() {
     internal fun customize(at: String? = null) = layoutGate { customizeNow(at) }
     private fun customizeNow(at: String? = null) { open = Customize.show(this, at).also { panel = it } }
 
+    /** The chip's chooser: the profiles (OK switches; leaving a limited one asks the PIN, [layoutGate]) and the way to manage them. */
+    private fun profileMenu() {
+        val now = Profiles.on(conf)
+        val items = Profiles.list(conf).map { p ->
+            TvGlass.Item(if (ProfileLimits.limited(this, p.id)) R.drawable.ic_lock else R.drawable.ic_user, p.name, hint = if (ProfileLimits.limited(this, p.id)) getString(R.string.pf_limited) else "") {
+                if (p.id != now?.id) layoutGate { Profiles.change(this, JSONObject().put("switch", p.id)); layoutOpenUntil = 0L }   // the PIN's few minutes end with the switch: back in a limited profile it asks again
+            }.also { if (p.id == now?.id) it.on = { true } }
+        } + gi(R.drawable.ic_sliders, getString(R.string.pf_manage)) { customize("profiles") }
+        val dlg = TvGlass.menu(this, R.style.Menu, getString(R.string.pf_who), items, checkIcon = R.drawable.ic_check, font = glassFont)
+        dlg.setOnDismissListener { ui.postDelayed({ if (!isDestroyed) settle() }, 350) }
+        open = dlg
+    }
+
     // ---- the layout lock (HomeConfig "lockLayout", default off: with it off [layoutGate] only calls [then]; nothing else runs) ----
     private var layoutOpenUntil = 0L                                  // TV Setup's "home_open" from the last right code (ms)
     private var layoutPending: (() -> Unit)? = null                   // what to run when the person comes back from the PIN screen and the layout is open
@@ -2767,8 +2810,9 @@ class HomeActivity : Activity() {
      * screen (started from here, SetupHand: Android 14 drops its own start) and [then] waits for [onResume]. It fails open: no PIN set, no TV
      * Setup, a TV Setup older than "home:unlock" (its answer has no "home_open"), or the screen not opening, never lock a parent out.
      */
+    private fun limitedNow() = ProfileLimits.limited(this, HomeConfig.activeId(conf))
     private fun layoutGate(then: () -> Unit) {
-        if (!conf.optBoolean("lockLayout", false) || layoutOpenUntil > System.currentTimeMillis()) { then(); return }
+        if (!(conf.optBoolean("lockLayout", false) || limitedNow()) || layoutOpenUntil > System.currentTimeMillis()) { then(); return }   // a limited profile (TV Setup says so) locks like the switch, whatever it says
         bg.execute {
             val out = SetupHand.control(this, "home:unlock")
             val until = out?.optLong("home_open") ?: 0L

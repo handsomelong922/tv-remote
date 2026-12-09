@@ -84,6 +84,13 @@ import org.json.JSONObject
  *   rows    how many rows of apps the first screen shows under the clock or the widgets, tenths allowed (1.2: row 1 and a fifth of
  *           row 2), 1..[ROWS_MAX]; 0 = by itself (1.2 without widgets, right under them with). More than fit stops where the grid
  *           meets the widgets or the clock (TV Home reports that as "rowsMax", and "rowsOk": true)
+ *   wheight how tall the widgets row is ([WHEIGHTS], issue #45): "normal" (default, also a missing or unknown key) = today's 180 dp a row,
+ *           "compact" = [wheightScale] 0.75 of it (the first app row and most of the second show under the widgets), "tall" = 1.2. The
+ *           row is laid out at its normal size and scaled whole (text, icons, the clock face), so no widget clips; the calendar month
+ *           at compact is the smallest anything gets (its rows scaled by 0.75). Only for "top" / "top2": a side column has no height
+ *           to give. A look. A TV Home that has this reports "wheightOk": true
+ *   tgap    the gap between app tiles, across and down ([TGAPS], issue #45): "normal" (default / unknown) = 32 dp, "tight" = 20 dp,
+ *           "wide" = 44 dp ([tgapDp]). A look. A TV Home that has this reports "tgapOk": true
  *   widgets the widgets between the clock and the favourites, in their order ([WIDGETS]): "system" (memory, storage, network,
  *           ADB), "usage" (the most used apps of the week and the day's app limits, asked of TV Setup: [USAGE]),
  *           "calendar" (the month, the lunar day under every solar day),
@@ -143,8 +150,8 @@ import org.json.JSONObject
  *   names   the person's own names for apps and shortcuts: {"<package or pin:...>": "name"}, at most [NAMES_MAX], each [NAME_MAX] characters;
  *           shown wherever TV Home shows the app's name, and always on a banner tile (two YouTubes look the same). Not a theme key
  *   pics    the person's own picture for an app's tile: {"<package or pin:...>": "<8 hex id>"}, at most [PICS_MAX]; the id names a JPEG of
- *           at most [PIC_W] x [PIC_H] in TV Home's external files folder (pics/<id>.jpg, [picPath]) that a client put there or sent to
- *           the page's server. It replaces the tile's banner or icon wherever TV Home draws it; removing the key brings the app's own back.
+ *           at most [PIC_W] x [PIC_H] that a client put in TV Home's external files folder (pics/<id>.jpg, [picPath]) or sent to the page's
+ *           server; TV Home keeps it in its own storage (moved in at once: other apps' cleaners cannot reach it there, #32). It replaces the tile's banner or icon wherever TV Home draws it; removing the key brings the app's own back.
  *           Not a theme key
  *   frame   the photo frame widget's photos: ["<8 hex id>", ...] in the order shown, at most [FRAME_MAX]; the same small JPEGs as "pics"
  *           (pics/<id>.jpg, sent the same way, [FRAME] as the target), so one sweep keeps both. Not a theme key
@@ -166,6 +173,16 @@ import org.json.JSONObject
  *           ones (the site's signed docs/home/themes.json: ids, names per language). A TV Home that has this reports "themesOk": true,
  *           "themesBuiltin": [{id, names, conf}] and "theme": the id of the one whose look is on now ("" none). A theme's pictures and videos stay while it
  *           keeps them ([themeUses], Videos.refs)
+ *   profiles  saved homes on one TV, like Kodi's (the user, issue #46): [PROFILES_MAX] of [{id, name, conf}], conf = that home's per-person keys
+ *           ([PROFILE_KEYS]: [THEME_KEYS] (the look) + dock, hidden, order, folders, tiles, qrs, names, pics, frame, the header's words and type, the
+ *           show* switches, infold, fixHead, watchAt). EVERYTHING ELSE is the TV's, shared by every profile and never saved in one: lang, dream*,
+ *           keyon / keyapps / keydbl / keyhold, autoon*, lockLayout, homebar, shift, note, place, market, feeds, photo, vfps, vres, the
+ *           themes list and "before", the pictures' files. "profile" is the id of the one on now (the live keys ARE that home; its saved
+ *           conf is brought up to date when the person leaves it). None saved (or one) = the one home of today: "profiles" and "profile"
+ *           are then absent and nothing shows. Changed by ONE field, "profile": {"add": {name, empty, main}} | {"switch": id} |
+ *           {"rename": {id, name}} | {"del": id} ([merge] reads it, never stored): a switch is ONE write of the whole
+ *           config, so a kill in between leaves one home or the other, never a half. What a profile may do is not here: its limits are TV Setup's, asked by id (TV Home's ProfileLimits: a limited one asks the PIN
+ *           ([lockLayout]'s gate) to leave it or to open Customize, and its grid shows only the apps TV Setup lists, [onlyHidden]). A TV Home that has this reports "profilesOk": true; a read with the receiver's "pconf" (the page's /api/home?pconf=1) also carries "profilesConf": [{id, name, conf}] (every profile's home, [profilesConf]: no QR codes, no picture ids) and the field's {"put": [{name, conf}]} sets those homes by NAME ([doProfile]; "profilesPutOk": true), for "Move to a new TV" and "Copy settings"
  *   infold  the Inputs list shows the connected HDMI ports first and folds the rest (jacks always; a port only when the TV says "disconnected" and its
  *           answers can be trusted) behind a "More inputs" row; default off (nothing new runs)
  *   fixHead the top row (clock, day, greeting, buttons) stays in place while the apps scroll under it; default off (the row scrolls away)
@@ -204,7 +221,7 @@ object HomeConfig {
     const val DOCK_MAX = 6
     const val COLS_MIN = 4; const val COLS_MAX = 8; const val COLS_DEFAULT = 5
     const val ROWS_MAX = 10.0
-    private const val HIDDEN_MAX = 300
+    const val HIDDEN_MAX = 300
     private const val ORDER_MAX = 800
     /** "sky" (in [PLAIN]) is a gradient that follows the sun from where the TV is ([Sun]); its colours are worked out on the TV and repainted every [Sun.REPAINT_MS]. */
     const val SKY = "sky"
@@ -286,7 +303,7 @@ object HomeConfig {
     fun photoName(id: String) = "wall" + id.removePrefix("photo") + ".jpg"
     fun photoPath(id: String) = PHOTO.substringBeforeLast('/') + "/" + photoName(id)
     fun isPhoto(id: String) = id in PHOTOS
-    /** The file of the own picture [id] (see "pics"), in the same folder as the photos so that the shell may write it. */
+    /** Where a client puts the own picture [id] (see "pics"): beside the photos, where the shell may write; TV Home moves it into its own storage. */
     fun picPath(id: String) = PHOTO.substringBeforeLast('/') + "/pics/" + id + ".jpg"
     /** The length of an interval in ms ("day" and "show" are not lengths: 0). */
     fun everyMs(e: String) = when (e) { "30m" -> 30 * 60_000L; "1h" -> 3_600_000L; "6h" -> 6 * 3_600_000L; else -> 0L }
@@ -325,7 +342,8 @@ object HomeConfig {
     val WIDGETS = listOf("system", "usage", "calendar", "lunar", "timer", "weather", "air", "recent", "playing", "adblock", "clock", "market", "news", "prayer", "frame") + HomeQr.KEYS
     /**
      * One option of a widget, the single source of what the settings dialog offers (TV Home's Customize and the page render it, nobody
-     * hardcodes a widget's options): [type] "choice" (one of [values]) or "toggle" ("off" / "on", drawn as a switch). [default] is what a
+     * hardcodes a widget's options): [type] "choice" (one of [values]), "toggle" ("off" / "on", drawn as a switch) or "app" (a package
+     * name, picked from the apps; [values] is only "" = the default, so an older client draws one "Default" chip). [default] is what a
      * missing value means. [store] is where the value is kept: "wopt" ({"clock": {"face": "minimal"}}, only values that are not the
      * default), or "wsize" for the size, which the layout ([pack], the themes, older clients) has always read there.
      * The words go by id: the option's `home.o_<id>`, a value's `home.ov_<value>` (strings.xml / i18n: dots become underscores).
@@ -338,7 +356,18 @@ object HomeConfig {
     val LOOKS = listOf("glass", "tonal", "solid", "none")
     private val BARE = listOf("glass", "solid", "none")
     /** What a widget really implements (the drawing code in app/tvhome widgets): the options below are all it offers, every combination is drawn. */
-    fun options(k: String): List<Opt> {
+    fun options(k: String): List<Opt> = looks(k).let { if (k in WIDGETS && k !in OWN_OK) it + OPEN else it }
+    /** OK acts on what is inside them (the marked app, play / pause): another app there would leave that out of reach. */
+    private val OWN_OK = setOf("recent", "playing")
+    /**
+     * "OK opens" (issue #44): the app OK on the widget starts instead of what the widget does by itself (weather, news, market: their
+     * screen; adblock: its switch, also in its menu; the others: their menu; not [OWN_OK]). Behaviour, not a look: themes neither keep nor replace it.
+     */
+    private val OPEN = Opt("open", "app", listOf(""), "")
+    /** The app OK on widget [k] opens in [conf]: the chosen one while [installed] says it is there, else "" (the widget's own OK). */
+    fun openApp(conf: JSONObject, k: String, installed: (String) -> Boolean): String =
+        optValue(conf, k, OPEN.id).takeIf { it.isNotEmpty() && installed(it) } ?: ""
+    private fun looks(k: String): List<Opt> {
         val size = Opt("size", "choice", SIZES, defaultSize(k), "wsize")
         return when {
             k == "clock" -> listOf(size, Opt("zone", "choice", listOf("local") + CITIES, "local"), Opt("face", "choice", listOf("classic", "minimal", "roman", "modern", "digital"), "classic"), Opt("theme", "choice", listOf("dark", "light"), "dark"), Opt("look", "choice", BARE, "glass"))
@@ -348,6 +377,7 @@ object HomeConfig {
             k == "prayer" -> listOf(size, Opt("look", "choice", LOOKS, "glass"), Opt("method", "choice", listOf("auto") + PRAYER_METHODS, "auto"),
                 Opt("asr", "choice", listOf("standard", "hanafi"), "standard"), Opt("hijri", "choice", listOf("hijri_m1", "hijri_0", "hijri_p1"), "hijri_0"))
             k == "frame" -> listOf(size, Opt("every", "choice", FRAME_EVERY.keys.toList(), "s30"))
+            k == "weather" -> listOf(size, Opt("look", "choice", LOOKS, "glass"), Opt("unit", "choice", listOf("celsius", "fahrenheit"), "celsius"))   // stored °C, shown in °F on the TV (issue #44)
             k in TONAL -> listOf(size, Opt("look", "choice", LOOKS, "glass"))
             k in WIDGETS -> listOf(size)
             else -> emptyList()
@@ -356,18 +386,21 @@ object HomeConfig {
     /** The prayer widget's calculation methods ("auto": by the TV's time zone), the same ids as `Prayer.METHODS` in app/tvhome (a test holds them equal). */
     val PRAYER_METHODS = listOf("mwl", "isna", "egypt", "ummalqura", "karachi", "jakim", "kemenag", "singapore", "turkey", "tehran", "morocco")
     private fun optValues(o: Opt) = if (o.type == "toggle") listOf("off", "on") else o.values
+    /** Whether [v] is a value of [o]: one of its values, or for an "app" any package name ("" is the default). */
+    private fun fits(o: Opt, v: String) = v in optValues(o) || (o.type == "app" && Target.kind(v) == Target.Kind.APP)
     /** The schema as the clients get it ("wschema" in what TV Home reports): {widget: [{id, type, store, default, label, values: [{id, w}]}]}. */
-    fun schema(sdk: Int = ADBLOCK_MIN_SDK): JSONObject = JSONObject().also { out ->
-        for (k in WIDGETS) if (k != "adblock" || sdk >= ADBLOCK_MIN_SDK) out.put(k, JSONArray(options(k).map { o ->
+    /** [full]: with the "app" options too ("wschema_full"); without, for pages before them ("wschema"), which would show their raw word ids. */
+    fun schema(sdk: Int = ADBLOCK_MIN_SDK, full: Boolean = true): JSONObject = JSONObject().also { out ->
+        for (k in WIDGETS) if (k != "adblock" || sdk >= ADBLOCK_MIN_SDK) out.put(k, JSONArray(options(k).filter { full || it.type != "app" }.map { o ->
             JSONObject().put("id", o.id).put("type", o.type).put("store", o.store).put("default", o.default).put("label", "home.o_${o.id}")
-                .put("values", JSONArray(optValues(o).map { JSONObject().put("id", it).put("w", "home.ov_$it") }))
+                .put("values", JSONArray(optValues(o).map { JSONObject().put("id", it).put("w", "home.ov_" + it.ifEmpty { "default" }) }))
         }))
     }
     /** The value of option [id] of widget [k] in a cleaned [conf]: what was chosen, else the default ("" for a widget or option that does not exist). */
     fun optValue(conf: JSONObject, k: String, id: String): String {
         val o = options(k).firstOrNull { it.id == id } ?: return ""
         val v = if (o.store == "wsize") conf.optJSONObject("wsize")?.optString(k) else conf.optJSONObject("wopt")?.optJSONObject(k)?.optString(id)
-        return v?.takeIf { it in optValues(o) } ?: o.default
+        return v?.takeIf { fits(o, it) } ?: o.default
     }
     /** The old "wstyle" of a widget as the options that give the same picture (the clock's "light" was a light classic; "minimal" was forced dark). */
     private fun fromStyle(k: String, s: String): Map<String, String> = when (k) {
@@ -386,8 +419,21 @@ object HomeConfig {
             val e = JSONObject()
             for (op in options(k)) {
                 if (op.store != "wopt") continue
-                val v = (src?.optString(op.id) ?: migrated?.get(op.id))?.takeIf { it in optValues(op) && it != op.default } ?: continue
+                val v = (src?.optString(op.id) ?: migrated?.get(op.id))?.takeIf { fits(op, it) && it != op.default } ?: continue
                 e.put(op.id, v)
+            }
+            if (e.length() > 0) out.put(k, e)
+        }
+        return out
+    }
+    /** [w] (a cleaned "wopt") without its "app" options, with [keep]'s instead (null: none): a theme is a look, not which app OK opens. */
+    private fun withOpen(w: JSONObject, keep: JSONObject?): JSONObject {
+        val out = JSONObject()
+        for (k in WIDGETS) {
+            val e = JSONObject()
+            for (op in options(k)) {
+                val v = (if (op.type == "app") keep else w)?.optJSONObject(k)?.optString(op.id).orEmpty()
+                if (v.isNotEmpty()) e.put(op.id, v)
             }
             if (e.length() > 0) out.put(k, e)
         }
@@ -421,6 +467,12 @@ object HomeConfig {
     fun weight(k: String, big: Boolean) = if (!big) W_SMALL else if (k == "calendar") W_CAL else W_BIG
     /** Where the widgets sit: the row under the top bar (default), or a column beside the grid. */
     val WPLACES = listOf("top", "top2", "left", "right")
+    /** The widgets row's height, [wheightScale] times the normal one: "normal" first, so a missing key is today's row. */
+    val WHEIGHTS = listOf("normal", "compact", "tall")
+    fun wheightScale(k: String?) = when (k) { "compact" -> 0.75f; "tall" -> 1.2f; else -> 1f }
+    /** The gap between app tiles in dp: "normal" first, so a missing key is today's 32 dp. */
+    val TGAPS = listOf("normal", "tight", "wide")
+    fun tgapDp(k: String?) = when (k) { "tight" -> 20; "wide" -> 44; else -> 32 }
     fun side(place: String?) = place == "left" || place == "right"
     /** Rows of widgets under the top bar: 2 for "top2", else 1. */
     fun rows(place: String?) = if (place == "top2") 2 else 1
@@ -684,12 +736,166 @@ object HomeConfig {
 
     val SHOWS = listOf("showClock", "showDate", "showNet", "showGear", "showAdd", "showSuggest", "showWatch")
 
+    // ---- profiles: saved homes on one TV; the per-person keys are swapped as one ----
+    const val PROFILES_MAX = 5
+    const val PROFILE_NAME_MAX = 16
+    private val PROFILE_ID = Regex("p[0-9]{1,4}")
+    /** What a profile holds: the look ([THEME_KEYS]) and the layout and header it sits in; the rest of the config is the TV's, shared. One list: [pickProfile], the load and the docs read it. */
+    val PROFILE_KEYS: List<String> by lazy {
+        THEME_KEYS + listOf("dock", "hidden", "order", "folders", "tiles", "qrs", "names", "pics", "frame", "gstyle", "gname", "gtext", "dstyle", "dtext") +
+            HEAD_TYPE.keys + HEAD_FLAGS + SHOWS + listOf("showInputs", "infold", "fixHead", "watchAt")
+    }
+
+    /** [c] (a cleaned config) cut down to [PROFILE_KEYS]. */
+    fun pickProfile(c: JSONObject): JSONObject {
+        val out = JSONObject()
+        for (k in PROFILE_KEYS) if (c.has(k)) out.put(k, c.get(k))
+        return out
+    }
+
+    /**
+     * The "hidden" a profile's screens use when TV Setup says the profile may open ONLY [only] (its "only" list): every installed app
+     * ([have]) off the list, but the dock's and a folder's. An app installed later is not on the list, so it never shows there.
+     * No list (null): the profile's own hidden list.
+     */
+    fun onlyHidden(conf: JSONObject, only: Collection<String>?, have: Collection<String>): List<String> {
+        if (only == null) return strs(conf.optJSONArray("hidden"))
+        val keep = strs(conf.optJSONArray("dock")).toSet() + Folders.members(conf)
+        return have.filter { it !in only && it !in keep && Target.kind(it) == Target.Kind.APP }
+    }
+
+    /** What a profile holds that is this TV's own and never travels: the QR widgets' codes (a Wi-Fi password) and the ids of picture files here. */
+    val PROFILE_LOCAL = setOf("qrs", "pics", "frame")
+
+    /**
+     * Every saved home as a client may read it ([c]: the cleaned stored config): {id, name, conf} each, [PROFILE_LOCAL] left out and the
+     * QR widgets off the look. The live keys ARE the home on now, so its conf is taken from them. None saved: empty.
+     */
+    fun profilesConf(c: JSONObject): JSONArray {
+        val list = customProfiles(c); val active = activeProfile(c, list); val out = JSONArray()
+        for (p in list) {
+            val conf = if (p.optString("id") == active) pickProfile(clean(c)) else p.getJSONObject("conf")
+            val m = JSONObject()
+            for (k in conf.keys()) if (k !in PROFILE_LOCAL) m.put(k, when (k) {
+                "widgets" -> JSONArray(strs(conf.optJSONArray(k)).filter { it !in HomeQr.KEYS })
+                "wsize" -> JSONObject().also { w -> conf.optJSONObject(k)?.let { g -> for (x in g.keys()) if (x !in HomeQr.KEYS) w.put(x, g.get(x)) } }
+                else -> conf.get(k)
+            })
+            out.put(JSONObject().put("id", p.optString("id")).put("name", p.optString("name")).put("conf", m))
+        }
+        return out
+    }
+
+    fun profileName(s: String) = s.replace(Regex("\\s+"), " ").trim().take(PROFILE_NAME_MAX).trim()
+
+    /** The saved homes: valid ids, names and a conf each, no repeat, [PROFILES_MAX] at most; fewer than two are no profiles at all. */
+    private fun customProfiles(o: JSONObject?): List<JSONObject> {
+        val a = o?.optJSONArray("profiles") ?: return emptyList()
+        val seen = HashSet<String>(); val out = ArrayList<JSONObject>()
+        for (i in 0 until a.length()) {
+            val p = a.optJSONObject(i) ?: continue
+            val id = p.optString("id"); val name = profileName(p.optString("name")); val conf = p.optJSONObject("conf")
+            if (!PROFILE_ID.matches(id) || name.isEmpty() || conf == null || !seen.add(id)) continue
+            out += JSONObject().put("id", id).put("name", name).put("conf", pickProfile(conf))
+            if (out.size >= PROFILES_MAX) break
+        }
+        return if (out.size < 2) emptyList() else out
+    }
+    /** The id of the profile on now: the saved one [o] names, else the first; "" with no profiles. */
+    private fun activeProfile(o: JSONObject?, list: List<JSONObject>) = list.firstOrNull { it.optString("id") == o?.optString("profile") }?.optString("id") ?: list.firstOrNull()?.optString("id") ?: ""
+    /** The id of the profile on now in the saved config [c]; "" with no profiles. */
+    fun activeId(c: JSONObject?): String = customProfiles(c).let { activeProfile(c, it) }
+
+    /** Only the words of the "profile" field, each short and of the right kind (what [forward] lets through). */
+    fun profileOp(o: JSONObject?): JSONObject? {
+        if (o == null) return null
+        val out = JSONObject()
+        o.optJSONObject("add")?.let { a ->
+            val name = profileName(a.optString("name"))
+            if (name.isNotEmpty()) out.put("add", JSONObject().put("name", name).put("empty", a.optBoolean("empty", false))
+                .put("main", profileName(a.optString("main"))).put("hidden", JSONArray(pkgs(a.optJSONArray("hidden"), HIDDEN_MAX))))
+        }
+        o.optJSONObject("rename")?.let { r ->
+            val id = r.optString("id"); val name = profileName(r.optString("name"))
+            if (PROFILE_ID.matches(id) && name.isNotEmpty()) out.put("rename", JSONObject().put("id", id).put("name", name))
+        }
+        o.optJSONArray("put")?.let { a ->
+            val list = JSONArray()
+            for (i in 0 until a.length()) {
+                val p = a.optJSONObject(i) ?: continue
+                val name = profileName(p.optString("name")); val conf = p.optJSONObject("conf") ?: continue
+                if (name.isEmpty() || list.length() >= PROFILES_MAX) continue
+                list.put(JSONObject().put("name", name).put("conf", JSONObject().also { m -> for (k in PROFILE_KEYS) if (k !in PROFILE_LOCAL && conf.has(k)) m.put(k, conf.get(k)) }))
+            }
+            if (list.length() > 0) out.put("put", list)
+        }
+        o.optString("del").takeIf { PROFILE_ID.matches(it) }?.let { out.put("del", it) }
+        o.optString("switch").takeIf { PROFILE_ID.matches(it) }?.let { out.put("switch", it) }
+        return if (out.length() == 0) null else out
+    }
+
+    /** [n] (cleaned) with the "profile" field [op] done, in this order: add, rename, del, switch. Everything is written to [n] here and saved by the caller in one write. */
+    private fun doProfile(n: JSONObject, op: JSONObject, usable: (String) -> Boolean): JSONObject {
+        val list = customProfiles(n).map { JSONObject(it.toString()) }.toMutableList()
+        var active = if (list.isEmpty()) "" else activeProfile(n, list)
+        fun entry(id: String) = list.firstOrNull { it.optString("id") == id }
+        fun keepActive() { entry(active)?.put("conf", pickProfile(clean(n))) }     // the live keys are the active home: saved when it is left
+        fun load(id: String) {
+            val conf = entry(id)?.optJSONObject("conf") ?: return
+            for (k in PROFILE_KEYS) n.remove(k)                                    // what the saved home lacks is the default, not the last home's value
+            for (k in conf.keys()) n.put(k, conf.get(k))
+            fixWalls(n, conf, usable)
+            active = id
+        }
+        fun nextId() = "p" + ((list.mapNotNull { it.optString("id").drop(1).toIntOrNull() }.maxOrNull() ?: 0) + 1)
+        op.optJSONObject("add")?.let { a ->
+            if (list.isEmpty()) { list += JSONObject().put("id", "p1").put("name", a.optString("main").ifEmpty { "Home" }).put("conf", pickProfile(clean(n))); active = "p1" }
+            if (list.size < PROFILES_MAX) {
+                val conf = if (a.optBoolean("empty")) pickProfile(clean(JSONObject().put("hidden", a.optJSONArray("hidden") ?: JSONArray()))) else pickProfile(clean(n))
+                list += JSONObject().put("id", nextId()).put("name", a.optString("name")).put("conf", conf)
+            }
+        }
+        op.optJSONArray("put")?.let { a ->                                         // homes by NAME, all in this one write: the same name is replaced (its other keys stay), a new one is added
+            for (i in 0 until a.length()) {
+                val p = a.getJSONObject(i); val name = p.getString("name"); val given = p.getJSONObject("conf")
+                var e = list.firstOrNull { it.optString("name").equals(name, true) }
+                if (e == null && list.isEmpty()) {                                  // one home so far: it becomes the first of the file's, with that name
+                    e = JSONObject().put("id", "p1").put("name", name).put("conf", pickProfile(clean(n))); list += e; active = "p1"
+                } else if (e == null && list.size < PROFILES_MAX) {
+                    e = JSONObject().put("id", nextId()).put("name", name).put("conf", pickProfile(clean(JSONObject()))); list += e
+                }
+                if (e == null) continue
+                val id = e.optString("id")
+                val m = JSONObject((if (id == active) pickProfile(clean(n)) else e.getJSONObject("conf")).toString())   // the live keys are the home on now
+                for (k in given.keys()) m.put(k, given.get(k))
+                e.put("conf", pickProfile(clean(m)))
+                if (id == active) load(id)
+            }
+        }
+        op.optJSONObject("rename")?.let { r -> entry(r.optString("id"))?.put("name", r.optString("name")) }
+        op.optString("del").takeIf { it.isNotEmpty() && entry(it) != null }?.let { id ->
+            if (id == active) { list.removeAll { it.optString("id") == id }; list.firstOrNull()?.let { load(it.optString("id")) } }   // the home on is gone: the first of the rest comes up
+            else list.removeAll { it.optString("id") == id }
+        }
+        op.optString("switch").takeIf { it.isNotEmpty() && it != active && entry(it) != null }?.let { id -> keepActive(); load(id) }
+        if (list.size < 2) { n.remove("profiles"); n.remove("profile"); return n }  // one home is no choice: the one of today, with what is live
+        n.put("profiles", JSONArray(list)).put("profile", active)
+        return n
+    }
+
+    /** [n]'s walls after a saved look [conf] was put in it: a picture or video that is gone is skipped, as the rotation skips it; nothing usable at all: Night. */
+    private fun fixWalls(n: JSONObject, conf: JSONObject, usable: (String) -> Boolean) {
+        val walls = strs(conf.optJSONArray("walls")).filter(usable)
+        val wall = conf.optString("wall").takeIf(usable) ?: walls.firstOrNull() ?: "night"
+        n.put("walls", JSONArray(walls.ifEmpty { listOf(wall) })).put("wall", wall)
+    }
+
     /** [c] (a cleaned config) cut down to a theme's settings, the QR widgets left out: their codes (and a Wi-Fi password) are not a look. */
     fun pickTheme(c: JSONObject): JSONObject {
         val out = JSONObject()
         for (k in THEME_KEYS) if (c.has(k) || (k == "wopt" && c.has("wstyle"))) out.put(k, when (k) {
             "widgets" -> JSONArray(strs(c.optJSONArray(k)).filter { it !in HomeQr.KEYS })
-            "wopt" -> cleanWopt(c)
+            "wopt" -> withOpen(cleanWopt(c), null)
             "wsize" -> JSONObject().also { m -> c.optJSONObject(k)?.let { g -> for (x in g.keys()) if (x !in HomeQr.KEYS) m.put(x, g.get(x)) } }
             else -> c.get(k)
         })
@@ -825,15 +1031,13 @@ object HomeConfig {
             // a look saved nowhere would be lost by this switch: kept in the one slot (replaced each time), so there is a way back
             if (id != themeNow(n) && themeNow(n).isEmpty()) n.put(BEFORE, pickTheme(now))
             for (k in conf.keys()) n.put(k, conf.get(k))
-            n.put("wopt", cleanWopt(conf)).remove("wstyle")                  // a theme saved before the options has "wstyle": the same looks, as options
+            n.put("wopt", withOpen(cleanWopt(conf), now.optJSONObject("wopt"))).remove("wstyle")   // a theme saved before the options has "wstyle": the same looks, as options; "OK opens" stays this TV's
             // the QR widgets stay as they are, where they are in the order
             val qr = strs(now.optJSONArray("widgets")).filter { it in HomeQr.KEYS }
             n.put("widgets", JSONArray(strs(conf.optJSONArray("widgets")) + qr))
             n.put("wsize", JSONObject(conf.optJSONObject("wsize")?.toString() ?: "{}").also { m -> now.optJSONObject("wsize")?.let { g -> for (x in g.keys()) if (x in HomeQr.KEYS) m.put(x, g.get(x)) } })
             // a picture or video that is gone is skipped, as the rotation skips it; nothing usable at all: Night
-            val walls = strs(conf.optJSONArray("walls")).filter(usable)
-            val wall = conf.optString("wall").takeIf(usable) ?: walls.firstOrNull() ?: "night"
-            n.put("walls", JSONArray(walls.ifEmpty { listOf(wall) })).put("wall", wall)
+            fixWalls(n, conf, usable)
             // a ready-made theme's live widgets: put FIRST in the grid and kept beside the person's own (never replaced); one whose provider is not here is skipped
             ready.firstOrNull { it.id == id }?.live?.filter(liveOk)?.takeIf { it.isNotEmpty() }?.let { add ->
                 n.put("tiles", JSONArray((add + strs(n.optJSONArray("tiles"))).distinct().take(TILES_MAX)))
@@ -910,6 +1114,8 @@ object HomeConfig {
             .put("ddark", dark(o.optString("ddark")))
             .put("center", o.optBoolean("center", false))
             .put("wplace", o.optString("wplace").takeIf { it in WPLACES } ?: WPLACES[0])
+            .put("wheight", o.optString("wheight").takeIf { it in WHEIGHTS } ?: WHEIGHTS[0])
+            .put("tgap", o.optString("tgap").takeIf { it in TGAPS } ?: TGAPS[0])
             .put("note", o.optString("note").replace(Regex("\\s+"), " ").trim().take(NOTE_MAX))
             .put("place", o.optString("place").replace(Regex("\\s+"), " ").trim().take(PLACE_MAX))
             .put("feeds", JSONArray(feeds(o.optJSONArray("feeds"))))
@@ -928,6 +1134,7 @@ object HomeConfig {
             .put("pics", pics(o.optJSONObject("pics")))
             .put("frame", JSONArray(frame(o.optJSONArray("frame"))))
             .put("themes", JSONArray(customThemes(o)))
+            .also { out -> customProfiles(o).let { l -> if (l.isNotEmpty()) out.put("profiles", JSONArray(l)).put("profile", activeProfile(o, l)) } }   // none (or one): the one home of today, no key
             .also { out -> before(o)?.let { out.put(BEFORE, it) } }
             .put("widgets", JSONArray(widgets))
             .put("wsize", sizes(o, widgets))
@@ -952,6 +1159,7 @@ object HomeConfig {
             c.put("wsize", out)
         }
         themeOp(o.optJSONObject("theme"))?.let { c.put("theme", it) }   // an operation, not a setting: it is not in [clean]
+        profileOp(o.optJSONObject("profile"))?.let { c.put("profile", it) }   // the same: an operation (and "profiles" / "profile" as stored are never taken from a client)
         // "wopt" is a delta (what the client changed, defaults included: a value set back to the default must reach the TV); the options
         // of widgets this client does not know (a newer TV Home's, read back from it) pass too, TV Home's own [clean] decides
         c.remove("wopt")
@@ -963,7 +1171,7 @@ object HomeConfig {
                 for (i in e.keys()) {
                     val v = e.optString(i)
                     val op = options(k).firstOrNull { it.id == i }
-                    if (if (k in WIDGETS) op != null && op.store == "wopt" && v in optValues(op) else WIDGET_ID.matches(k) && WIDGET_ID.matches(i) && WIDGET_ID.matches(v)) x.put(i, v)
+                    if (if (k in WIDGETS) op != null && op.store == "wopt" && fits(op, v) else WIDGET_ID.matches(k) && WIDGET_ID.matches(i) && WIDGET_ID.matches(v)) x.put(i, v)
                 }
                 if (x.length() > 0) out.put(k, x)
             }
@@ -991,10 +1199,11 @@ object HomeConfig {
     /** [old] with the fields [change] has (any of them), cleaned. [usable]: whether a wall's file is there, [liveOk] whether a live widget is on offer (a theme's apply passes over one that is not). */
     fun merge(old: JSONObject, change: JSONObject, liveOk: (String) -> Boolean = { true }, usable: (String) -> Boolean = { true }): JSONObject {
         val n = JSONObject(clean(old).toString())
-        for (k in change.keys()) if (k != "theme" && k != "wopt" && k != "wstyle") n.put(k, change.get(k))
+        for (k in change.keys()) if (k != "theme" && k != "profile" && k != "profiles" && k != "wopt" && k != "wstyle") n.put(k, change.get(k))
         if (change.has("wopt") || change.has("wstyle")) n.put("wopt", woptMerge(clean(old).optJSONObject("wopt"), change))
         if (change.has("wall") && !change.has("walls")) n.put("walls", JSONArray().put(change.get("wall")))   // a client that picks one: the set is that one
         themeOp(change.optJSONObject("theme"))?.let { doTheme(n, it, usable, liveOk) }
+        profileOp(change.optJSONObject("profile"))?.let { doProfile(n, it, usable) }
         return clean(n)
     }
 

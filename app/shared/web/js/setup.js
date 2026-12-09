@@ -738,10 +738,12 @@ document.addEventListener('DOMContentLoaded', () => {
 // A phone types and scrolls better than a D-pad (the user, 2026-10-26). The QR is a one-time full invite (Invite.kt) to this same
 // tab and card, so the phone lands where the TV was going; Manage is behind TV Setup's PIN already (Guard.RULE_SCREENS).
 // No question where no phone beside the TV could open it: TV Setup on a phone, the web remote off, no Wi-Fi address.
+// A phone beside the TV can open it: not Tailscale-only, and not the page's own 127.0.0.1 (Invite.link falls back to it with no LAN IP).
+const phoneCanOpen = (r) => r.url && r.warn !== 'tailscale_only' && !/\/\/(127\.|localhost|\[::1\])/.test(r.url);
 async function manageHow() {
   if (!window.ONTV || CORE !== 'tv' || matchMedia('(pointer:coarse)').matches) return;
   const r = await api('/api/share', { scope: 'full' }, true) || {};
-  if (!r.url || r.warn === 'tailscale_only') return;
+  if (!phoneCanOpen(r)) return;
   const q = new URLSearchParams(), at = new URLSearchParams(location.search);
   for (const k of ['tab', 'card']) if (/^[a-z]+$/.test(at.get(k) || '')) q.set(k, at.get(k));
   const url = String(q) ? r.url.replace('/#', '/?' + q + '#') : r.url;
@@ -753,6 +755,20 @@ async function manageHow() {
     d.addEventListener('close', () => { d.remove(); done(); });
     document.body.append(d); d.showModal();
   });
+}
+
+// The Files tab on the TV has no file picker to use: its send button shows the same one-time invite (owner scope, behind TV
+// Setup's PIN already) opening on the Files tab, so one scan lands a phone on the upload (files.js).
+async function sendFromPhone() {
+  const r = await api('/api/share', { scope: 'full' }, true) || {};
+  if (!phoneCanOpen(r)) { toast(T(r.off ? 'files.phone_web_off' : 'files.phone_none')); return; }
+  const url = r.url.replace('/#', '/?tab=files&dir=' + encodeURIComponent(cwd) + '#');   // the phone opens the folder the TV shows (files.js reads dir)
+  const d = el('dialog', { className: 'ask how' }, el('div', { className: 'card' },
+    el('h3', { textContent: T('files.send_from_phone') }),
+    el('div', { className: 'qrs' }, qrBlock(T('files.phone_scan'), [T('setup.same_wifi'), T('files.phone_note')], url, true)),
+    UI.actions(UI.btn(T('common.close'), () => d.close(), 'primary'))));
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d); d.showModal();
 }
 
 // One check at a time, and none while the page is hidden: a TV that is slow to answer must not pile them up.
