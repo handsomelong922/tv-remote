@@ -10,6 +10,7 @@ import org.junit.Test
 /** The reply thread of the support worker: asked with the newest code and key, a 403 forgets them, an unreachable worker is just null. */
 class SupportThreadTest {
     private val mem = HashMap<String, String>()
+    @Volatile private var dropReply = false
     private var status = 200
     private var reply = """{"now":1,"msgs":[{"id":3,"who":"us","text":"try <b>this</b>","at":2}]}"""
     private val bodies = ArrayList<String>()
@@ -30,8 +31,10 @@ class SupportThreadTest {
                 val inp = s.getInputStream().buffered(); var len = 0; var line: String
                 while (true) { line = readLine(inp); if (line.isEmpty()) break; if (line.lowercase().startsWith("content-length:")) len = line.substringAfter(':').trim().toInt() }
                 bodies.add(String(inp.readNBytes(len), Charsets.UTF_8))
-                val b = if (status == 200) reply.toByteArray() else ByteArray(0)
-                s.getOutputStream().write(("HTTP/1.0 $status X\r\nContent-Length: ${b.size}\r\nConnection: close\r\n\r\n").toByteArray() + b)
+                if (!dropReply) {
+                    val b = if (status == 200) reply.toByteArray() else ByteArray(0)
+                    s.getOutputStream().write(("HTTP/1.0 $status X\r\nContent-Length: ${b.size}\r\nConnection: close\r\n\r\n").toByteArray() + b)
+                }
             } } catch (e: Exception) { }
         }.apply { isDaemon = true }.start()
         oldUrl = Census.url
@@ -70,7 +73,7 @@ class SupportThreadTest {
     }
 
     @Test fun unreachableIsNull() {
-        mem["code"] = "12345678"; mem["key"] = "abc"; server.close()
+        mem["code"] = "12345678"; mem["key"] = "abc"; dropReply = true // Keep the port reserved so another test cannot reuse it.
         assertNull(relay().thread(0)); assertEquals("12345678", mem["code"])
     }
 }
