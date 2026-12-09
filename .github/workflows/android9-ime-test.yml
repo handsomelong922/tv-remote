@@ -1,0 +1,40 @@
+name: Android 9 focused Unicode probe
+on:
+  push:
+    branches: [test/android9-ime-20261209]
+permissions:
+  contents: read
+jobs:
+  stock-tv:
+    if: github.repository == 'handsomelong922/tv-remote'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Boot disposable stock API 28 TV and run focused-field fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/tvr-avds"
+          mkdir -p "$ANDROID_AVD_HOME"
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          avd="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          adb="$ANDROID_HOME/platform-tools/adb"
+          test -c /dev/kvm || { echo 'Hosted runner has no KVM.'; exit 1; }
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          "$sdk" "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-28;android-tv;x86"
+          printf 'no\n' | "$avd" create avd -n tvr-api28 -k 'system-images;android-28;android-tv;x86'
+          "$ANDROID_HOME/emulator/emulator" -avd tvr-api28 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          ep=$!
+          trap '"$adb" -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$ep" 2>/dev/null || true' EXIT
+          for i in {1..100}; do
+            if [ "$("$adb" -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ]; then break; fi
+            if ! kill -0 "$ep" 2>/dev/null; then tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; fi
+            sleep 3
+          done
+          test "$("$adb" -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1
+          "$adb" -s emulator-5554 shell input keyevent 82
+          timeout 100 bash dev/test/ime-probe/run-on-test-tv.sh emulator-5554

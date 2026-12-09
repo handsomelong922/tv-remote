@@ -1,0 +1,27 @@
+package dev.tvremote.probe;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+
+public final class FieldFixture extends Activity {
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        EditText box = new EditText(this);
+        boolean password = getIntent().getBooleanExtra("password", false);
+        box.setInputType(InputType.TYPE_CLASS_TEXT | (password ? InputType.TYPE_TEXT_VARIATION_PASSWORD : InputType.TYPE_TEXT_VARIATION_NORMAL));
+        box.setSingleLine(true);
+        box.setContentDescription("TV Remote fixture input");
+        box.setText("前🙂后");
+        layout.addView(box);
+        setContentView(layout);
+        box.requestFocus();
+        box.setSelection(1, 3);
+    }
+}
