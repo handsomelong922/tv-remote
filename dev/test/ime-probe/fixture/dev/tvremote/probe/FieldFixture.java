@@ -15,8 +15,8 @@ public final class FieldFixture extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         EditText box = new EditText(this);
         boolean password = getIntent().getBooleanExtra("password", false);
-        box.setInputType(InputType.TYPE_CLASS_TEXT | (password ? InputType.TYPE_TEXT_VARIATION_PASSWORD : InputType.TYPE_TEXT_VARIATION_NORMAL));
         box.setSingleLine(true);
+        box.setInputType(InputType.TYPE_CLASS_TEXT | (password ? InputType.TYPE_TEXT_VARIATION_PASSWORD : InputType.TYPE_TEXT_VARIATION_NORMAL));
         box.setContentDescription("TV Remote fixture input");
         box.setText("前🙂后");
         layout.addView(box);

@@ -17,7 +17,7 @@ cleanup() {
 trap cleanup EXIT
 platform="$sdk/platforms/android-35/android.jar"
 mkdir -p "$tmp"/{probe,fixture,dex}
-javac -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$tmp/probe" dev/tvremote/prototype/{FocusedTextProbe,SelectionEdit}.java
+javac -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$tmp/probe" dev/tvremote/focused/{FocusedText,SelectionEdit}.java
 javac -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$tmp/fixture" fixture/dev/tvremote/probe/FieldFixture.java
 "$bt/d8" --lib "$platform" --min-api 26 --output "$tmp/probe.jar" $(find "$tmp/probe" -name '*.class')
 "$bt/d8" --lib "$platform" --min-api 26 --output "$tmp/dex" "$tmp/fixture/dev/tvremote/probe/FieldFixture.class"
@@ -29,11 +29,13 @@ keytool -genkeypair -keystore "$tmp/fixture.jks" -alias fixture -storepass fixtu
 ad install -r "$tmp/fixture.apk"
 ad push "$tmp/probe.jar" /data/local/tmp/tvr-focused-text-probe.jar
 submit() {
-    python -c 'import struct,sys;t="中文,TV123!".encode();sys.stdout.buffer.write(struct.pack(">I",len(t))+t)' |
-       ad shell -T 'CLASSPATH=/data/local/tmp/tvr-focused-text-probe.jar app_process / dev.tvremote.prototype.FocusedTextProbe'
+    python -c 'import struct,sys; a,b=(t.encode() for t in sys.argv[1:3]);sys.stdout.buffer.write(struct.pack(">I",len(a))+a+struct.pack(">I",len(b))+b)' "$1" "$2" |
+       ad shell -T 'CLASSPATH=/data/local/tmp/tvr-focused-text-probe.jar app_process / dev.tvremote.focused.FocusedText'
 }
 ad shell am start -W -n dev.tvremote.probe/.FieldFixture
-[[ "$(submit | tr -d '\r')" == inserted ]]
+result=$(submit "" '中文,TV123!' | tr -d '\r')
+printf 'Initial focused insertion: %s\n' "$result"
+[[ "$result" == inserted ]]
 ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
 ad exec-out cat /data/local/tmp/tvr-focus-test.xml >"$tmp/ui.xml"
 python - "$tmp/ui.xml" <<'PY'
@@ -42,7 +44,27 @@ nodes=list(E.parse(sys.argv[1]).iter("node"))
 assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="前中文,TV123!后" for n in nodes), "focused value did not match"
 print("Android 9 confirmed mixed Unicode insertion preserved surrounding text.")
 PY
+result=$(submit '中文,TV123!' '你好🙂' | tr -d '\r')
+printf 'Expected-suffix replacement: %s\n' "$result"
+[[ "$result" == inserted ]]
+result=$(submit 'wrong suffix' 'X' | tr -d '\r')
+printf 'Unmatched-suffix rejection: %s\n' "$result"
+[[ "$result" == not_started ]]
+ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
+ad exec-out cat /data/local/tmp/tvr-focus-test.xml >"$tmp/ui.xml"
+python - "$tmp/ui.xml" <<'PY2'
+import sys, xml.etree.ElementTree as E
+assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="前你好🙂后" for n in E.parse(sys.argv[1]).iter("node"))
+PY2
 ad shell am force-stop dev.tvremote.probe
 ad shell am start -W -n dev.tvremote.probe/.FieldFixture --ez password true
-[[ "$(submit | tr -d '\r')" == not_started ]]
+ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
+ad exec-out cat /data/local/tmp/tvr-focus-test.xml >"$tmp/ui.xml"
+python - "$tmp/ui.xml" <<'PY2'
+import sys, xml.etree.ElementTree as E
+assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("password")=="true" for n in E.parse(sys.argv[1]).iter("node")), "fixture is not a password field"
+PY2
+result=$(submit "" '不可写入' | tr -d '\r')
+printf 'Password-field result: %s\n' "$result"
+[[ "$result" == blocked ]]
 echo 'Password field was left alone.'
