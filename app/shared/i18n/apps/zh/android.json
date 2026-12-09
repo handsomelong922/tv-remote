@@ -3,5 +3,19 @@
   "tile_power": "电视电源",
   "tile_scene": "电视场景",
   "fork_startup_tv_title": "启动时直连",
-  "fork_startup_tv_device_list": "显示设备列表"
+  "fork_startup_tv_device_list": "显示设备列表",
+  "fork_shortcuts_top": "顶部",
+  "fork_shortcuts_more": "更多",
+  "fork_shortcuts_hidden": "已隐藏",
+  "fork_shortcuts_up": "上移",
+  "fork_shortcuts_down": "下移",
+  "fork_shortcuts_pin": "固定到顶部",
+  "fork_shortcuts_to_more": "移到更多",
+  "fork_shortcuts_hide": "隐藏",
+  "fork_shortcuts_edit": "自定义快捷键",
+  "fork_shortcuts_hint": "点选按键来调整顺序或位置。顶部最多三个快捷键，「更多」始终保留。",
+  "fork_shortcuts_reset": "恢复默认",
+  "fork_shortcuts_less_media": "收起媒体按键",
+  "fork_shortcuts_more_media": "展开媒体按键",
+  "fork_shortcuts_swap": "与「%1$s」交换"
 }

@@ -337,42 +337,28 @@ internal fun MainActivity.buildRemote() {
     val first = LinearLayout(this)
     val power = icon("@power", T("remote.power"), BTN)
     power.setOnClickListener { powerTap() }
-    first.addView(power, cell(58, false))
     val mic = icon("@mic", T("remote.speak"), BTN)
     mic.setOnClickListener { micTap() }                         // keys-only too: keys, apps and scenes still work (Automation.kt)
     mic.setOnLongClickListener { micMenu(); true }                // the other way to talk, and the TV's own Assistant screen
-    first.addView(mic, cell(58, true))
-    // The typing box and the "Hỏi TV" box fold out under this row, as the extra keys do: the arrows stay close (the web's ⌨️)
+    // Typing still folds out inline; the shortcut tray opens over the controls without moving them.
     val kbdBtn = icon("@keyboard", T("rkey.keyboard"), BTN)
-    first.addView(kbdBtn, cell(58, true))
-    // Everything used less often sits behind this button: one tap shows the extra keys, another hides them.
     val moreBtn = icon("@more", T("remote.more_keys"), BTN)
-    first.addView(moreBtn, cell(58, true))
-    controls.addView(captioned(first))
-    moreBtn.caption = T("remote.more")                               // short under the icon; read out in full
-    val more = col()
-    for (i in remoteSpec().rows["more"]!!.indices) more.addView(remoteRow("more", i, 58), gap(8))    // remote.json (PhoneRemote.kt)
+    controls.addView(first)
+    quickPanel(first, power, mic, kbdBtn, moreBtn)
     val kbd = col()
     val ime = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
-    val fold = { which: View, btn: IconButton, key: String, on: Boolean ->
-        if (!on && which.visibility == View.VISIBLE) which.findFocus()?.let { it.clearFocus(); ime.hideSoftInputFromWindow(it.windowToken, 0) }
-        which.visibility = if (on) View.VISIBLE else View.GONE
-        btn.setOn(on, 16)
-        if (key == "more") prefs.edit().putBoolean(key, on).apply()
+    val showKbd = { on: Boolean ->
+        if (!on && kbd.visibility == View.VISIBLE) kbd.findFocus()?.let { it.clearFocus(); ime.hideSoftInputFromWindow(it.windowToken, 0) }
+        kbd.visibility = if (on) View.VISIBLE else View.GONE
+        kbdBtn.setOn(on, 16)
     }
-    val showMore = { on: Boolean -> if (on) fold(kbd, kbdBtn, "kbd", false); fold(more, moreBtn, "more", on) }
-    val showKbd = { on: Boolean -> if (on) fold(more, moreBtn, "more", false); fold(kbd, kbdBtn, "kbd", on) }   // one at a time
-    prefs.edit().remove("kbd").apply()                                // it starts shut: open again by itself it looked like a keyboard nobody asked for
-    fold(kbd, kbdBtn, "kbd", false)                                   // a new col() is shown: shut it before anyone sees it
-    showMore(prefs.getBoolean("more", false))
-    moreBtn.setOnClickListener { slide(controls); showMore(more.visibility != View.VISIBLE) }
+    showKbd(false)
     val kbdGo = { at: android.widget.EditText -> if (kbd.visibility != View.VISIBLE) { slide(controls); showKbd(true) }; at.requestFocus(); ime.showSoftInput(at, 0) }
     kbdBtn.setOnClickListener {
         if (kbd.visibility != View.VISIBLE) kbdGo(textBox)
         else { kbdWatch.closedByPerson(); slide(controls); showKbd(false) }
     }
     kbdOpen = { on -> if (on) kbdGo(textBox) else if (kbd.visibility == View.VISIBLE) { slide(controls); showKbd(false) } }   // showKbd hides the phone keyboard by the focus
-    controls.addView(more)
     controls.addView(kbd)
     // The remote's middle, one of three: the arrows; a touchpad of keys (swipes become arrow keys, a tap is OK: lists, a pointer
     // that follows the arrows); the mouse pad (Air Mouse: a real pointer moved by the phone or the finger, for a browser, selecting
@@ -405,6 +391,7 @@ internal fun MainActivity.buildRemote() {
             Triple(t, subs[i]) { if (m == "mouse" && !airCan()) say(T("air.needs_adb"), true); pick(m, true) }
         })
     }
+    controls.addView(remoteRow("nav", 0, 52, 0), gap(10)) // Keep navigation together; place the thumb controls below it.
     controls.addView(arrows, gap(16))
     controls.addView(tpad, LinearLayout.LayoutParams(-1, dp(250)).also { it.topMargin = dp(16) })
     controls.addView(mpad, LinearLayout.LayoutParams(-1, dp(280)).also { it.topMargin = dp(16) })
@@ -414,7 +401,6 @@ internal fun MainActivity.buildRemote() {
     sp2.gravity = Gravity.CENTER_HORIZONTAL
     sp2.topMargin = dp(8)
     controls.addView(chips, sp2)
-    controls.addView(remoteRow("nav", 0, 52, 0), gap(10))                    // Apps, Back, Home, Settings (Home and Back in the middle, for either thumb) across the width, close under the D-pad
     // the same rows, in the same order, as the two web remotes: remote.json
     // Volume on the left, channels on the right, each one tall bar for the thumb; the media keys between them.
     // The same block, in the same order, as the two web remotes.
@@ -427,7 +413,7 @@ internal fun MainActivity.buildRemote() {
     mp.rightMargin = dp(10)
     cluster.addView(mid, mp)
     cluster.addView(pill(T("remote.ch_2"), "@up", 166, T("remote_screen.channel_up"), "@down", 167, T("remote_screen.channel_down")), LinearLayout.LayoutParams(0, -1, 1f))
-    controls.addView(cluster, gap(16))
+    foldedMedia(controls, cluster)
 
     val line = LinearLayout(this)
     liveBtn = icon("@zap", T("remote_screen.live_typing"), BTN)    // lit while on (Typing.kt)

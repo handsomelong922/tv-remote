@@ -3,5 +3,19 @@
   "tile_power": "Nguồn TV",
   "tile_scene": "Cảnh TV",
   "fork_startup_tv_title": "Khi mở ứng dụng",
-  "fork_startup_tv_device_list": "Hiện danh sách thiết bị"
+  "fork_startup_tv_device_list": "Hiện danh sách thiết bị",
+  "fork_shortcuts_top": "Hàng trên",
+  "fork_shortcuts_more": "Thêm",
+  "fork_shortcuts_hidden": "Đã ẩn",
+  "fork_shortcuts_up": "Chuyển lên",
+  "fork_shortcuts_down": "Chuyển xuống",
+  "fork_shortcuts_pin": "Ghim lên hàng trên",
+  "fork_shortcuts_to_more": "Chuyển vào Thêm",
+  "fork_shortcuts_hide": "Ẩn",
+  "fork_shortcuts_edit": "Sửa phím tắt",
+  "fork_shortcuts_hint": "Chạm vào phím tắt để đổi chỗ hoặc ẩn. Ghim tối đa ba phím lên hàng trên. Nút Thêm luôn hiện.",
+  "fork_shortcuts_reset": "Khôi phục mặc định",
+  "fork_shortcuts_less_media": "Thu gọn phím phát và âm lượng",
+  "fork_shortcuts_more_media": "Hiện phím phát và âm lượng",
+  "fork_shortcuts_swap": "Đổi chỗ với %1$s"
 }

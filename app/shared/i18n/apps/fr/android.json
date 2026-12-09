@@ -3,5 +3,19 @@
   "tile_power": "Alimentation TV",
   "tile_scene": "Scène TV",
   "fork_startup_tv_title": "Au démarrage de l’application",
-  "fork_startup_tv_device_list": "Afficher la liste des appareils"
+  "fork_startup_tv_device_list": "Afficher la liste des appareils",
+  "fork_shortcuts_top": "Rangée du haut",
+  "fork_shortcuts_more": "Plus",
+  "fork_shortcuts_hidden": "Masqués",
+  "fork_shortcuts_up": "Monter",
+  "fork_shortcuts_down": "Descendre",
+  "fork_shortcuts_pin": "Épingler en haut",
+  "fork_shortcuts_to_more": "Déplacer dans Plus",
+  "fork_shortcuts_hide": "Masquer",
+  "fork_shortcuts_edit": "Modifier les raccourcis",
+  "fork_shortcuts_hint": "Touchez un raccourci pour le déplacer ou le masquer. Épinglez jusqu’à trois raccourcis en haut. Le bouton Plus reste visible.",
+  "fork_shortcuts_reset": "Rétablir les réglages par défaut",
+  "fork_shortcuts_less_media": "Masquer les commandes multimédias",
+  "fork_shortcuts_more_media": "Afficher les commandes multimédias",
+  "fork_shortcuts_swap": "Échanger avec %1$s"
 }

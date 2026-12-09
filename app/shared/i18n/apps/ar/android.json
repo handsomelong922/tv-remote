@@ -3,5 +3,19 @@
   "tile_power": "تشغيل التلفزيون وإطفاؤه",
   "tile_scene": "مشهد التلفزيون",
   "fork_startup_tv_title": "عند فتح التطبيق",
-  "fork_startup_tv_device_list": "عرض قائمة الأجهزة"
+  "fork_startup_tv_device_list": "عرض قائمة الأجهزة",
+  "fork_shortcuts_top": "الصف العلوي",
+  "fork_shortcuts_more": "المزيد",
+  "fork_shortcuts_hidden": "مخفية",
+  "fork_shortcuts_up": "انقل لأعلى",
+  "fork_shortcuts_down": "انقل لأسفل",
+  "fork_shortcuts_pin": "ثبّت في الصف العلوي",
+  "fork_shortcuts_to_more": "انقل إلى المزيد",
+  "fork_shortcuts_hide": "إخفاء",
+  "fork_shortcuts_edit": "تعديل الاختصارات",
+  "fork_shortcuts_hint": "اضغط على اختصار لنقله أو إخفائه. يمكنك تثبيت ثلاثة اختصارات في الأعلى. يبقى زر المزيد ظاهرًا دائمًا.",
+  "fork_shortcuts_reset": "استعادة الإعدادات الأصلية",
+  "fork_shortcuts_less_media": "إخفاء أزرار الوسائط",
+  "fork_shortcuts_more_media": "عرض أزرار الوسائط",
+  "fork_shortcuts_swap": "بدّل مع %1$s"
 }

@@ -3,5 +3,19 @@
   "tile_power": "TV gücü",
   "tile_scene": "TV sahnesi",
   "fork_startup_tv_title": "Uygulama açıldığında",
-  "fork_startup_tv_device_list": "Cihaz listesini göster"
+  "fork_startup_tv_device_list": "Cihaz listesini göster",
+  "fork_shortcuts_top": "Üst sıra",
+  "fork_shortcuts_more": "Diğer",
+  "fork_shortcuts_hidden": "Gizli",
+  "fork_shortcuts_up": "Yukarı taşı",
+  "fork_shortcuts_down": "Aşağı taşı",
+  "fork_shortcuts_pin": "Üst sıraya sabitle",
+  "fork_shortcuts_to_more": "Diğer bölümüne taşı",
+  "fork_shortcuts_hide": "Gizle",
+  "fork_shortcuts_edit": "Kısayolları düzenle",
+  "fork_shortcuts_hint": "Taşımak veya gizlemek için bir kısayola dokun. Üste en fazla üç kısayol sabitleyebilirsin. Diğer düğmesi her zaman görünür.",
+  "fork_shortcuts_reset": "Varsayılanları geri yükle",
+  "fork_shortcuts_less_media": "Medya tuşlarını gizle",
+  "fork_shortcuts_more_media": "Medya tuşlarını göster",
+  "fork_shortcuts_swap": "%1$s ile yer değiştir"
 }

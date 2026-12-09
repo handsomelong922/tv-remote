@@ -3,5 +3,19 @@
   "tile_power": "Питание ТВ",
   "tile_scene": "Сцена ТВ",
   "fork_startup_tv_title": "При запуске приложения",
-  "fork_startup_tv_device_list": "Показывать список устройств"
+  "fork_startup_tv_device_list": "Показывать список устройств",
+  "fork_shortcuts_top": "Верхний ряд",
+  "fork_shortcuts_more": "Ещё",
+  "fork_shortcuts_hidden": "Скрытые",
+  "fork_shortcuts_up": "Поднять",
+  "fork_shortcuts_down": "Опустить",
+  "fork_shortcuts_pin": "Закрепить в верхнем ряду",
+  "fork_shortcuts_to_more": "Переместить в «Ещё»",
+  "fork_shortcuts_hide": "Скрыть",
+  "fork_shortcuts_edit": "Настроить кнопки",
+  "fork_shortcuts_hint": "Нажмите кнопку, чтобы переместить или скрыть её. Сверху можно закрепить до трёх кнопок. Кнопка «Ещё» всегда видна.",
+  "fork_shortcuts_reset": "Восстановить настройки",
+  "fork_shortcuts_less_media": "Скрыть кнопки воспроизведения",
+  "fork_shortcuts_more_media": "Показать кнопки воспроизведения",
+  "fork_shortcuts_swap": "Поменять местами с %1$s"
 }

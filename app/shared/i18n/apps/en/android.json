@@ -3,5 +3,19 @@
   "tile_power": "TV power",
   "tile_scene": "TV scene",
   "fork_startup_tv_title": "On app launch",
-  "fork_startup_tv_device_list": "Show the device list"
+  "fork_startup_tv_device_list": "Show the device list",
+  "fork_shortcuts_top": "Top row",
+  "fork_shortcuts_more": "More",
+  "fork_shortcuts_hidden": "Hidden",
+  "fork_shortcuts_up": "Move up",
+  "fork_shortcuts_down": "Move down",
+  "fork_shortcuts_pin": "Pin to the top row",
+  "fork_shortcuts_to_more": "Move to More",
+  "fork_shortcuts_hide": "Hide",
+  "fork_shortcuts_edit": "Edit shortcuts",
+  "fork_shortcuts_hint": "Tap a shortcut to move or hide it. Pin up to three to the top row. More always stays visible.",
+  "fork_shortcuts_reset": "Restore defaults",
+  "fork_shortcuts_less_media": "Hide media controls",
+  "fork_shortcuts_more_media": "Show media controls",
+  "fork_shortcuts_swap": "Swap with %1$s"
 }
