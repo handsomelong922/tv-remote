@@ -81,7 +81,7 @@ jobs:
           for tool in aapt aapt2 apksigner zipalign; do test -x "$bt/$tool"; done
           # Leave upstream's VERSION file untouched; later upstream versions still win.
           upstream_version=$(cat app/android/VERSION)
-          floor="0.59.5"
+          floor="0.59.6"
           export VERSION_NAME=$(printf '%s\n' "$upstream_version" "$floor" | sort -V | tail -1)
           # Upstream JVM benchmarks locate their git-ignored per-runner baseline under dev/perf.
           mkdir -p dev/perf/.local
@@ -124,6 +124,7 @@ jobs:
     permissions: {}
     outputs:
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
+      apk_version: ${{ steps.sign.outputs.apk_version }}
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -167,6 +168,7 @@ jobs:
           grep -qx 'assets/i18n/zh.json' "$RUNNER_TEMP/entries.txt"
           grep -qx 'assets/tvr-focused-edit.jar' "$RUNNER_TEMP/entries.txt"
       - name: Sign and verify with the fixed fork certificate
+        id: sign
         env:
           KEYSTORE_B64: ${{ secrets.FORK_RELEASE_KEYSTORE_B64 }}
           STORE_PASSWORD: tvremote
@@ -197,6 +199,9 @@ jobs:
           "$bt/aapt" dump badging signed/tv-remote.apk > "$RUNNER_TEMP/signed-badging.txt"
           ! grep -q '^application-debuggable' "$RUNNER_TEMP/signed-badging.txt"
           "$bt/zipalign" -c -P 16 4 signed/tv-remote.apk
+          apk_version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" "$RUNNER_TEMP/signed-badging.txt")
+          [[ "$apk_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          printf 'apk_version=%s\n' "$apk_version" >> "$GITHUB_OUTPUT"
           (cd signed && sha256sum tv-remote.apk > SHA256SUMS)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         id: upload
@@ -220,6 +225,7 @@ jobs:
           merge-multiple: true
       - name: Publish verified assets through a draft, without touching branch heads
         env:
+          APK_VERSION: ${{ needs.sign.outputs.apk_version }}
           GH_TOKEN: ${{ github.token }}
           SOURCE_SHA: ${{ github.sha }}
         run: |
@@ -263,10 +269,18 @@ jobs:
               echo 'Identical verified Release is already public.'; exit 0
             fi
           elif [ "$code" = 404 ]; then
-            printf '%s\n' 'Chinese Android Release APK.' "Source: $SOURCE_SHA" \
-              'Signed with the fixed fork certificate. Fork in-app updates are not configured by this workflow.' > "$RUNNER_TEMP/notes.txt"
+            [[ "$APK_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+            if [ "$APK_VERSION" = "0.59.6" ]; then
+              printf '%s\n' '1. 改进电视端中文发送，传输未确认时保留手机草稿。' \
+                '2. 键盘选项覆盖遥控区，移除常驻语音搜索行；正在运行栏预留位置。' \
+                '3. 调暗滑杆显示百分比，拉到 0% 可关闭。' \
+                '4. 空中鼠标支持记忆滚动灵敏度，调整了触控面积和侧栏按钮。' > "$RUNNER_TEMP/notes.txt"
+            else
+              git_notes=$(gh api "repos/$FORK_REPO/commits/$SOURCE_SHA" --jq '.commit.message')
+              printf '%s\n' "$git_notes" > "$RUNNER_TEMP/notes.txt"
+            fi
             gh release create "$tag" --repo "$FORK_REPO" --verify-tag --draft \
-              --title "Chinese Release $tag" --notes-file "$RUNNER_TEMP/notes.txt"
+              --title "TV Remote $APK_VERSION" --notes-file "$RUNNER_TEMP/notes.txt"
           else
             echo "Release lookup failed: HTTP $code" >&2; exit 1
           fi

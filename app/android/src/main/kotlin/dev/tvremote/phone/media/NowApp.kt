@@ -31,7 +31,7 @@ import java.util.concurrent.Executors
 
 /**
  * The remote's "now open" line, as the web page's (apps.js showNowApp): the app on the TV's screen, from the TV's own remote link
- * (Android TV paired, LG, Samsung, Roku, VIDAA) or else over ADB. Hidden when the TV does not say; kept beside the now playing
+ * (Android TV paired, LG, Samsung, Roku, VIDAA) or else over ADB. Keeps its place when the TV does not say; kept beside the now playing
  * strip, as on the page. Names and pictures come from the Manage screen's copy per TV (RemoteLabels' cache), which
  * this fills when ADB is there; without ADB only that copy is read, so the TV is never asked "Allow USB debugging?" for it.
  */
@@ -57,7 +57,7 @@ internal class NowApp(private val a: MainActivity) {
 
     init {
         view.gravity = Gravity.CENTER
-        view.visibility = View.GONE
+        view.visibility = View.INVISIBLE
         view.addView(a.label(T("apps.now_open"), 13, MUTED))
         view.addView(icon, LinearLayout.LayoutParams(-2, a.dp(24)).apply { leftMargin = a.dp(8) })   // its own shape: a wide banner is not cut to a square
         icon.outlineProvider = object : android.view.ViewOutlineProvider() {   // rounded like the page's app pictures
@@ -134,7 +134,7 @@ internal class NowApp(private val a: MainActivity) {
 
     private fun show(id: String, label: String, png: ByteArray?) {
         val hide = id.isEmpty() || label.isEmpty() && '.' in id && png == null   // a bare package name says nothing to most people
-        view.visibility = if (hide) View.GONE else View.VISIBLE
+        view.visibility = if (hide) View.INVISIBLE else View.VISIBLE
         chip.visibility = if (id == dev.tvremote.core.ontv.Games.PKG && a.tv?.ready() == true) View.VISIBLE else View.GONE
         if (hide || "$id|$label|${png?.size}" == shown) return
         shown = "$id|$label|${png?.size}"

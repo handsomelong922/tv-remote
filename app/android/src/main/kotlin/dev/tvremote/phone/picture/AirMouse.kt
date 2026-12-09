@@ -10,6 +10,7 @@ import dev.tvremote.phone.ui.ACCENT
 import dev.tvremote.phone.ui.ACCENT_TEXT
 import dev.tvremote.phone.ui.BG
 import dev.tvremote.phone.ui.BTN
+import dev.tvremote.phone.ui.menu
 import dev.tvremote.phone.ui.CARD
 import dev.tvremote.phone.ui.MUTED
 import dev.tvremote.phone.ui.TEXT
@@ -248,19 +249,33 @@ internal fun MainActivity.airPad(): FrameLayout {
     val strip = FrameLayout(this)
     strip.background = box(BG, 14)                                // a track darker than the pad: there, not loud
     val sfx = StripFx(this, noAnim, dp(1).toFloat())                  // the two arrows, the thumb under the finger
-    strip.addView(sfx, FrameLayout.LayoutParams(-1, -1).apply { bottomMargin = dp(88) })   // the swap and hold-to-aim buttons have the strip's foot
+    strip.addView(sfx, FrameLayout.LayoutParams(-1, -1).apply { topMargin = dp(36); bottomMargin = dp(88) })   // the aim buttons have the strip's foot
+    val scrollOptions = listOf(50, 75, 100, 125, 150, 200)
+    var scrollPct = prefs.getInt("airStripSpeedPct", 100).takeIf { it in scrollOptions } ?: 100
+    val speedButton = label("", 10, TEXT).apply { gravity = Gravity.CENTER }
+    fun updateSpeed() {
+        speedButton.text = "$scrollPct%"
+        speedButton.contentDescription = T("air.pad_scroll") + ": $scrollPct%"
+    }
+    updateSpeed()
+    speedButton.setOnClickListener {
+        menu(T("air.pad_scroll"), scrollOptions.indexOf(scrollPct), scrollOptions.map { pct ->
+            Triple("$pct%", "") { scrollPct = pct; prefs.edit().putInt("airStripSpeedPct", pct).apply(); updateSpeed() }
+        })
+    }
+    strip.addView(speedButton, FrameLayout.LayoutParams(dp(44), dp(36), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
     var stripY = 0f; var stripT = 0L; var stripCarry = 0f
     strip.setOnTouchListener { v, ev ->
         when (ev.actionMasked) {
-            MotionEvent.ACTION_DOWN -> { v.parent.requestDisallowInterceptTouchEvent(true); sfx.down(ev.y); stripY = ev.y; stripT = ev.eventTime; stripCarry = 0f; Air.touching = true }
+            MotionEvent.ACTION_DOWN -> { v.parent.requestDisallowInterceptTouchEvent(true); sfx.down(ev.y - sfx.top); stripY = ev.y; stripT = ev.eventTime; stripCarry = 0f; Air.touching = true }
             MotionEvent.ACTION_MOVE -> {
                 val dt = maxOf(1L, ev.eventTime - stripT)
                 val dy = (ev.y - stripY) / dp(1)                       // dp
                 val speed = abs(dy) / dt                               // dp per ms: a quicker drag scrolls further
-                stripCarry += dy / 10f * (1f + minOf(speed, 2f))       // one wheel notch per 10 dp at a slow drag; drag down = content up
+                stripCarry += dy / 10f * (1f + minOf(speed, 2f)) * (scrollPct / 100f)       // one wheel notch per 10 dp at a slow drag; drag down = content up
                 stripY = ev.y; stripT = ev.eventTime
                 val n = stripCarry.toInt()
-                sfx.move(ev.y)
+                sfx.move(ev.y - sfx.top)
                 if (n != 0) { stripCarry -= n; airWheel(n); v.airTick(); sfx.flash(if (n > 0) 1 else -1) }   // a detent per wheel step sent
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { Air.touching = false; sfx.up(); v.performClick() }
@@ -290,7 +305,7 @@ internal fun MainActivity.airPad(): FrameLayout {
         }
         true
     }
-    pad.addView(aim, FrameLayout.LayoutParams(dp(44), dp(44)))
+    strip.addView(aim, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(4) })
     val off = android.widget.ImageView(this)                          // a way out when the pad fills the screen and the chooser is off it
     off.setImageResource(R.drawable.ic_close); off.setColorFilter(TEXT); off.alpha = 0.35f
     off.setPadding(dp(10), dp(10), dp(10), dp(10)); off.contentDescription = T("common.close")
@@ -300,7 +315,7 @@ internal fun MainActivity.airPad(): FrameLayout {
     val swap = android.widget.ImageView(this)
     swap.setImageResource(R.drawable.ic_swap); swap.setColorFilter(TEXT); swap.alpha = 0.5f
     swap.setPadding(dp(10), dp(10), dp(10), dp(10)); swap.contentDescription = T("air.swap")
-    strip.addView(swap, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(4) })
+    pad.addView(swap, FrameLayout.LayoutParams(dp(40), dp(40)))
     val aimOpt = android.widget.ImageView(this)                       // the option: hold to aim (off = hands-free)
     aimOpt.setImageResource(R.drawable.ic_hand); aimOpt.setColorFilter(TEXT)
     aimOpt.setPadding(dp(10), dp(10), dp(10), dp(10)); aimOpt.contentDescription = T("air.hold_aim")
@@ -309,8 +324,8 @@ internal fun MainActivity.airPad(): FrameLayout {
         val side = if (left) Gravity.START else Gravity.END; val other = if (left) Gravity.END else Gravity.START
         (strip.layoutParams as FrameLayout.LayoutParams).apply { gravity = side; setMargins(if (left) dp(8) else 0, dp(8), if (left) 0 else dp(8), dp(8)) }
         (off.layoutParams as FrameLayout.LayoutParams).apply { gravity = other or Gravity.TOP; setMargins(if (left) 0 else dp(4), dp(4), if (left) dp(4) else 0, 0) }
-        (aim.layoutParams as FrameLayout.LayoutParams).apply { gravity = other or Gravity.BOTTOM; setMargins(if (left) 0 else dp(8), 0, if (left) dp(8) else 0, dp(8)) }
-        val clear = if (Air.holdAim) dp(68) else dp(16)                // the Aim button's side stays clear too (narrow phones)
+        (swap.layoutParams as FrameLayout.LayoutParams).apply { gravity = other or Gravity.BOTTOM; setMargins(if (left) 0 else dp(8), 0, if (left) dp(8) else 0, dp(8)) }
+        val clear = dp(56)                // the swap button's side stays clear too (narrow phones)
         hint.setPadding(if (left) dp(68) else clear, 0, if (left) clear else dp(68), 0)
         pad.requestLayout()
     }

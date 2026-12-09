@@ -334,32 +334,40 @@ internal fun MainActivity.buildRemote() {
     controls.addView(playing.view, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) })
     nowApp = NowApp(this)                                             // NowApp.kt
     kbdWatch = KbdWatch(this).also { it.start() }                    // KbdWatch.kt
-    controls.addView(nowApp.view, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) })
+    controls.addView(nowApp.view, LinearLayout.LayoutParams(-1, dp(32)).apply { bottomMargin = dp(10) })
     val first = LinearLayout(this)
     val power = icon("@power", T("remote.power"), BTN)
     power.setOnClickListener { powerTap() }
     val mic = icon("@mic", T("remote.speak"), BTN)
     mic.setOnClickListener { micTap() }                         // keys-only too: keys, apps and scenes still work (Automation.kt)
     mic.setOnLongClickListener { micMenu(); true }                // the other way to talk, and the TV's own Assistant screen
-    // Typing still folds out inline; the shortcut tray opens over the controls without moving them.
+    // The keyboard and the shortcut tray open without moving the controls.
     val kbdBtn = icon("@keyboard", T("rkey.keyboard"), BTN)
     val moreBtn = icon("@more", T("remote.more_keys"), BTN)
     controls.addView(first)
-    val kbd = col()
+    val keyboardLayer = FrameLayout(this)
+    val lower = col()
+    keyboardLayer.addView(lower, FrameLayout.LayoutParams(-1, -2))
+    controls.addView(keyboardLayer)
+    val kbd = col().apply {
+        background = box(BG, 14)
+        isClickable = true
+    }
+    keyboardLayer.addView(kbd, FrameLayout.LayoutParams(-1, -2, Gravity.TOP))
     val ime = getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager
     val showKbd = { on: Boolean ->
         if (!on && kbd.visibility == View.VISIBLE) kbd.findFocus()?.let { it.clearFocus(); ime.hideSoftInputFromWindow(it.windowToken, 0) }
         kbd.visibility = if (on) View.VISIBLE else View.GONE
+        lower.importantForAccessibility = if (on) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         kbdBtn.setOn(on, 16)
     }
     showKbd(false)
-    val kbdGo = { at: android.widget.EditText -> if (kbd.visibility != View.VISIBLE) { slide(controls); showKbd(true) }; at.requestFocus(); ime.showSoftInput(at, 0) }
+    val kbdGo = { at: android.widget.EditText -> if (kbd.visibility != View.VISIBLE) showKbd(true); at.requestFocus(); ime.showSoftInput(at, 0) }
     kbdBtn.setOnClickListener {
         if (kbd.visibility != View.VISIBLE) kbdGo(textBox)
-        else { kbdWatch.closedByPerson(); slide(controls); showKbd(false) }
+        else { kbdWatch.closedByPerson(); showKbd(false) }
     }
-    kbdOpen = { on -> if (on) kbdGo(textBox) else if (kbd.visibility == View.VISIBLE) { slide(controls); showKbd(false) } }   // showKbd hides the phone keyboard by the focus
-    controls.addView(kbd)
+    kbdOpen = { on -> if (on) kbdGo(textBox) else if (kbd.visibility == View.VISIBLE) { showKbd(false) } }   // showKbd hides the phone keyboard by the focus
     // The remote's middle, one of three: the arrows; a touchpad of keys (swipes become arrow keys, a tap is OK: lists, a pointer
     // that follows the arrows); the mouse pad (Air Mouse: a real pointer moved by the phone or the finger, for a browser, selecting
     // text, dragging). More opens the choice of the three.
@@ -376,8 +384,8 @@ internal fun MainActivity.buildRemote() {
         airStart(m)                                                   // the gyroscope only while the mouse pad is shown
         val pad = if (m == "mouse") mpad else if (m == "touch") tpad else null
         if (asked && pad != null) pad.post {                         // just switched on: the whole pad in sight
-            val sv = pad.parent?.parent as? ScrollView ?: return@post
-            sv.smoothScrollTo(0, pad.top - maxOf(0, (sv.height - pad.height) / 2))
+            val sv = controls.parent as? ScrollView ?: return@post
+            sv.smoothScrollTo(0, keyboardLayer.top + pad.top - maxOf(0, (sv.height - pad.height) / 2))
         }
     }
     airPick = { m -> pick(if (m == airMode()) "arrows" else m, true) }
@@ -388,7 +396,7 @@ internal fun MainActivity.buildRemote() {
             Triple(t, subs[i]) { if (m == "mouse" && !airCan()) say(T("air.needs_adb"), true); pick(m, true) }
         })
     }
-    controls.addView(remoteRow("nav", 0, 52, 0), gap(10)) // Keep navigation together; place the thumb controls below it.
+    lower.addView(remoteRow("nav", 0, 52, 0), gap(10)) // Keep navigation together; place the thumb controls below it.
     // the same rows, in the same order, as the two web remotes: remote.json
     // Volume on the left, channels on the right, each one tall bar for the thumb; the media keys between them.
     // The same block, in the same order, as the two web remotes.
@@ -401,11 +409,23 @@ internal fun MainActivity.buildRemote() {
     mp.rightMargin = dp(10)
     cluster.addView(mid, mp)
     cluster.addView(pill(T("remote.ch_2"), "@up", 166, T("remote_screen.channel_up"), "@down", 167, T("remote_screen.channel_down")), LinearLayout.LayoutParams(0, -1, 1f))
-    controls.addView(cluster, gap(12))
-    controls.addView(arrows, gap(16))
-    controls.addView(tpad, LinearLayout.LayoutParams(-1, dp(250)).also { it.topMargin = dp(16) })
-    controls.addView(mpad, LinearLayout.LayoutParams(-1, dp(280)).also { it.topMargin = dp(16) })
-    controls.addView(dimBar(), gap(6))
+    lower.addView(cluster, gap(12))
+    lower.addView(arrows, gap(16))
+    lower.addView(tpad, LinearLayout.LayoutParams(-1, dp(250)).also { it.topMargin = dp(16) })
+    lower.addView(mpad, LinearLayout.LayoutParams(-1, dp(280)).also { it.topMargin = dp(16) })
+    lower.addView(dimBar(), gap(6))
+    // Add height only when the entire remote already fits, never at the cost of hiding its last row.
+    val growPad = View.OnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+        val viewport = v as ScrollView
+        if (mpad.visibility == View.VISIBLE) {
+            val base = dp(280)
+            val slack = viewport.height - controls.height + mpad.height - base
+            val target = base + slack.coerceIn(0, dp(16))
+            if (mpad.layoutParams.height != target) {
+                mpad.layoutParams = mpad.layoutParams.apply { height = target }
+            }
+        }
+    }
 
     val line = LinearLayout(this)
     liveBtn = icon("@zap", T("remote_screen.live_typing"), BTN)    // lit while on (Typing.kt)
@@ -445,28 +465,27 @@ internal fun MainActivity.buildRemote() {
     pad.visibility = if (prefs.getBoolean("numpad", false)) View.VISIBLE else View.GONE
     digits.setOnClickListener {
         val show = pad.visibility != View.VISIBLE
-        slide(controls)
         pad.visibility = if (show) View.VISIBLE else View.GONE
         prefs.edit().putBoolean("numpad", show).apply()
     }
     kbd.addView(pad)
-    // a sentence rather than letters: a command is done here, anything else is looked up (the web's "Hỏi TV" box)
-    val askLine = LinearLayout(this)
-    val ask = input(T("remote.ask_the_tv_open"))
-    ask.imeOptions = EditorInfo.IME_ACTION_SEARCH
-    ask.setSingleLine(true)
-    val asked = { val s = ask.text.toString().trim(); if (s.isNotEmpty()) { ask.setText(""); voice(s) } }
-    ask.setOnEditorActionListener { _, _, _ -> asked(); true }
-    askLine.addView(ask, LinearLayout.LayoutParams(0, dp(48), 1f))
-    val go = icon("@search", T("remote.commands_open_youtube_mute"), ACCENT)
-    go.setOnClickListener { asked() }
-    askLine.addView(go, LinearLayout.LayoutParams(dp(60), dp(48)).apply { leftMargin = dp(6) })
-    kbd.addView(askLine, gap(8))
-    askBox = { kbdGo(ask) }
+    // Keep the existing voice fallback on request only, never in the typing overlay.
+    askBox = {
+        val ask = input(T("remote.ask_the_tv_open"))
+        ask.setSingleLine(true)
+        Popup.Builder(this).setTitle(T("remote.speak")).setView(ask)
+            .setPositiveButton(T("notify.send")) { _, _ ->
+                ask.text.toString().trim().takeIf { it.isNotEmpty() }?.let { voice(it) }
+            }
+            .setNegativeButton(T("common.cancel"), null).show()
+    }
     setLive(prefs.getBoolean("live", false))
 
     val sv = ScrollView(this)
     sv.addView(controls)
+    fun fitAirPad() = growPad.onLayoutChange(sv, 0, 0, 0, 0, 0, 0, 0, 0)
+    sv.addOnLayoutChangeListener(growPad)
+    controls.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitAirPad() }
     remote.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
     remote.addView(simpleRemote(), LinearLayout.LayoutParams(-1, 0, 1f))   // Simple.kt: shown instead of the controls while on
     layoutRemote()

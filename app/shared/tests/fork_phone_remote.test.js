@@ -18,9 +18,9 @@ test('More is a separate popup with only unpinned shortcuts plus the control-mod
 
 test('media controls are always displayed before all three pad views', () => {
   const screen = read('RemoteScreen');
-  const media = screen.indexOf('controls.addView(cluster');
-  assert.ok(media > screen.indexOf('controls.addView(remoteRow("nav"'));
-  for (const pad of ['arrows', 'tpad', 'mpad']) assert.ok(media < screen.indexOf('controls.addView(' + pad));
+  const media = screen.indexOf('lower.addView(cluster');
+  assert.ok(media > screen.indexOf('lower.addView(remoteRow("nav"'));
+  for (const pad of ['arrows', 'tpad', 'mpad']) assert.ok(media < screen.indexOf('lower.addView(' + pad));
   assert.doesNotMatch(screen, /foldedMedia|chips\.addView\(mode/);
 });
 
@@ -34,7 +34,7 @@ test('only touchpad vertical swipes reverse the focus keys', () => {
 
 test('dimming uses a 10/90 inline row and a native popup, not Manage', () => {
   const screen = read('RemoteScreen');
-  assert.ok(screen.indexOf('controls.addView(dimBar()') > screen.indexOf('controls.addView(mpad'));
+  assert.ok(screen.indexOf('lower.addView(dimBar()') > screen.indexOf('lower.addView(mpad'));
   assert.match(read('PhoneRemote'), /"dim" to act \{ openDimPanel\(\) \}/);
   const native = read('DimPanel');
   assert.match(native, /addView\(icon, LayoutParams\(0, a\.dp\(48\), 1f\)\)/);
@@ -42,6 +42,26 @@ test('dimming uses a 10/90 inline row and a native popup, not Manage', () => {
   assert.match(native, /Popup\.Builder/);
   assert.doesNotMatch(native, /managing\.open|dimOpen/);
   assert.match(native, /Dim\.COLORS\.keys/);
-  assert.match(native, /body\.addView\(off/);
-  assert.match(native, /setLayerHeight\(layer, a\.dp\(5\)\)/);
+  assert.doesNotMatch(native, /body\.addView\(off/);
+  assert.match(native, /progress == 0\) it\.copy\(on = false\)/);
+  assert.match(native, /inlineValue\.text = percent/);
+  assert.match(native, /setLayerHeight\(layer, a\.dp\(6\)\)/);
+});
+
+test('phone keyboard overlays the lower controls and keeps the TV voice box out of that overlay', () => {
+  const screen = read('RemoteScreen');
+  assert.match(screen, /keyboardLayer.addView\(lower/);
+  assert.match(screen, /keyboardLayer.addView\(kbd/);
+  assert.doesNotMatch(screen, /controls.addView\(kbd|kbd.addView\(askLine/);
+  assert.match(screen, /lower.importantForAccessibility/);
+});
+
+test('the air mouse strip speed is persisted and does not change other gestures', () => {
+  const air = fs.readFileSync(path.join(root, '../picture/AirMouse.kt'), 'utf8');
+  assert.match(air, /getInt\("airStripSpeedPct", 100\)/);
+  assert.match(air, /putInt\("airStripSpeedPct", pct\)/);
+  assert.match(air, /stripCarry \+= .*scrollPct/);
+  assert.doesNotMatch(air, /scrollCarry \+= .*scrollPct/);
+  assert.match(air, /strip.addView\(aim,/);
+  assert.match(air, /pad.addView\(swap,/);
 });

@@ -50,7 +50,7 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
             fun from(o: JSONObject): State = Dim.clean(o).let { State(it.getBoolean("on"), it.getString("color"), it.getInt("pct")) }
         }
     }
-    private data class Controls(val color: Button, val off: Button, val slider: SeekBar, val value: TextView, val status: TextView)
+    private data class Controls(val color: Button, val slider: SeekBar, val value: TextView, val status: TextView)
 
     private var tv: Tv? = null
     private var epoch = 0
@@ -65,6 +65,11 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
     private val dispatch = Runnable { send() }
     private val icon = a.icon("@sun", T("rkey.dim"), BTN)
     private val inlineSlider = newSlider()
+    private val inlineValue = a.label("", 12, MUTED).apply {
+        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        maxLines = 1
+        minWidth = a.dp(32)
+    }
 
     init {
         tag = DIM_BAR
@@ -73,12 +78,13 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
         weightSum = 10f
         addView(icon, LayoutParams(0, a.dp(48), 1f))
         addView(inlineSlider, LayoutParams(0, a.dp(48), 9f))
+        addView(inlineValue, LayoutParams(-2, a.dp(48)))
         icon.setOnClickListener { if (!a.needsAdb()) open() }
         render(null)
     }
 
     private fun newSlider(): SeekBar = SeekBar(a).apply {
-        max = (Dim.MAX_PCT - Dim.MIN_PCT) / STEP
+        max = Dim.MAX_PCT / STEP
         contentDescription = T("dim.strength")
         setPaddingRelative(a.dp(8), 0, a.dp(9), 0)
         if (Build.VERSION.SDK_INT >= 23) {
@@ -87,7 +93,7 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
             track.setId(0, android.R.id.background)
             track.setId(1, android.R.id.progress)
             for (layer in 0..1) {
-                track.setLayerHeight(layer, a.dp(5))
+                track.setLayerHeight(layer, a.dp(6))
                 track.setLayerGravity(layer, Gravity.FILL_HORIZONTAL or Gravity.CENTER_VERTICAL)
             }
             progressDrawable = track
@@ -100,7 +106,9 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
         }
         setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) showing?.let { change(it.copy(on = true, pct = Dim.MIN_PCT + progress * STEP), 120) }
+                if (fromUser) showing?.let {
+                    change(if (progress == 0) it.copy(on = false) else it.copy(on = true, pct = progress * STEP), 120)
+                }
             }
             override fun onStartTrackingTouch(bar: SeekBar) {}
             override fun onStopTrackingTouch(bar: SeekBar) { schedule(0) }
@@ -114,7 +122,6 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
         if (source == null) { a.say(T("errors.still_connecting_tv_over"), true); return }
         val mine = epoch
         val color = a.button("", BTN)
-        val off = a.button(T("dim.off"), BTN).apply { contentDescription = T("rkey.dim") + ": " + T("dim.off") }
         val slider = newSlider()
         val value = a.label("", 13, MUTED).apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }
         val status = a.label("", 13, MUTED)
@@ -124,7 +131,6 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
         row.addView(value, LayoutParams(a.dp(40), a.dp(48)))
         val body = a.col().apply { setPadding(a.dp(14), 0, a.dp(14), a.dp(8)) }
         body.addView(row)
-        body.addView(off, LayoutParams(a.dp(110), -2).apply { topMargin = a.dp(6) })
         body.addView(status, a.gap(4))
 
         color.setOnClickListener {
@@ -132,12 +138,11 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
             val colors = Dim.COLORS.keys.toList()
             a.menu(T("remote.colour"), colors.indexOf(state.color), colors.map { c ->
                 Triple(T("dim.$c"), "") {
-                    if (current(source, mine)) showing?.let { change(it.copy(on = true, color = c), 0) }
+                    if (current(source, mine)) showing?.let { change(it.copy(color = c), 0) }
                 }
             })
         }
-        off.setOnClickListener { if (current(source, mine)) showing?.let { change(it.copy(on = false), 0) } }
-        popup = Controls(color, off, slider, value, status)
+        popup = Controls(color, slider, value, status)
         val d = Popup.Builder(a).setTitle(T("rkey.dim")).setView(body).setNegativeButton(T("common.close"), null)
             .setOnDismissListener { popup = null; dialog = null; schedule(0) }.create()
         dialog = d
@@ -213,16 +218,18 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
 
     private fun render(state: State?) {
         showing = state
-        val position = ((state?.pct ?: Dim.PCT) - Dim.MIN_PCT) / STEP
+        val pct = state?.let { if (it.on) it.pct else 0 }
+        val position = ((pct ?: 0) + STEP / 2) / STEP
+        val percent = pct?.let { "$it%" }.orEmpty()
+        inlineValue.text = percent
         inlineSlider.isEnabled = state != null
         inlineSlider.progress = position
         popup?.let {
             it.color.setLabel(state?.let { s -> T("dim.${s.color}") + " ▾" } ?: T("remote.colour"))
             it.color.isEnabled = state != null
-            it.off.isEnabled = state?.on == true
             it.slider.isEnabled = state != null
             it.slider.progress = position
-            it.value.text = state?.let { s -> "${s.pct}%" }.orEmpty()
+            it.value.text = percent
             it.status.text = statusText
             it.status.visibility = if (statusText.isEmpty()) GONE else VISIBLE
         }
