@@ -1,16 +1,12 @@
 package dev.tvremote.phone.picker
 
 import dev.tvremote.phone.MainActivity
-import dev.tvremote.phone.manage.version
-import dev.tvremote.phone.media.say
-import dev.tvremote.phone.remote.keys
 import dev.tvremote.phone.ui.ERR_BG
 import dev.tvremote.phone.ui.ERR_TEXT
 import dev.tvremote.phone.ui.GREEN
 import dev.tvremote.phone.ui.Popup
 import dev.tvremote.phone.ui.box
 import dev.tvremote.phone.ui.menu
-import dev.tvremote.phone.ui.say
 import dev.tvremote.phone.ui.setLabel
 
 import dev.tvremote.core.T
@@ -21,14 +17,11 @@ import dev.tvremote.core.ontv.Home
 import dev.tvremote.core.ontv.SetupNeed
 import dev.tvremote.core.ontv.SetupUpdate
 import dev.tvremote.core.picture.Tv
-import dev.tvremote.update.Release
 
-// A newer TV Setup and / or TV Home on the connected TV, offered on the remote screen itself in one line: most people manage
-// the TV from here and never open the Manage page, where the web UI offers it too. The update itself runs there (js/auto.js
-// updateAll: Manage.kt's /api/home/update and /api/setup/update, with its progress and the TV's rollback). "Later" is per
-// version for a few days or for good, kept as the page keeps it ("updLater": {"tv:0.15.0": until}).
+// TV Home offers and TV Setup installation/rollback status. A working TV Setup needs no proactive update offer:
+// its own Update menu and feature-required checks still work.
 
-/** Once the session is up: asks the TV for its TV Setup and GitHub for the newest, at most every few hours per TV. */
+/** Once the session is up: reads the TV's setup status, at most every few hours per TV. */
 internal fun MainActivity.checkSetup(tv: Tv, h: String) {
     val now = System.currentTimeMillis()
     if (now - (setupChecked[h] ?: 0L) < 6 * 3600_000L) { showSetup(h); return }
@@ -38,11 +31,10 @@ internal fun MainActivity.checkSetup(tv: Tv, h: String) {
         val homeNow = home?.takeIf { it.optBoolean("installed") }
         val found = try {
             val installed = Regex("versionName=(\\S+)").find(tv.shell("dumpsys package ${SetupUpdate.PKG} 2>/dev/null | grep -m1 versionName="))?.groupValues?.get(1) ?: ""
-            if (installed.isEmpty()) SetupNews("", "", "", 0L, "", "", homeNow?.optString("version") ?: "", homeNow?.optString("latest") ?: "", missing = true)   // no TV Setup: offered, with ✕ to hide it for good
+            if (installed.isEmpty()) SetupNews("", "", 0L, "", "", homeNow?.optString("version") ?: "", homeNow?.optString("latest") ?: "", missing = true)   // no TV Setup: offered, with ✕ to hide it for good
             else {
-                val s = SetupUpdate.parse(tv.shell("cat ${SetupUpdate.DIR}/state 2>/dev/null; echo '|'; cat ${SetupUpdate.DIR}/bad 2>/dev/null"))
-                val r = try { Release.newer(installed, "tv", "tv-setup.apk") } catch (e: Exception) { null }
-                SetupNews(installed, if (r != null && !SetupUpdate.bad(s, r.version)) r.version else "", s.optString("state"), s.optLong("at"), s.optString("version"), s.optString("from"),
+                val s = SetupUpdate.parse(tv.shell("cat ${SetupUpdate.DIR}/state 2>/dev/null"))
+                SetupNews(installed, s.optString("state"), s.optLong("at"), s.optString("version"), s.optString("from"),
                     homeNow?.optString("version") ?: "", homeNow?.optString("latest") ?: "")
             }
         } catch (e: Exception) { setupChecked.remove(h); null }      // the session closed meanwhile: asked again next time
@@ -62,7 +54,7 @@ internal fun MainActivity.setupAgain() {
     checkSetup(tv, h)
 }
 
-internal class SetupNews(val installed: String, val latest: String, val state: String, val at: Long, val version: String, val from: String,
+internal class SetupNews(val installed: String, val state: String, val at: Long, val version: String, val from: String,
                          val home: String = "", val homeLatest: String = "", val missing: Boolean = false) {
     /** A new version broke on this TV in the last 3 days and was taken back: said once, until "Got it". Not when that version
      *  (or a later one) is on the TV now, put there another way since (Downloader): the old line was still read (a Chromecast, 0.24.0). */
@@ -77,7 +69,6 @@ private fun MainActivity.offers(n: SetupNews, h: String): List<List<String>> {
     val o = laterAll(); val now = System.currentTimeMillis()
     if (n.missing && o.optLong("tv:none@$h") <= now) return listOf(listOf("none", "TV Setup", "", ""))
     return listOfNotNull(
-        listOf("tv", "TV Setup", n.installed, n.latest).takeIf { n.latest.isNotEmpty() && o.optLong("tv:" + n.latest) <= now },
         listOf("home", "TV Home", n.home, n.homeLatest).takeIf { n.homeLatest.isNotEmpty() && o.optLong("home:" + n.homeLatest) <= now })
 }
 

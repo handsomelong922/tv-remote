@@ -22,9 +22,9 @@ test('what is not read yet has no row; no TV Setup means no mic row', () => {
   assert.deepEqual(ids(checklistRows({ adb: 'ready', setup: { installed: false, latest: '1.0' }, home: null, mic: false })), ['adb+', 'setup-:setup_install']);
 });
 
-test('TV Setup and TV Home: install, update, set as home', () => {
+test('installed TV Setup is done; TV Home still offers updates or setting as home', () => {
   const r = checklistRows({ ...full, setup: { installed: true, latest: '2.0' }, home: { installed: true, home: false, latest: '' } });
-  assert.deepEqual(ids(r).slice(1, 3), ['setup-:setup_update', 'home-:gallery']);
+  assert.deepEqual(ids(r).slice(1, 3), ['setup+', 'home-:gallery']);
   assert.equal(checklistRows({ ...full, home: { installed: false } }).find((x) => x.id === 'home').act, 'gallery');
   assert.equal(checklistRows({ ...full, home: { installed: true, home: true, latest: '1.1', keysOk: true, keyon: true } }).find((x) => x.id === 'home').act, 'home_update');
 });

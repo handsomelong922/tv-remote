@@ -3,12 +3,12 @@
 // (checkSet). Rows: checklist_rows.js. Hidden once the required rows are done, or hidden by the person (per TV, kept in this browser).
 
 const CHECK_GO = {
-  adb: () => adbHelp(), setup_install: () => installSetupApk(), setup_update: () => updateSetup(), gallery: () => $('#launchopen').click(),
+  adb: () => adbHelp(), setup_install: () => installSetupApk(), gallery: () => $('#launchopen').click(),
   home_update: () => homeUpdate(), keys: async () => { if (await homeLink.write({ keyon: true })) homeCard(); },
   mic: async () => { if (await setupFor('mic') && await api('/api/rules', { do: 'mic', on: true })) { toast(T('mic.enabled')); loadHold(true); } },
   chan: () => chanInstall(), game: () => gameInstall(),
 };
-const CHECK_WORDS = { adb: 'check.b_adb', setup_install: 'check.b_install', setup_update: 'check.b_update', gallery: 'check.b_home', home_update: 'check.b_update',
+const CHECK_WORDS = { adb: 'check.b_adb', setup_install: 'check.b_install', gallery: 'check.b_home', home_update: 'check.b_update',
   keys: 'check.b_on', mic: 'check.b_on', install: 'check.b_install', update: 'check.b_update' };
 const CHECK_NAME = { adb: 'check.adb', setup: 'check.setup', home: 'check.home', mic: 'check.mic', keys: 'check.keys', chan: 'check.chan', game: 'check.game' };
 const checkOff =() => { try { return JSON.parse(localStorage.getItem('checkOff') || '{}') || {}; } catch (e) { return {}; } };

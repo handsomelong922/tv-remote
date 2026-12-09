@@ -362,11 +362,11 @@ async function installSetupApk() {
   toast(T('auto.setup_installed')); await sleep(2500); loadRules(null, true); checkSetup();   // the "no TV Setup" bar goes
 }
 
-// ---------- TV Setup's and TV Home's updates (SetupUpdate.kt, Home.kt): one bar on every remote; the TV puts an old TV Setup back if a new one does not work ----------
+// ---------- TV Home offers, and TV Setup installation and rollback status ----------
 let setupBusy = false, setupChecked = '', homeLatest = '', homeHas = '';         // setupChecked: the TV whose versions were looked at
 onTvChange(() => { rulesGen++; rulesBusy = false; RULES = null; setupChecked = ''; homeLatest = ''; homeHas = ''; put('#setupupd', 'hidden', true); });
 const seenUndo = () => { try { return localStorage.getItem('setupUndo') || ''; } catch (e) { return ''; } };
-// "Later" is per version ("tv:0.15.0", "home:0.2.0") until a time; a newer version is offered again at once
+// "Later" is per TV Home version ("home:0.2.0") until a time; a newer version is offered again at once
 const laterAll = () => { try { return JSON.parse(localStorage.getItem('updLater') || '{}') || {}; } catch (e) { return {}; } };
 const later = (k) => (laterAll()[k] || 0) > Date.now();
 function putOff(keys, days) {
@@ -383,19 +383,19 @@ async function checkSetup() {
   if (host !== (curHost || '-')) return null;                         // another TV was picked meanwhile: not its banner
   homeLatest = h && h.installed && h.latest || ''; homeHas = h && h.installed && h.version || '';
   if (!setupBusy) showSetupUpd(r);
-  checkSet('setup', r ? { installed: !!r.installed, latest: r.latest } : null);
+  checkSet('setup', r ? { installed: !!r.installed } : null);
   return r;
 }
-// TV Setup updates itself and TV Home quietly (r.silent): no banner until the TV has stayed on the version it has for 3 days
-// (UpdatePlan.GRACE). Timed per TV and installed version, not per new one: releases in a row must not keep a stuck TV quiet
+// If TV Setup updates TV Home quietly (r.silent), wait 3 days before offering a manual TV Home update.
+// The grace applies per TV and installed version, not per new one (UpdatePlan.GRACE).
 function waitSetup(r, k) {
   if (!r || !r.silent) return false;
   let o = {}; try { o = JSON.parse(localStorage.getItem('updSeen') || '{}') || {}; } catch (e) { }
   if (!o[k]) { o[k] = Date.now(); try { localStorage.setItem('updSeen', JSON.stringify(o)); } catch (e) { } }
   return Date.now() - o[k] < 3 * 86400000;
 }
-// what is on offer and not put off: [kind, name, version]; 'none': no TV Setup on this TV, offered once ADB works, until hidden for good
-const updOffers = (r) => r && r.installed === '' ? (later('tv:none@' + setupChecked) ? [] : [['none', 'TV Setup', '']]) : [r && r.latest && !later('tv:' + r.latest) && !waitSetup(r, 'tv@' + setupChecked + '@' + r.installed) ? ['tv', 'TV Setup', r.latest] : null,
+// A working TV Setup needs no proactive update offer. 'none' is the existing offer for a TV without TV Setup.
+const updOffers = (r) => r && r.installed === '' ? (later('tv:none@' + setupChecked) ? [] : [['none', 'TV Setup', '']]) : [
   homeLatest && !later('home:' + homeLatest) && !waitSetup(r, 'home@' + setupChecked + '@' + homeHas) ? ['home', 'TV Home', homeLatest] : null].filter(Boolean);
 // a is newer than b ("0.24.0" vs "0.22.0"); a missing part is 0
 const verNewer = (a, b) => {
@@ -416,7 +416,7 @@ function showSetupUpd(r) {
     put('#suptitle', 'textContent', T('auto.sup_broke', { v: r.version }));
     put('#supnote', 'textContent', T('auto.sup_rolled_back', { from: r.from }));
     put('#supgo', 'hidden', true); put('#suplater', 'textContent', T('page.got_it'));
-    $('#suplater').onclick = () => { try { localStorage.setItem('setupUndo', String(r.at)); } catch (e) { } r.state = ''; showSetupUpd(r); };   // then the update, if there is one
+    $('#suplater').onclick = () => { try { localStorage.setItem('setupUndo', String(r.at)); } catch (e) { } r.state = ''; showSetupUpd(r); };   // then the TV Home offer, if there is one
     return;
   }
   if (offers[0][0] === 'none') {
