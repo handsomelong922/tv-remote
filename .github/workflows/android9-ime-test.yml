@@ -1,4 +1,4 @@
-name: Android 9 focused Unicode probe
+name: Android 9 raw Unicode transport probe
 on:
   push:
     branches: [test/android9-ime-20261209]
@@ -37,4 +37,4 @@ jobs:
           done
           test "$("$adb" -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1
           "$adb" -s emulator-5554 shell input keyevent 82
-          timeout 100 bash dev/test/ime-probe/run-on-test-tv.sh emulator-5554
+          timeout 155 bash dev/test/ime-probe/run-on-test-tv.sh emulator-5554

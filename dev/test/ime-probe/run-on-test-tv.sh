@@ -3,14 +3,14 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 serial=${1:?pass emulator serial}
-[[ "$serial" == emulator-* ]]
+[[ "$serial" == emulator-5554 ]]
 sdk=${ANDROID_HOME:?ANDROID_HOME is required}
 bt="$sdk/build-tools/35.0.0"
 ad() { "$sdk/platform-tools/adb" -s "$serial" "$@"; }
 [[ $(ad shell getprop ro.build.version.sdk | tr -d '\r') == 28 ]]
 tmp=$(mktemp -d)
 cleanup() {
-    ad shell rm -f /data/local/tmp/tvr-focused-text-probe.jar /data/local/tmp/tvr-focus-test.xml >/dev/null 2>&1 || true
+    ad shell rm -f /data/local/tmp/tvr-focus-test.xml >/dev/null 2>&1 || true
     ad uninstall dev.tvremote.probe >/dev/null 2>&1 || true
     rm -rf "$tmp"
 }
@@ -27,10 +27,10 @@ javac -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$tmp/fixtur
 keytool -genkeypair -keystore "$tmp/fixture.jks" -alias fixture -storepass fixturetest -keypass fixturetest -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Disposable test fixture' >/dev/null
 "$bt/apksigner" sign --ks "$tmp/fixture.jks" --ks-pass pass:fixturetest --key-pass pass:fixturetest --out "$tmp/fixture.apk" "$tmp/fixture-aligned.apk"
 ad install -r "$tmp/fixture.apk"
-ad push "$tmp/probe.jar" /data/local/tmp/tvr-focused-text-probe.jar
+command -v kotlinc >/dev/null
+kotlinc wire/*.kt -include-runtime -d "$tmp/wire-fixture.jar"
 submit() {
-    python -c 'import struct,sys; a,b=(t.encode() for t in sys.argv[1:3]);sys.stdout.buffer.write(struct.pack(">I",len(a))+a+struct.pack(">I",len(b))+b)' "$1" "$2" |
-       ad shell -T 'CLASSPATH=/data/local/tmp/tvr-focused-text-probe.jar app_process / dev.tvremote.focused.FocusedText'
+    java -jar "$tmp/wire-fixture.jar" "$sdk/platform-tools/adb" "$serial" "$tmp/probe.jar" "$1" "$2"
 }
 wait_fixture() {
     for attempt in {1..12}; do
