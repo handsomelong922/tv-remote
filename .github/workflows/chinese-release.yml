@@ -83,6 +83,8 @@ jobs:
           upstream_version=$(cat app/android/VERSION)
           floor="0.59.3"
           export VERSION_NAME=$(printf '%s\n' "$upstream_version" "$floor" | sort -V | tail -1)
+          # Upstream JVM benchmarks locate their git-ignored per-runner baseline under dev/perf.
+          mkdir -p dev/perf/.local
           cd app/gradle
           ./gradlew --no-daemon --console=plain :shared:testReleaseUnitTest :android:testReleaseUnitTest :android:assembleRelease --dry-run > "$RUNNER_TEMP/task-plan.txt"
           cat "$RUNNER_TEMP/task-plan.txt"
