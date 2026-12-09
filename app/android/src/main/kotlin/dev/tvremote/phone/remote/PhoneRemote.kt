@@ -97,7 +97,7 @@ internal val phoneActions: Map<String, MainActivity.(String?) -> Unit> = mapOf(
     "automation" to act { c -> if (!needsAdb()) managing.open(host, "auto", c?.filter { it.isLetter() }?.let { "goTo('auto','$it')" }) },
     "clip" to act { clipDialog() },
     "screenOff" to act { screenOff() },
-    "dim" to act { if (!needsAdb()) managing.open(host, then = "fromRemote(dimOpen)") },
+    "dim" to act { openDimPanel() },
     "audio" to act { if (!needsAdb()) managing.open(host, then = "fromRemote(audioOpen)") },
     "vbox" to act { if (!needsAdb()) managing.open(host, then = "fromRemote(videoOpen)") },
     "share" to act { if (!needsAdb()) managing.open(host, then = "fromRemote(shareDialog)") },

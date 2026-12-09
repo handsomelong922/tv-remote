@@ -61,6 +61,7 @@ import dev.tvremote.phone.picture.pipLeaveHint
 import dev.tvremote.phone.picture.pipUpdate
 import dev.tvremote.phone.picture.setFloat
 import dev.tvremote.phone.picture.unfloat
+import dev.tvremote.phone.remote.refreshDimBar
 import dev.tvremote.phone.remote.openFieldLink
 import dev.tvremote.phone.remote.closeFieldLink
 import dev.tvremote.phone.remote.KbdWatch
@@ -870,6 +871,7 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
                 }
                 "live" -> {
                     wasLive = true; retries = 0
+                    refreshDimBar()
                     from?.let { checkSetup(it, h) }
                     ui.postDelayed({ if (tv === from && host == h && foreground) managing.prepare(h) }, 3000)   // after the picture has started
                     waiting.visibility = View.GONE

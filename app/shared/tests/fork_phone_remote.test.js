@@ -31,3 +31,17 @@ test('only touchpad vertical swipes reverse the focus keys', () => {
   assert.match(touchpad, /right\) 22 else 21/);
   assert.match(touchpad, /fingers >= 2\) 4 else 23/);
 });
+
+test('dimming uses a 10/90 inline row and a native popup, not Manage', () => {
+  const screen = read('RemoteScreen');
+  assert.ok(screen.indexOf('controls.addView(dimBar()') > screen.indexOf('controls.addView(mpad'));
+  assert.match(read('PhoneRemote'), /"dim" to act \{ openDimPanel\(\) \}/);
+  const native = read('DimPanel');
+  assert.match(native, /addView\(icon, LayoutParams\(0, a\.dp\(48\), 1f\)\)/);
+  assert.match(native, /addView\(inlineSlider, LayoutParams\(0, a\.dp\(48\), 9f\)\)/);
+  assert.match(native, /Popup\.Builder/);
+  assert.doesNotMatch(native, /managing\.open|dimOpen/);
+  assert.match(native, /Dim\.COLORS\.keys/);
+  assert.match(native, /body\.addView\(off/);
+  assert.match(native, /setLayerHeight\(layer, a\.dp\(5\)\)/);
+});

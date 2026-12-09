@@ -142,6 +142,7 @@ internal fun MainActivity.layoutRemote() {
     videoBtn.setIcon(if (video) "@eye_off" else "@eye", TEXT)
     videoBtn.setOn(video, 16)                                         // on while the picture shows, like every on/off button
     videoBtn.contentDescription = if (video) T("remote_screen.hide_the_tv_picture") else T("remote_screen.show_the_tv_picture")
+    refreshDimBar()
     pipUpdate()                                                       // the sound action of the PiP window follows 🎧
 }
 
@@ -404,6 +405,7 @@ internal fun MainActivity.buildRemote() {
     controls.addView(arrows, gap(16))
     controls.addView(tpad, LinearLayout.LayoutParams(-1, dp(250)).also { it.topMargin = dp(16) })
     controls.addView(mpad, LinearLayout.LayoutParams(-1, dp(280)).also { it.topMargin = dp(16) })
+    controls.addView(dimBar(), gap(6))
 
     val line = LinearLayout(this)
     liveBtn = icon("@zap", T("remote_screen.live_typing"), BTN)    // lit while on (Typing.kt)
