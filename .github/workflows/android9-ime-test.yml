@@ -13,7 +13,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - name: Boot disposable stock API 28 TV and run focused-field fixture
+      - name: Boot disposable API 28 Android and run focused-field fixture
         shell: bash
         run: |
           set -euo pipefail
@@ -25,8 +25,8 @@ jobs:
           adb="$ANDROID_HOME/platform-tools/adb"
           test -c /dev/kvm || { echo 'Hosted runner has no KVM.'; exit 1; }
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          "$sdk" "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-28;android-tv;x86"
-          printf 'no\n' | "$avd" create avd -n tvr-api28 -k 'system-images;android-28;android-tv;x86'
+          "$sdk" "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-28;google_apis;x86_64"
+          printf 'no\n' | "$avd" create avd -n tvr-api28 -k 'system-images;android-28;google_apis;x86_64'
           "$ANDROID_HOME/emulator/emulator" -avd tvr-api28 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on > "$RUNNER_TEMP/emulator.log" 2>&1 &
           ep=$!
           trap '"$adb" -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$ep" 2>/dev/null || true' EXIT
