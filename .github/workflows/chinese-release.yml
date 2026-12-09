@@ -79,8 +79,12 @@ jobs:
           fi
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
           for tool in aapt aapt2 apksigner zipalign; do test -x "$bt/$tool"; done
+          # Leave upstream's VERSION file untouched; later upstream versions still win.
+          upstream_version=$(cat app/android/VERSION)
+          floor="0.59.3"
+          export VERSION_NAME=$(printf '%s\n' "$upstream_version" "$floor" | sort -V | tail -1)
           cd app/gradle
-          ./gradlew --no-daemon --console=plain :android:assembleRelease --dry-run > "$RUNNER_TEMP/task-plan.txt"
+          ./gradlew --no-daemon --console=plain :shared:testReleaseUnitTest :android:testReleaseUnitTest :android:assembleRelease --dry-run > "$RUNNER_TEMP/task-plan.txt"
           cat "$RUNNER_TEMP/task-plan.txt"
           # These two AGP tasks process native debug-symbol metadata for a Release APK;
           # they do not build the Debug variant. Match task names, not project/module names.
@@ -97,7 +101,7 @@ jobs:
           ' "$RUNNER_TEMP/task-plan.txt"; then
             echo 'Debug variant task detected; refusing to build.' >&2; exit 1
           fi
-          ./gradlew --no-daemon --console=plain :android:assembleRelease
+          ./gradlew --no-daemon --console=plain :shared:testReleaseUnitTest :android:testReleaseUnitTest :android:assembleRelease
           cd ../..
           test -z "$(find app -name signing.jks -print)"
           mkdir "$RUNNER_TEMP/unsigned"

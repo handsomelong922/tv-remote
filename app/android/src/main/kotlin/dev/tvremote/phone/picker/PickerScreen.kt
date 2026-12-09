@@ -148,6 +148,7 @@ internal fun MainActivity.foldSaved(first: String? = null) {
         if (prefs.getBoolean("atv:$d", false)) e.putBoolean("atv:$k", true)
         for (f in PER_TV) e.remove("$f:$d")
         e.remove("atv:$d")
+        if (pref(STARTUP_TV) == d) e.putString(STARTUP_TV, k)
     }
     e.putString("ips", TextUtils.join(",", groups.map { it.first })).apply()
 }
@@ -293,7 +294,10 @@ internal fun MainActivity.askRemove(ip: String) {
         .setPositiveButton(T("picker.remove")) { _, _ ->
             val ips = savedIps()
             ips.remove(ip)
-            prefs.edit().putString("ips", TextUtils.join(",", ips)).also { e -> PER_TV.forEach { e.remove("$it:$ip") } }.remove("atv:$ip").apply()
+            prefs.edit().putString("ips", TextUtils.join(",", ips)).also { e ->
+                PER_TV.forEach { e.remove("$it:$ip") }
+                if (pref(STARTUP_TV) == ip) e.remove(STARTUP_TV)
+            }.remove("atv:$ip").apply()
             probeFails.remove(ip); movedFindAt.remove(ip)
             refreshSaved()
         }.setNegativeButton(T("common.cancel"), null).show()

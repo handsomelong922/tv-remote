@@ -1107,21 +1107,11 @@ class Tv(
 
     /** Puts [t] on the TV's clipboard; [paste]: and pastes it where the TV's cursor is. */
     fun setClipboard(t: String, paste: Boolean) {
-        val raw = t.toByteArray(Charsets.UTF_8)
-        send(ByteBuffer.allocate(14 + raw.size).put(9.toByte()).putLong(0L).put((if (paste) 1 else 0).toByte()).putInt(raw.size).put(raw).array())
+        send(ControlTyping.clipboard(t, paste))
     }
 
     fun text(t: String) {
-        val raw = t.toByteArray(Charsets.UTF_8)
-        val ascii = raw.size == t.length
-        if (ascii) {                                                  // typed as key events
-            send(ByteBuffer.allocate(5 + raw.size).put(1.toByte()).putInt(raw.size).put(raw).array())
-            return
-        }
-        // accents, CJK...: key events cannot type them, so put the text on the TV clipboard and press Ctrl+V
-        setClipboard(t, false)
-        val ctrl = 0x3000                                             // META_CTRL_ON | META_CTRL_LEFT_ON
-        key(0, 113, 0, ctrl); key(0, 50, 0, ctrl); key(1, 50, 0, ctrl); key(1, 113, 0, 0)
+        send(ControlTyping.text(t))
     }
 
     // ---- apps ----

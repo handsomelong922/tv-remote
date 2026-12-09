@@ -9,6 +9,7 @@ import dev.tvremote.phone.R
 import dev.tvremote.phone.ir.title
 import dev.tvremote.phone.media.setTalkMode
 import dev.tvremote.phone.picker.message
+import dev.tvremote.phone.picker.startupTvRow
 import dev.tvremote.phone.remote.kind
 import dev.tvremote.phone.ui.ACCENT
 import dev.tvremote.phone.ui.ACCENT_TEXT
@@ -59,6 +60,7 @@ internal fun MainActivity.buildSettings(): View {
     done.setOnClickListener { settings.visibility = View.GONE }
     top.addView(done, LinearLayout.LayoutParams(dp(52), dp(44)))
     box.addView(top)
+    box.addView(startupTvRow(), gap(12))
 
     box.addView(head(T("info_screens.language")), gap(18))
     val now = pref("lang")

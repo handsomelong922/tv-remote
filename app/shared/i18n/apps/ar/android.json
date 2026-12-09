@@ -1,5 +1,7 @@
 {
   "widget_name": "ريموت التلفزيون",
   "tile_power": "تشغيل التلفزيون وإطفاؤه",
-  "tile_scene": "مشهد التلفزيون"
+  "tile_scene": "مشهد التلفزيون",
+  "fork_startup_tv_title": "عند فتح التطبيق",
+  "fork_startup_tv_device_list": "عرض قائمة الأجهزة"
 }

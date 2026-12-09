@@ -25,6 +25,7 @@ import dev.tvremote.phone.media.startSound
 import dev.tvremote.phone.media.stopListen
 import dev.tvremote.phone.media.stopSound
 import dev.tvremote.phone.media.takeShare
+import dev.tvremote.phone.picker.connectOnLaunch
 import dev.tvremote.phone.picker.SetupNews
 import dev.tvremote.phone.picker.TvStatus
 import dev.tvremote.phone.picker.buildPicker
@@ -386,6 +387,7 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
         if (prefs.getBoolean("autoUpdate", true)) checkUpdate(false)
         SceneStore.changed(this)                                      // the widget and shortcuts after an update of the app
         NotificationRemote.screen = notifyKey
+        if (b == null) connectOnLaunch(intent)
     }
 
     /** A key from the remote in the notification (NotificationRemote.kt): the remote screen's way while it is live on the TV

@@ -1,5 +1,7 @@
 {
   "widget_name": "Télécommande TV",
   "tile_power": "Alimentation TV",
-  "tile_scene": "Scène TV"
+  "tile_scene": "Scène TV",
+  "fork_startup_tv_title": "Au démarrage de l’application",
+  "fork_startup_tv_device_list": "Afficher la liste des appareils"
 }

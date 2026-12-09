@@ -1,5 +1,7 @@
 {
   "widget_name": "TV kumandası",
   "tile_power": "TV gücü",
-  "tile_scene": "TV sahnesi"
+  "tile_scene": "TV sahnesi",
+  "fork_startup_tv_title": "Uygulama açıldığında",
+  "fork_startup_tv_device_list": "Cihaz listesini göster"
 }

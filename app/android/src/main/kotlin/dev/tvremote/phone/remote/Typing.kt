@@ -10,25 +10,29 @@ import dev.tvremote.core.remote.Remote
 // The text box: type then send, or live (the TV follows every letter); with or without ADB.
 
 internal fun MainActivity.sendText() {
-    val s = textBox.text.toString()
+    val raw = textBox.text.toString()
     basic?.let {                                                  // keys only: the text goes into the field that has the focus on the TV
         val f = (it as? Atv)?.takeIf { a -> a.hasField }          // the TV's own text field: the box holds all its text
         if (f != null) {
+            val s = phoneTypingText(raw, f.currentField?.text.orEmpty())
             if (!live && s != f.currentField?.text) f.replace(s)  // edited here: the field gets it all; unchanged (or live): Enter, which submits
             else { f.type(0, "", true); clearBox() }                  // type: right after live letters, Enter waits for the TV to have them
             return
         }
+        val s = phoneTypingText(raw)
         if (live) { it.key(66, Atv.SHORT); clearBox() }           // everything is on the TV already: this is Enter
         else if (s.isEmpty()) it.key(66, Atv.SHORT)
         else { val a = it as? Atv; if (a == null) it.text(s) else a.type(0, s, false); textBox.setText("") }   // keys, or the keyboard service for accents and capitals
         return
     }
     fieldLink?.takeIf { it.hasField }?.let { f ->                 // ADB on, and the TV reports its field: typed through it (#31)
+        val s = phoneTypingText(raw, f.currentField?.text.orEmpty())
         if (!live && s != f.currentField?.text) f.replace(s) else { f.type(0, "", true); clearBox() }
         return
     }
     val tv = tv
     if (tv == null || !tv.ready()) return
+    val s = phoneTypingText(raw)
     if (live) {                                                   // everything is on the TV already: this is Enter
         tv.press(66)
         clearBox()
@@ -56,8 +60,9 @@ internal fun MainActivity.clearBox() {
 }
 
 /** Live typing: make the TV's text follow the box by deleting what changed at the end and typing the new end. */
-internal fun MainActivity.typedLive(now: String) {
+internal fun MainActivity.typedLive(raw: String) {
     if (!live || quiet) return
+    val now = phoneTypingText(raw, onTv)
     basic?.let { r ->                                             // keys only: through the TV's keyboard service when the app uses it, as key presses otherwise
         val it = r as? Atv
         if (it == null) {                                             // LG / Samsung: their keyboard link takes the change

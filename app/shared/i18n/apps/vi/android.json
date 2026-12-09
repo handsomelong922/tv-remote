@@ -1,5 +1,7 @@
 {
   "widget_name": "Remote TV",
   "tile_power": "Nguồn TV",
-  "tile_scene": "Cảnh TV"
+  "tile_scene": "Cảnh TV",
+  "fork_startup_tv_title": "Khi mở ứng dụng",
+  "fork_startup_tv_device_list": "Hiện danh sách thiết bị"
 }

@@ -1,5 +1,7 @@
 {
   "widget_name": "电视遥控器",
   "tile_power": "电视电源",
-  "tile_scene": "电视场景"
+  "tile_scene": "电视场景",
+  "fork_startup_tv_title": "启动时直连",
+  "fork_startup_tv_device_list": "显示设备列表"
 }

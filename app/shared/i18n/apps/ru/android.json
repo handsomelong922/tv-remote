@@ -1,5 +1,7 @@
 {
   "widget_name": "Пульт ТВ",
   "tile_power": "Питание ТВ",
-  "tile_scene": "Сцена ТВ"
+  "tile_scene": "Сцена ТВ",
+  "fork_startup_tv_title": "При запуске приложения",
+  "fork_startup_tv_device_list": "Показывать список устройств"
 }

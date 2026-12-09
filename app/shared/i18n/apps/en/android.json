@@ -1,5 +1,7 @@
 {
   "widget_name": "TV remote",
   "tile_power": "TV power",
-  "tile_scene": "TV scene"
+  "tile_scene": "TV scene",
+  "fork_startup_tv_title": "On app launch",
+  "fork_startup_tv_device_list": "Show the device list"
 }
