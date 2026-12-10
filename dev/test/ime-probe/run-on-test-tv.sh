@@ -84,9 +84,14 @@ for version in released probe; do
     probe_path="$tmp/$version.jar"
     ad shell am start -W -S -n dev.tvremote.probe/.FieldFixture --ez emptyWithHint true
     wait_fixture
-    result=$(needed "" '中文')
-    [[ "$result" == inserted ]]
-    result=$(submit '文' '' | tr -d '\r')
+    ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
+    ad exec-out cat /data/local/tmp/tvr-focus-test.xml >"$tmp/ui.xml"
+    python - "$tmp/ui.xml" <<'PY0'
+import sys, xml.etree.ElementTree as E
+assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="中文" and n.get("focused")=="true" for n in E.parse(sys.argv[1]).iter("node")), "fixture did not focus initial Chinese value"
+PY0
+    result=$(needed '文' '')
+    printf '%s partial deletion: %s\n' "$version" "$result"
     [[ "$result" == inserted ]] # partial deletion remains nonempty
     result=$(submit '中' '' | tr -d '\r')
     printf '%s final deletion: %s\n' "$version" "$result"

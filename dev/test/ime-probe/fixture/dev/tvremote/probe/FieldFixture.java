@@ -19,12 +19,13 @@ public final class FieldFixture extends Activity {
         box.setInputType(InputType.TYPE_CLASS_TEXT | (password ? InputType.TYPE_TEXT_VARIATION_PASSWORD : InputType.TYPE_TEXT_VARIATION_NORMAL));
         box.setContentDescription("TV Remote fixture input");
         boolean emptyWithHint = getIntent().getBooleanExtra("emptyWithHint", false);
-        if (emptyWithHint) box.setHint("Search placeholder");
+        if (emptyWithHint) { box.setHint("Search placeholder"); box.setText("中文"); }
         else box.setText("前🙂后");
         layout.addView(box);
         setContentView(layout);
         box.requestFocus();
-        if (!emptyWithHint) box.setSelection(1, 3);
+        if (emptyWithHint) box.setSelection(box.length());
+        else box.setSelection(1, 3);
         box.post(() -> {
             int variant = box.getInputType() & InputType.TYPE_MASK_VARIATION;
             android.util.Log.i("TvrImeFixture", "focused=" + box.isFocused() + " password=" +
