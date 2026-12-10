@@ -6,6 +6,8 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- The main dimming row now shows the percentage on the left and its colour button on the right. The button now opens a separate native TV brightness control on supported Android TVs. The main slider still dims using the selected colour filter.
+
 - TV Home widgets get "OK opens" (issue #44): OK on a widget can open an app you pick (say your own weather app) instead of its own screen or menu; hold OK or Menu still opens the widget's menu. Set it in the widget's ⚙ on the TV or from the phone or computer app (not on Recently opened or Now playing, whose OK acts on what is inside them).
 - TV Home's weather map follows the weather widget's unit: °F shows °F and mph (issue #44); it was always °C and km/h.
 

@@ -3121,6 +3121,7 @@
   "kidsdlg.rec_copy_fail": "Impossible de copier ou d’imprimer : notez les codes à la main.",
   "lockdlg.title": "🔒 Verrouiller une application",
   "dim.title": "🔅 Assombrir l’écran",
+  "dim.native_unavailable": "Luminosité TV indisponible. Vérifiez la luminosité automatique. Le filtre principal reste disponible.",
   "dim.strength": "Intensité",
   "dim.off": "Désactivé",
   "dim.note": "Une teinte par-dessus toutes les applications. Vraiment plus sombre sur OLED ; sur LCD le rétroéclairage reste, mais les couleurs chaudes réduisent la lumière bleue.",

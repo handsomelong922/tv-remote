@@ -3112,6 +3112,7 @@
  "kidsdlg.rec_copy_fail": "Could not copy or print: write the codes down.",
  "lockdlg.title": "🔒 Lock an app",
  "dim.title": "🔅 Dim the screen",
+ "dim.native_unavailable": "TV brightness is unavailable. Check the TV’s automatic brightness setting. The remote’s main dimmer still works.",
  "dim.strength": "Strength",
  "dim.off": "Off",
  "dim.note": "A tint over every app. Truly darker on OLED; on LCD the backlight stays, but warm colors cut blue light.",

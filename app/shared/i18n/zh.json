@@ -3007,6 +3007,7 @@
  "kidsdlg.rec_copy_fail": "无法复制或打印：请把备用码抄下来。",
  "lockdlg.title": "🔒 锁定应用",
  "dim.title": "🔅 调暗屏幕",
+ "dim.native_unavailable": "无法调节电视系统亮度。请检查电视是否开启了自动亮度；主界面的遮罩滑杆仍可使用。",
  "dim.strength": "强度",
  "dim.off": "关",
  "dim.note": "给所有应用盖上一层滤镜。OLED 屏会真正变暗；LCD 屏背光不变，但暖色可减少蓝光。",
