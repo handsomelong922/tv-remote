@@ -86,12 +86,19 @@ for field_case in released:emptyWithHint probe:emptyWithHint probe:plainPrefille
     probe_path="$tmp/$version.jar"
     ad shell am start -W -S -n dev.tvremote.probe/.FieldFixture --ez "$mode" true
     wait_fixture
-    ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
-    ad exec-out cat /data/local/tmp/tvr-focus-test.xml >"$tmp/ui.xml"
-    python - "$tmp/ui.xml" <<'PY0'
+    focused=false
+    for attempt in {1..6}; do
+        ad shell rm -f /data/local/tmp/tvr-focus-test.xml >/dev/null
+        if ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null 2>&1 &&
+            ad exec-out cat /data/local/tmp/tvr-focus-test.xml >"$tmp/ui.xml" 2>/dev/null &&
+            python - "$tmp/ui.xml" 2>/dev/null <<'PY0'
 import sys, xml.etree.ElementTree as E
-assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="中文" and n.get("focused")=="true" for n in E.parse(sys.argv[1]).iter("node")), "fixture did not focus initial Chinese value"
+assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="中文" and n.get("focused")=="true" for n in E.parse(sys.argv[1]).iter("node"))
 PY0
+        then focused=true; break; fi
+        sleep 1
+    done
+    [[ "$focused" == true ]] || { echo "Fixture could not obtain focused initial Chinese value"; exit 1; }
     result=$(needed '文' '')
     printf '%s %s partial deletion: %s\n' "$version" "$mode" "$result"
     [[ "$result" == inserted ]] # partial deletion remains nonempty
