@@ -82,9 +82,9 @@ grep -q "permission_blocked" "$tmp/permission.log"
 ! grep -q "received_unexpected" "$tmp/permission.log"
 echo "An ordinary app could not invoke the text receiver, even with the current token."
 repo=$(git rev-parse --show-toplevel)
-kotlinc fixture/PhoneWire.kt "$repo/app/android/src/main/kotlin/dev/tvremote/phone/remote/AdbImeManual.kt" \
+kotlinc fixture/PhoneWire.kt "$repo/app/android/src/main/kotlin/dev/tvremote/phone/remote/"{AdbImeManual,GuardedLiveClient}.kt \
     -include-runtime -d "$tmp/phone-wire.jar"
-submit() { java -jar "$tmp/phone-wire.jar" "$sdk/platform-tools/adb" emulator-5554 "$1"; }
+submit() { java -jar "$tmp/phone-wire.jar" "$sdk/platform-tools/adb" emulator-5554 "$@"; }
 send_result=$(submit '你好ABC123🙂')
 printf 'Phone text protocol: %s\n' "$send_result"
 [[ "$send_result" == CONFIRMED ]]
@@ -162,3 +162,15 @@ start
 await_field >/dev/null
 [[ $(query live_begin) == no_selection ]]
 echo "A stale live session and a selected old range cannot be edited."
+
+start --ez plainPrefilled true
+await_field >/dev/null
+results=$(submit --live "$long" "${long%🙂}" "" "重新输入甲🙂" "重新输入乙🙂")
+[[ $(grep -c -x APPLIED <<<"$results") == 5 ]]
+ad shell uiautomator dump /data/local/tmp/tvr-ime-bridge-fixture.xml >/dev/null
+ad exec-out cat /data/local/tmp/tvr-ime-bridge-fixture.xml >"$tmp/phone-live.xml"
+python3 - "$tmp/phone-live.xml" <<'PHONE_LIVE'
+import sys, xml.etree.ElementTree as E
+assert any(n.get("content-desc") == "TV Remote fixture input" and n.get("text") == "中文重新输入乙🙂" for n in E.parse(sys.argv[1]).iter("node"))
+print("Actual phone protocol + Android 9 editor: long text, delete, retype and replace echoed correctly.")
+PHONE_LIVE
