@@ -120,7 +120,7 @@ encode() {
 await_receipt() {
     local r
     for i in {1..8}; do
-        r=$(query live_verify --es field "$1")
+        r=$(query live_verify --es field "$1" --es step "$2")
         case "$r" in
           confirmed) return ;;
           waiting) sleep 0.08 ;;
@@ -131,9 +131,9 @@ await_receipt() {
 }
 live_send() {
     local r
-    r=$(query live_send --es field "$1" --es body "$(encode "$2")")
+    r=$(query live_send --es field "$1" --es body "$(encode "$2")" --es step "$3")
     [[ "$r" == submitted ]] || { printf 'Unexpected live dispatch: %s\n' "$r" >&2; return 1; }
-    await_receipt "$1"
+    await_receipt "$1" "$3"
 }
 start --ez plainPrefilled true
 await_field >/dev/null
@@ -141,12 +141,13 @@ session=$(query live_begin)
 [[ "$session" =~ ^session:([0-9a-f-]{36})$ ]]
 token=${BASH_REMATCH[1]}
 long=$(python3 -c 'print("中文长段test🙂" * 120, end="")')
-live_send "$token" "$long"
-[[ $(query live_send --es field "$token" --es body "$(encode "$long")") == unchanged ]]
-live_send "$token" "${long%🙂}"
-live_send "$token" ""
-live_send "$token" '重输ABC🙂'
-[[ $(query live_send --es field "$token" --es body "$(encode '任意中间替换')") == unsupported_edit ]]
+live_send "$token" "$long" 1
+[[ $(query live_verify --es field "$token" --es step 1) == confirmed ]]
+[[ $(query live_send --es field "$token" --es body "$(encode "$long")" --es step 1) == confirmed ]]
+live_send "$token" "${long%🙂}" 2
+live_send "$token" "" 3
+live_send "$token" '重输ABC🙂' 4
+[[ $(query live_send --es field "$token" --es body "$(encode '任意中间替换')" --es step 5) == unsupported_edit ]]
 ad shell uiautomator dump /data/local/tmp/tvr-ime-bridge-fixture.xml >/dev/null
 ad exec-out cat /data/local/tmp/tvr-ime-bridge-fixture.xml >"$tmp/live.xml"
 python3 - "$tmp/live.xml" <<'PY_LIVE'
@@ -156,7 +157,7 @@ print("Live long paste, whole-emoji backspace, delete-to-empty and retype passed
 PY_LIVE
 start --ez plainEmpty true
 await_field >/dev/null
-[[ $(query live_send --es field "$token" --es body "$(encode '不应写入')") == stale_field ]]
+[[ $(query live_send --es field "$token" --es body "$(encode '不应写入')" --es step 5) == stale_field ]]
 start
 await_field >/dev/null
 [[ $(query live_begin) == no_selection ]]

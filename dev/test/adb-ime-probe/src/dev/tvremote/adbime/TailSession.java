@@ -12,17 +12,19 @@ final class TailSession {
     private GuardedTail confirmed;
     private GuardedTail pending;
     private long expires;
+    private int sequence;
 
     void clear() {
         key = null;
         confirmed = null;
         pending = null;
         expires = 0;
+        sequence = 0;
     }
 
     boolean hasPending() { return pending != null; }
 
-    String execute(InputConnection c, String action, String token, String payload) {
+    String execute(InputConnection c, String action, String token, String payload, String step) {
         try {
             if ("live_begin".equals(action)) {
                 if (pending != null) return "pending";
@@ -34,23 +36,31 @@ final class TailSession {
                 return "session:" + key;
             }
             if (key == null || !key.equals(token)) return "stale_field";
-            if ("live_verify".equals(action)) {
-                if (pending == null) return "unchanged";
-                if (SystemClock.elapsedRealtime() > expires) return "uncertain";
-                GuardedTail.Snapshot observed = read(c);
-                if (pending.matches(observed)) {
-                    confirmed = pending;
-                    pending = null;
-                    return "confirmed";
-                }
-                return confirmed.matches(observed) ? "waiting" : "field_changed";
-            }
             if ("live_close".equals(action)) {
                 if (pending != null) return "pending";
                 clear();
                 return "closed";
             }
+            if (step == null || !step.matches("[1-9][0-9]{0,8}")) return "invalid_request";
+            int requested = Integer.parseInt(step);
+            if ("live_verify".equals(action)) {
+                if (requested == sequence)
+                    return confirmed.matches(read(c)) ? "confirmed" : "field_changed";
+                if (requested != sequence + 1 || pending == null) return "stale_step";
+                if (SystemClock.elapsedRealtime() > expires) return "uncertain";
+                GuardedTail.Snapshot observed = read(c);
+                if (pending.matches(observed)) {
+                    confirmed = pending;
+                    pending = null;
+                    sequence++;
+                    return "confirmed";
+                }
+                return confirmed.matches(observed) ? "waiting" : "field_changed";
+            }
             if (!"live_send".equals(action)) return "invalid_request";
+            // Duplicate acknowledged writes are reads only. They must never apply twice.
+            if (requested == sequence) return confirmed.matches(read(c)) ? "confirmed" : "field_changed";
+            if (requested != sequence + 1) return "stale_step";
             if (pending != null) return "pending";
             String target = "-".equals(payload) ? "" : FieldPolicy.decode(payload);
             if (target == null) return "invalid_text";
@@ -58,7 +68,10 @@ final class TailSession {
             if (!confirmed.matches(before)) return "field_changed";
             GuardedTail.Step change = confirmed.next(target);
             if (change.operation == GuardedTail.Operation.UNSUPPORTED) return "unsupported_edit";
-            if (change.operation == GuardedTail.Operation.NONE) return "unchanged";
+            if (change.operation == GuardedTail.Operation.NONE) {
+                sequence++;
+                return "confirmed";
+            }
             // Arm before invoking Android: even a failed Binder call isn't proof that nothing changed.
             pending = change.after;
             expires = SystemClock.elapsedRealtime() + 9000L;

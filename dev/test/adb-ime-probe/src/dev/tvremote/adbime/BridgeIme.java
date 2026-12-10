@@ -58,13 +58,13 @@ public final class BridgeIme extends InputMethodService {
         sensitive = false;
     }
 
-    String execute(String action, String token, String payload) {
+    String execute(String action, String token, String payload, String step) {
         InputConnection connection = getCurrentInputConnection();
         if (fieldToken == null || connection == null || !editable || sensitive) return "no_field";
         if ("probe".equals(action)) return "field:" + fieldToken;
         if (action != null && action.startsWith("live_")) {
             if (receipt != null && SystemClock.elapsedRealtime() <= receipt.expires) return "pending";
-            return tail.execute(connection, action, token, payload);
+            return tail.execute(connection, action, token, payload, step);
         }
         try {
             if ("verify".equals(action)) return verify(connection, token);

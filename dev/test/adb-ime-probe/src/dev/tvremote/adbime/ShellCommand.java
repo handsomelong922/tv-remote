@@ -10,6 +10,6 @@ public final class ShellCommand extends BroadcastReceiver {
         if (!isOrderedBroadcast() || !"dev.tvremote.adbime.SHELL_COMMAND".equals(intent.getAction())) return;
         BridgeIme ime = BridgeIme.active;
         setResultData(ime == null ? "no_field" :
-            ime.execute(intent.getStringExtra("op"), intent.getStringExtra("field"), intent.getStringExtra("body")));
+            ime.execute(intent.getStringExtra("op"), intent.getStringExtra("field"), intent.getStringExtra("body"), intent.getStringExtra("step")));
     }
 }
