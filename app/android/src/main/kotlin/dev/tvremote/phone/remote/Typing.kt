@@ -14,7 +14,7 @@ import dev.tvremote.core.remote.Remote
 
 internal fun MainActivity.sendText() {
     val raw = textBox.text.committedForTv() ?: return
-    if (!focusedDelivery.ready) return
+    if (focusedDelivery.inFlight || !live && focusedDelivery.uncertain) return
     if (live) {
         typedLive(raw)
         if (!focusedDelivery.ready) return  // Don't submit an empty TV search or clear the phone's draft.
@@ -46,10 +46,10 @@ internal fun MainActivity.sendText() {
         clearBox()
     } else if (s.isNotEmpty()) {
         if (s.any { it > '\u007f' }) {
-            val ticket = focusedDelivery.begin() ?: return
+            val ticket = focusedDelivery.beginManual() ?: return
             sendFocused(tv, "", s) { state ->
                 val confirmed = state == FocusedTextResult.INSERTED
-                if (focusedDelivery.finish(ticket, confirmed, state == FocusedTextResult.UNCONFIRMED) &&
+                if (focusedDelivery.finish(ticket, confirmed, state == FocusedTextResult.UNCONFIRMED, s) &&
                     confirmed && textBox.text.toString() == raw) textBox.setText("")
             }
         } else {
@@ -79,9 +79,21 @@ internal fun MainActivity.clearBox() {
 
 /** Live typing: make the TV's text follow the box by deleting what changed at the end and typing the new end. */
 internal fun MainActivity.typedLive(raw: String) {
-    if (!live || quiet || !focusedDelivery.ready) return
-    val now = phoneTypingText(raw, onTv)
-    if (now == onTv) return
+    if (!live || quiet || focusedDelivery.inFlight) return
+    val uncertain = focusedDelivery.uncertainEdit
+    val base = uncertain?.lastTarget ?: onTv
+    val now = phoneTypingText(raw, base)
+    if ((uncertain == null && now == onTv) || (uncertain != null && now == uncertain.lastTarget)) return
+    if (uncertain != null) {
+        val tv = tv
+        if (tv == null || !tv.ready()) return
+        val patch = reconcileLiveText(uncertain.candidates, now) ?: return
+        val ticket = focusedDelivery.beginLive(base, now) ?: return
+        sendFocused(tv, patch.previous, patch.typed, live = true, alternatives = patch.alternatives) { state ->
+            finishLiveEdit(ticket, now, state)
+        }
+        return
+    }
     basic?.let { r ->                                             // keys only: through the TV's keyboard service when the app uses it, as key presses otherwise
         val it = r as? Atv
         if (it == null) {                                             // LG / Samsung: their keyboard link takes the change
@@ -110,13 +122,9 @@ internal fun MainActivity.typedLive(raw: String) {
     val previous = original.substring(same)
     val typed = now.substring(same)
     if (previous.any { it > '\u007f' } || typed.any { it > '\u007f' }) {
-        val ticket = focusedDelivery.begin() ?: return
-        sendFocused(tv, previous, typed) { state ->
-            val confirmed = state == FocusedTextResult.INSERTED
-            if (focusedDelivery.finish(ticket, confirmed, state == FocusedTextResult.UNCONFIRMED) && confirmed) {
-                onTv = now
-                textBox.text.committedForTv()?.let { typedLive(it) }
-            }
+        val ticket = focusedDelivery.beginLive(onTv, now) ?: return
+        sendFocused(tv, previous, typed, live = true) { state ->
+            finishLiveEdit(ticket, now, state)
         }
     } else {
         onTv = now
@@ -125,9 +133,23 @@ internal fun MainActivity.typedLive(raw: String) {
     }
 }
 
+/** Reconciles a pending live edit from TV-observed candidates, never by replaying the same unknown write. */
+private fun MainActivity.finishLiveEdit(ticket: FocusedDeliveryGate.Ticket, target: String, state: FocusedTextResult) {
+    val confirmed = state == FocusedTextResult.INSERTED
+    if (!focusedDelivery.finish(ticket, confirmed, state == FocusedTextResult.UNCONFIRMED, target)) return
+    if (confirmed) onTv = target
+    textBox.text.committedForTv()?.let { latest ->
+        if (phoneTypingText(latest, target) != target) typedLive(latest)
+    }
+}
+
 /** Used only for phone-supplied, committed Unicode when there is no compatible direct IME field. */
-private fun MainActivity.sendFocused(tv: Tv, previous: String, typed: String, result: (FocusedTextResult) -> Unit) {
-    tv.focusedText(previous, typed, { assets.open("tvr-focused-edit.jar").use { it.readBytes() } }) { state ->
+private fun MainActivity.sendFocused(
+    tv: Tv, previous: String, typed: String, live: Boolean = false,
+    alternatives: List<String> = emptyList(), result: (FocusedTextResult) -> Unit
+) {
+    tv.focusedText(previous, typed, alternatives, live,
+        { assets.open("tvr-focused-edit.jar").use { it.readBytes() } }) { state ->
         ui.post {
             if (isFinishing || this.tv !== tv) return@post
             if (state != FocusedTextResult.INSERTED) {

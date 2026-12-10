@@ -9,16 +9,31 @@ enum class FocusedTextResult { INSERTED, NOT_STARTED, BLOCKED, UNCONFIRMED }
 
 internal object FocusedTextEdit {
     private const val LIMIT = 65536
+    private const val MAX_ALTERNATIVES = 256
+    private const val MAX_PACKET = LIMIT * 4
 
-    fun packet(previous: String, typed: String): ByteArray? {
+    fun packet(previous: String, typed: String): ByteArray? = packet(previous, typed, emptyList())
+
+    fun packet(previous: String, typed: String, alternatives: List<String>): ByteArray? {
         val old = previous.toByteArray(Charsets.UTF_8)
         val add = typed.toByteArray(Charsets.UTF_8)
-        if (old.size > LIMIT || add.size > LIMIT || old.isEmpty() && add.isEmpty()) return null
-        return ByteBuffer.allocate(8 + old.size + add.size).putInt(old.size).put(old).putInt(add.size).put(add).array()
+        if (old.size > LIMIT || add.size > LIMIT || alternatives.size > MAX_ALTERNATIVES ||
+            old.isEmpty() && add.isEmpty() && alternatives.isEmpty()) return null
+        val choices = alternatives.map { it.toByteArray(Charsets.UTF_8) }
+        if (choices.any { it.size > LIMIT }) return null
+        val size = 12L + old.size + add.size + choices.sumOf { 4L + it.size }
+        if (size > MAX_PACKET) return null
+        val packet = ByteBuffer.allocate(size.toInt()).putInt(old.size).put(old).putInt(add.size).put(add)
+            .putInt(choices.size)
+        choices.forEach { packet.putInt(it.size).put(it) }
+        return packet.array()
     }
 
-    fun apply(adb: Adb, bytes: ByteArray, previous: String, typed: String, recent: () -> Boolean): FocusedTextResult {
-        val packet = packet(previous, typed) ?: return FocusedTextResult.NOT_STARTED
+    fun apply(
+        adb: Adb, bytes: ByteArray, previous: String, typed: String, recent: () -> Boolean,
+        live: Boolean = false, alternatives: List<String> = emptyList()
+    ): FocusedTextResult {
+        val packet = packet(previous, typed, alternatives) ?: return FocusedTextResult.NOT_STARTED
         var attempted = false
         return try {
             val jar = FocusedEditorInstall.verifiedPath(bytes,
@@ -27,7 +42,8 @@ internal object FocusedTextEdit {
                 recent
             )
             if (!recent()) return FocusedTextResult.NOT_STARTED
-            adb.exec("CLASSPATH=$jar app_process / dev.tvremote.focused.FocusedText 2>/dev/null").use { stream ->
+            val mode = if (live) " live" else ""
+            adb.exec("CLASSPATH=$jar app_process / dev.tvremote.focused.FocusedText$mode 2>/dev/null").use { stream ->
                 if (!recent()) return FocusedTextResult.NOT_STARTED
                 attempted = true
                 stream.write(packet)

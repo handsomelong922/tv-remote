@@ -60,6 +60,7 @@ dependencies {
 }
 
 tasks.withType<Test>().configureEach { inputs.file("../shared/web/remote.json") }   // read from disk: a changed file runs the tests again
+android.sourceSets["test"].java.srcDir("src/focusedEdit/java")        // the isolated TV helper's pure edit policy is unit-tested here
 
 // Phone-only ADB text fallback, isolated from the stock TV helper and never installed as an app.
 val focusedEditClasses by tasks.registering(JavaCompile::class) {
