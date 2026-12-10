@@ -17,6 +17,10 @@ cleanup() {
 trap cleanup EXIT
 platform="$sdk/platforms/android-35/android.jar"
 mkdir -p "$tmp"/{probe,fixture,dex}
+mkdir -p "$tmp/released-src" "$tmp/released-classes"
+cp FocusedText-released.txt "$tmp/released-src/FocusedText.java"
+javac -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$tmp/released-classes" "$tmp/released-src/FocusedText.java" dev/tvremote/focused/SelectionEdit.java
+"$bt/d8" --lib "$platform" --min-api 26 --output "$tmp/released.jar" $(find "$tmp/released-classes" -name '*.class')
 javac -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$tmp/probe" dev/tvremote/focused/{FocusedText,SelectionEdit}.java
 javac -source 8 -target 8 -Xlint:-options -classpath "$platform" -d "$tmp/fixture" fixture/dev/tvremote/probe/FieldFixture.java
 "$bt/d8" --lib "$platform" --min-api 26 --output "$tmp/probe.jar" $(find "$tmp/probe" -name '*.class')
@@ -30,7 +34,7 @@ ad install -r "$tmp/fixture.apk"
 command -v kotlinc >/dev/null
 kotlinc wire/*.kt -include-runtime -d "$tmp/wire-fixture.jar"
 submit() {
-    java -jar "$tmp/wire-fixture.jar" "$sdk/platform-tools/adb" "$serial" "$tmp/probe.jar" "$1" "$2"
+    java -jar "$tmp/wire-fixture.jar" "$sdk/platform-tools/adb" "$serial" "${probe_path:-$tmp/probe.jar}" "$1" "$2"
 }
 wait_fixture() {
     for attempt in {1..12}; do
@@ -75,6 +79,30 @@ python - "$tmp/ui.xml" <<'PY2'
 import sys, xml.etree.ElementTree as E
 assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="前你好🙂后" for n in E.parse(sys.argv[1]).iter("node"))
 PY2
+# Compare the shipped helper and the candidate against exactly the same Android 9 EditText with hint.
+for version in released probe; do
+    probe_path="$tmp/$version.jar"
+    ad shell am start -W -S -n dev.tvremote.probe/.FieldFixture --ez emptyWithHint true
+    wait_fixture
+    result=$(needed "" '中文')
+    [[ "$result" == inserted ]]
+    result=$(submit '文' '' | tr -d '\r')
+    [[ "$result" == inserted ]] # partial deletion remains nonempty
+    result=$(submit '中' '' | tr -d '\r')
+    printf '%s final deletion: %s\n' "$version" "$result"
+    if [[ "$version" == released ]]; then [[ "$result" == unconfirmed ]]; continue; fi
+    [[ "$result" == inserted ]]
+    result=$(submit '' '重新输入🙂' | tr -d '\r')
+    printf 'Insert again after final deletion: %s\n' "$result"
+    [[ "$result" == inserted ]]
+    ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
+    ad exec-out cat /data/local/tmp/tvr-focus-test.xml >"$tmp/ui.xml"
+    python - "$tmp/ui.xml" <<'PY3'
+import sys, xml.etree.ElementTree as E
+assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="重新输入🙂" for n in E.parse(sys.argv[1]).iter("node"))
+PY3
+done
+unset probe_path
 ad shell am start -W -S -n dev.tvremote.probe/.FieldFixture --ez password true
 wait_fixture
 for attempt in {1..6}; do

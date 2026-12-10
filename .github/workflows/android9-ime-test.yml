@@ -37,4 +37,4 @@ jobs:
           done
           test "$("$adb" -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1
           "$adb" -s emulator-5554 shell input keyevent 82
-          timeout 155 bash dev/test/ime-probe/run-on-test-tv.sh emulator-5554
+          timeout 220 bash dev/test/ime-probe/run-on-test-tv.sh emulator-5554
