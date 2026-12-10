@@ -449,12 +449,16 @@ internal fun MainActivity.buildRemote() {
     lp.width = dp(60)
     line.addView(send, lp)
     kbd.addView(line, gap(8))
+    val adbIme = button("ADB", BTN)
+    adbIme.contentDescription = if (dev.tvremote.core.Words.lang.startsWith("zh")) "ADB 文字发送（测试）" else "ADB text (test)"
+    adbIme.setOnClickListener { showAdbImeDialog() }
     val edit = keys(48, "@backspace|" + T("auto.delete"), 67, "@enter|Enter", 66)
     val digits = button("123", BTN)                               // shows / hides the number keys (channels, PIN codes)
     digits.contentDescription = T("remote.number_keys")
     val dl = LinearLayout.LayoutParams(dp(64), dp(48))
     dl.rightMargin = dp(8)
     edit.addView(digits, 0, dl)
+    edit.addView(adbIme, LinearLayout.LayoutParams(dp(62), dp(48)).apply { leftMargin = dp(8) })
     kbd.addView(edit, gap(8))
     val pad = col()
     pad.addView(keys(48, "1", 8, "2", 9, "3", 10), gap(8))
