@@ -1,0 +1,44 @@
+name: TV Remote offline PiliBro Android 9 proof
+on:
+  push:
+    branches: [test/tvr-pilibro-android9-probe-20261210]
+permissions:
+  contents: read
+jobs:
+  stock-tv:
+    if: github.repository == 'handsomelong922/tv-remote'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 12
+      - name: Boot disposable API 28 Android and verify the new TV-side input method
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/tvr-avds"
+          mkdir -p "$ANDROID_AVD_HOME"
+          sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          avd="$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager"
+          adb="$ANDROID_HOME/platform-tools/adb"
+          test -c /dev/kvm || { echo 'Hosted runner has no KVM.'; exit 1; }
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          "$sdk" "platform-tools" "emulator" "platforms;android-35" "build-tools;35.0.0" "system-images;android-28;google_apis;x86_64"
+          printf 'no\n' | "$avd" create avd -n tvr-api28 -k 'system-images;android-28;google_apis;x86_64'
+          "$ANDROID_HOME/emulator/emulator" -avd tvr-api28 -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -accel on > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          ep=$!
+          trap '"$adb" -s emulator-5554 emu kill >/dev/null 2>&1 || true; kill "$ep" 2>/dev/null || true' EXIT
+          for i in {1..100}; do
+            if [ "$("$adb" -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ]; then break; fi
+            if ! kill -0 "$ep" 2>/dev/null; then tail -30 "$RUNNER_TEMP/emulator.log"; exit 1; fi
+            sleep 3
+          done
+          test "$("$adb" -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1
+          "$adb" -s emulator-5554 shell input keyevent 82
+          curl -fL --retry 2 --max-time 150 'https://github.com/ucxn/Bili.Libre.Speed/releases/download/3.0.1.9/PiliBro_android_3.0.1%2B263430340_x86_64.apk' -o "$RUNNER_TEMP/pilibro.apk"
+          printf '%s  %s\n' 5764bbdd42a3c77ab08a7ac8c07d1f8b93315260e797c7afafa9dba27edad4d2 "$RUNNER_TEMP/pilibro.apk" | sha256sum --strict -c
+          PILIBRO_FIXTURE_APK="$RUNNER_TEMP/pilibro.apk" timeout 450 bash dev/test/adb-ime-probe/pilibro-android9-probe.sh emulator-5554
+
