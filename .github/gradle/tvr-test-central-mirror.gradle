@@ -1,11 +1,13 @@
-// Route the single rate-limited dependency group to Google's documented Maven Central mirror.
+// Route the Central groups rate-limited in candidate CI to Google's documented Maven Central mirror.
 // Existing repositories still resolve all other dependencies unchanged.
 gradle.beforeSettings { settings ->
     [settings.pluginManagement.repositories, settings.dependencyResolutionManagement.repositories].each { repositories ->
         repositories.maven { repo ->
-            repo.name = "tvr-google-central-errorprone"
+            repo.name = "tvr-google-central-ci"
             repo.url = "https://maven-central.storage-download.googleapis.com/maven2/"
-            repo.content { filter -> filter.includeGroup("com.google.errorprone") }
+            repo.content { filter ->
+                ["org.jetbrains.kotlin", "org.jetbrains", "org.apache.httpcomponents", "commons-io", "org.ow2.asm", "org.bouncycastle", "org.glassfish.jaxb", "net.sf.jopt-simple", "com.squareup", "com.google.protobuf", "com.google.code.gson", "io.grpc", "com.google.crypto.tink", "com.google.flatbuffers", "org.tensorflow", "com.google.guava", "javax.inject", "net.sf.kxml", "org.apache.commons", "com.google.jimfs", "com.sun.activation", "net.java.dev.jna", "com.googlecode.juniversalchardet", "javax.annotation", "com.google.auto.value", "com.google.errorprone", "org.sonatype.oss", "com.google.dagger", "org.bitbucket.b_c", "org.slf4j", "org.jdom", "com.google.code.findbugs"].each { group -> filter.includeGroup(group) }
+            }
         }
     }
 }
