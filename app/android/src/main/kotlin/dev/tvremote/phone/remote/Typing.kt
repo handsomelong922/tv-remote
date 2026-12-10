@@ -14,7 +14,7 @@ import dev.tvremote.core.remote.Remote
 
 internal fun MainActivity.sendText() {
     val raw = textBox.text.committedForTv() ?: return
-    if (!focusedDelivery.ready) return
+    if (!focusedDelivery.ready && (live || !focusedDelivery.allowsManualAscii(phoneTypingText(raw)))) return
     if (live) {
         typedLive(raw)
         if (!focusedDelivery.ready) return  // Don't submit an empty TV search or clear the phone's draft.
@@ -47,7 +47,7 @@ internal fun MainActivity.sendText() {
     } else if (s.isNotEmpty()) {
         if (s.any { it > '\u007f' }) {
             val ticket = focusedDelivery.begin() ?: return
-            sendFocused(tv, "", s) { state ->
+            sendFocused(tv, "", s, false) { state ->
                 val confirmed = state == FocusedTextResult.INSERTED
                 if (focusedDelivery.finish(ticket, confirmed, state == FocusedTextResult.UNCONFIRMED) &&
                     confirmed && textBox.text.toString() == raw) textBox.setText("")
@@ -111,7 +111,7 @@ internal fun MainActivity.typedLive(raw: String) {
     val typed = now.substring(same)
     if (previous.any { it > '\u007f' } || typed.any { it > '\u007f' }) {
         val ticket = focusedDelivery.begin() ?: return
-        sendFocused(tv, previous, typed) { state ->
+        sendFocused(tv, previous, typed, true) { state ->
             val confirmed = state == FocusedTextResult.INSERTED
             if (focusedDelivery.finish(ticket, confirmed, state == FocusedTextResult.UNCONFIRMED) && confirmed) {
                 onTv = now
@@ -126,8 +126,8 @@ internal fun MainActivity.typedLive(raw: String) {
 }
 
 /** Used only for phone-supplied, committed Unicode when there is no compatible direct IME field. */
-private fun MainActivity.sendFocused(tv: Tv, previous: String, typed: String, result: (FocusedTextResult) -> Unit) {
-    tv.focusedText(previous, typed, { assets.open("tvr-focused-edit.jar").use { it.readBytes() } }) { state ->
+private fun MainActivity.sendFocused(tv: Tv, previous: String, typed: String, liveEdit: Boolean, result: (FocusedTextResult) -> Unit) {
+    tv.focusedText(previous, typed, liveEdit, { assets.open("tvr-focused-edit.jar").use { it.readBytes() } }) { state ->
         ui.post {
             if (isFinishing || this.tv !== tv) return@post
             if (state != FocusedTextResult.INSERTED) {

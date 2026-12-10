@@ -6,7 +6,11 @@ internal class FocusedDeliveryGate {
     private var pending: Long? = null
     var uncertain = false
         private set
-    val ready: Boolean get() = pending == null && !uncertain
+    val inFlight: Boolean get() = pending != null
+    val ready: Boolean get() = !inFlight && !uncertain
+
+    /** A new, explicit ASCII send is independent of an earlier uncertain Unicode edit. */
+    fun allowsManualAscii(text: String): Boolean = !inFlight && text.isNotEmpty() && text.all { it <= '\u007f' }
 
     fun begin(): Long? = if (!ready) null else (++seq).also { pending = it }
 

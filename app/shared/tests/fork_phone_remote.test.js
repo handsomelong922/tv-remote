@@ -73,3 +73,11 @@ test('the air mouse strip speed is persisted and does not change other gestures'
   assert.match(air, /setPositiveButton[^\n]+save\(STRIP_SPEED_MIN \+ bar.progress\)/);
   assert.match(air, /pad.addView\(swap,/);
 });
+
+test('manual sending uses the original editor path, and live edits do not use an unconfirmed clipboard fallback', () => {
+  const typing = read('Typing');
+  assert.match(typing, /sendFocused\(tv, "", s, false\)/);
+  assert.match(typing, /sendFocused\(tv, previous, typed, true\)/);
+  const tv = fs.readFileSync(path.join(__dirname, '../src/main/kotlin/dev/tvremote/core/picture/Tv.kt'), 'utf8');
+  assert.match(tv, /if \(!live && result == FocusedTextResult.NOT_STARTED && previous.isEmpty\(\) && current\(\)\)/);
+});

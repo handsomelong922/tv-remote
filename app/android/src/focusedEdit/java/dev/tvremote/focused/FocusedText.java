@@ -23,7 +23,7 @@ public final class FocusedText {
             DataInputStream in = new DataInputStream(System.in);
             String previous = readText(in);
             String typed = readText(in);
-            if (!previous.isEmpty() || !typed.isEmpty()) status = run(previous, typed);
+            if (!previous.isEmpty() || !typed.isEmpty()) status = run(previous, typed, args.length == 1 && "live".equals(args[0]));
         } catch (Throwable ignored) {
             // Do not print exception messages, editor contents, clipboard contents or the supplied text.
         }
@@ -40,7 +40,7 @@ public final class FocusedText {
             .decode(ByteBuffer.wrap(bytes)).toString();
     }
 
-    private static String run(String previous, String text) {
+    private static String run(String previous, String text, boolean live) {
         HandlerThread thread = new HandlerThread("tvr-text");
         UiAutomation automation = null;
         boolean attempted = false;
@@ -56,24 +56,30 @@ public final class FocusedText {
             if (target != null && password(target)) return "blocked";
             if (!editable(target)) return "not_started";
             boolean hint = showingHint(target);
-            String current = editorText(target);
+            String current = live ? editorText(target) : rawEditorText(target, hint);
             if (current == null) return "not_started"; // an unreported text isn't known to be empty
             int selectionStart = hint ? 0 : target.getTextSelectionStart();
             int selectionEnd = hint ? 0 : target.getTextSelectionEnd();
             SelectionEdit edit = SelectionEdit.apply(current, selectionStart, selectionEnd, previous, text);
             if (edit == null || edit.value.length() > MAX) return "not_started";
             if (!target.refresh()) return "blocked";
-            if (!editable(target)) return "blocked";
-            if (!current.equals(editorText(target)) || hint != showingHint(target) ||
-                    !hint && (selectionStart != target.getTextSelectionStart() ||
-                              selectionEnd != target.getTextSelectionEnd())) {
-                return "not_started";
-            }
+            if (!editable(target) || !live && target.getText() == null && !hint) return "blocked";
+            if (live) {
+                if (!current.equals(editorText(target)) || hint != showingHint(target) ||
+                        !hint && (selectionStart != target.getTextSelectionStart() ||
+                                  selectionEnd != target.getTextSelectionEnd())) return "not_started";
+            } else if (hint) {
+                if (!showingHint(target)) return "not_started";
+            } else if (!current.contentEquals(target.getText()) ||
+                       selectionStart != target.getTextSelectionStart() ||
+                       selectionEnd != target.getTextSelectionEnd()) return "not_started";
             Bundle data = new Bundle();
             data.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, edit.value);
             attempted = true;
             if (!target.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, data)) return "unconfirmed";
-            if (!confirmEdit(target, edit.value)) return "unconfirmed";
+            if (live ? !confirmEdit(target, edit.value) :
+                    !target.refresh() || !editable(target) || target.getText() == null ||
+                    !edit.value.contentEquals(target.getText())) return "unconfirmed";
             if (supports(target, AccessibilityNodeInfo.ACTION_SET_SELECTION)) {
                 Bundle cursor = new Bundle();
                 cursor.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, edit.caret);
@@ -94,6 +100,11 @@ public final class FocusedText {
     /** An empty EditText can expose its placeholder as its accessibility text, including immediately after a delete. */
     private static boolean showingHint(AccessibilityNodeInfo node) {
         return Build.VERSION.SDK_INT >= 26 && node.isShowingHintText();
+    }
+
+    private static String rawEditorText(AccessibilityNodeInfo target, boolean hint) {
+        CharSequence raw = target.getText();
+        return hint ? "" : raw == null ? null : raw.toString();
     }
 
     private static String editorText(AccessibilityNodeInfo node) {

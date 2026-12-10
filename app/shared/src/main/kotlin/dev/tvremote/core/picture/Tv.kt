@@ -912,7 +912,7 @@ class Tv(
     }
 
     /** Run a direct edit in the same queue as keys; a picture session can carry both. */
-    fun focusedText(previous: String, typed: String, helper: () -> ByteArray, done: (FocusedTextResult) -> Unit) {
+    fun focusedText(previous: String, typed: String, live: Boolean, helper: () -> ByteArray, done: (FocusedTextResult) -> Unit) {
         val source = this
         val endpoint = carrier?.takeIf { it.control != null && !it.stopped } ?: this
         val requested = System.nanoTime()
@@ -922,9 +922,9 @@ class Tv(
             endpoint.io.submit {
                 if (!current()) { done(FocusedTextResult.NOT_STARTED); return@submit }
                 val result = try {
-                    FocusedTextEdit.apply(endpoint.adb(), helper(), previous, typed, ::current)
+                    FocusedTextEdit.apply(endpoint.adb(), helper(), previous, typed, live, ::current)
                 } catch (e: Exception) { FocusedTextResult.NOT_STARTED }
-                if (result == FocusedTextResult.NOT_STARTED && previous.isEmpty() && current()) {
+                if (!live && result == FocusedTextResult.NOT_STARTED && previous.isEmpty() && current()) {
                     // The helper did not attempt a write. On unsupported TVs retain their ordinary paste path.
                     val c = endpoint.control
                     if (c != null) try {
