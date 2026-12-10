@@ -65,7 +65,7 @@ public final class FocusedText {
             boolean hint = Build.VERSION.SDK_INT >= 26 && target.isShowingHintText();
             String className = target.getClassName() == null ? "" : target.getClassName().toString();
             String current = FocusedTextPolicy.readText(Build.VERSION.SDK_INT, className, hint,
-                target.getText(), target.getInputType(), live);
+                target.getText(), target.getInputType());
             if (current == null) return "not_started"; // an unreported text isn't known to be empty
             int selectionStart = hint ? 0 : target.getTextSelectionStart();
             int selectionEnd = hint ? 0 : target.getTextSelectionEnd();
@@ -76,7 +76,7 @@ public final class FocusedText {
             boolean refreshedHint = Build.VERSION.SDK_INT >= 26 && target.isShowingHintText();
             String refreshed = FocusedTextPolicy.readText(Build.VERSION.SDK_INT,
                 target.getClassName() == null ? "" : target.getClassName().toString(),
-                refreshedHint, target.getText(), target.getInputType(), live);
+                refreshedHint, target.getText(), target.getInputType());
             if (refreshed == null) return "blocked";
             if (hint) {
                 if (!refreshedHint) return "not_started";
@@ -118,7 +118,7 @@ public final class FocusedText {
             boolean hint = Build.VERSION.SDK_INT >= 26 && target.isShowingHintText();
             if (FocusedTextPolicy.matches(Build.VERSION.SDK_INT,
                 target.getClassName() == null ? "" : target.getClassName().toString(),
-                hint, target.getText(), target.getInputType(), expected, true)) return true;
+                hint, target.getText(), target.getInputType(), expected)) return true;
             if (attempt < 8) SystemClock.sleep(50);
         }
         return false;

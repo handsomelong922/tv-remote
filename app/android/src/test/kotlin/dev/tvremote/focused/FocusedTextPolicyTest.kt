@@ -8,22 +8,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FocusedTextPolicyTest {
-    @Test fun onlyLiveAndroid9StandardEditTextCanTreatAnUnreportedEmptyValueAsEmpty() {
-        assertEquals("", FocusedTextPolicy.readText(28, "android.widget.EditText", false, null, 1, true))
-        assertNull(FocusedTextPolicy.readText(28, "android.webkit.WebView", false, null, 1, true))
-        assertNull(FocusedTextPolicy.readText(28, "vendor.SearchField", false, null, 1, true))
-        assertNull(FocusedTextPolicy.readText(28, "android.widget.EditText", false, null, 129, true))
-        assertNull(FocusedTextPolicy.readText(29, "android.widget.EditText", false, null, 1, true))
-        assertNull(FocusedTextPolicy.readText(28, "android.widget.EditText", false, null, 1, false))
+    @Test fun onlyAndroid9StandardEditTextCanTreatAnUnreportedEmptyValueAsEmpty() {
+        assertEquals("", FocusedTextPolicy.readText(28, "android.widget.EditText", false, null, 1))
+        assertNull(FocusedTextPolicy.readText(28, "android.webkit.WebView", false, null, 1))
+        assertNull(FocusedTextPolicy.readText(28, "vendor.SearchField", false, null, 1))
+        assertNull(FocusedTextPolicy.readText(28, "android.widget.EditText", false, null, 129))
+        assertNull(FocusedTextPolicy.readText(29, "android.widget.EditText", false, null, 1))
+    }
+
+    @Test fun manualHanSendCanStartInAnEmptyAndroid9FieldWithoutHint() {
+        val current = FocusedTextPolicy.readText(28, "android.widget.EditText", false, null, 1)
+        assertEquals("你好ABC123", SelectionEdit.apply(current, -1, -1, "", "你好ABC123")?.value)
+        assertEquals("前缀你好后缀", SelectionEdit.apply("前缀后缀", 2, 2, "", "你好")?.value)
     }
 
     @Test fun hintAndEmptyReadbackConfirmOnlyAnEmptyExpectedValue() {
-        assertTrue(FocusedTextPolicy.matches(28, "android.widget.EditText", true, "Search", 1, "", true))
-        assertTrue(FocusedTextPolicy.matches(28, "android.widget.EditText", false, null, 1, "", true))
-        assertTrue(FocusedTextPolicy.matches(28, "android.widget.EditText", false, "", 1, "", true))
-        assertFalse(FocusedTextPolicy.matches(28, "android.widget.EditText", true, "Search", 1, "你", true))
-        assertFalse(FocusedTextPolicy.matches(28, "android.widget.EditText", false, null, 1, "你", true))
-        assertTrue(FocusedTextPolicy.matches(28, "android.widget.EditText", false, "你", 1, "你", true))
+        assertTrue(FocusedTextPolicy.matches(28, "android.widget.EditText", true, "Search", 1, ""))
+        assertTrue(FocusedTextPolicy.matches(28, "android.widget.EditText", false, null, 1, ""))
+        assertTrue(FocusedTextPolicy.matches(28, "android.widget.EditText", false, "", 1, ""))
+        assertFalse(FocusedTextPolicy.matches(28, "android.widget.EditText", true, "Search", 1, "你"))
+        assertFalse(FocusedTextPolicy.matches(28, "android.widget.EditText", false, null, 1, "你"))
+        assertTrue(FocusedTextPolicy.matches(28, "android.widget.EditText", false, "你", 1, "你"))
     }
 
     @Test fun candidateSuffixesReconcileActualTvTextWithoutDuplicatingOrLeavingDeletedText() {
