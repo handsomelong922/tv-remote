@@ -81,7 +81,7 @@ jobs:
           for tool in aapt aapt2 apksigner zipalign; do test -x "$bt/$tool"; done
           # Leave upstream's VERSION file untouched; later upstream versions still win.
           upstream_version=$(cat app/android/VERSION)
-          floor="0.59.9"
+          floor="0.59.10"
           export VERSION_NAME=$(printf '%s\n' "$upstream_version" "$floor" | sort -V | tail -1)
           # Upstream JVM benchmarks locate their git-ignored per-runner baseline under dev/perf.
           mkdir -p dev/perf/.local

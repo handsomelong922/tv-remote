@@ -17,7 +17,7 @@ internal object FocusedTextEdit {
         return ByteBuffer.allocate(8 + old.size + add.size).putInt(old.size).put(old).putInt(add.size).put(add).array()
     }
 
-    fun apply(adb: Adb, bytes: ByteArray, previous: String, typed: String, live: Boolean = false, recent: () -> Boolean): FocusedTextResult {
+    fun apply(adb: Adb, bytes: ByteArray, previous: String, typed: String, recent: () -> Boolean): FocusedTextResult {
         val packet = packet(previous, typed) ?: return FocusedTextResult.NOT_STARTED
         var attempted = false
         return try {
@@ -27,7 +27,7 @@ internal object FocusedTextEdit {
                 recent
             )
             if (!recent()) return FocusedTextResult.NOT_STARTED
-            adb.exec("CLASSPATH=$jar app_process / dev.tvremote.focused.FocusedText${if (live) " live" else ""} 2>/dev/null").use { stream ->
+            adb.exec("CLASSPATH=$jar app_process / dev.tvremote.focused.FocusedText 2>/dev/null").use { stream ->
                 if (!recent()) return FocusedTextResult.NOT_STARTED
                 attempted = true
                 stream.write(packet)

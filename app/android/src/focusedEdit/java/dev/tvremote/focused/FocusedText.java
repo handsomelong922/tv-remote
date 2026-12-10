@@ -5,7 +5,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.HandlerThread;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.text.InputType;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.io.DataInputStream;
@@ -23,7 +22,7 @@ public final class FocusedText {
             DataInputStream in = new DataInputStream(System.in);
             String previous = readText(in);
             String typed = readText(in);
-            if (!previous.isEmpty() || !typed.isEmpty()) status = run(previous, typed, args.length == 1 && "live".equals(args[0]));
+            if (!previous.isEmpty() || !typed.isEmpty()) status = run(previous, typed);
         } catch (Throwable ignored) {
             // Do not print exception messages, editor contents, clipboard contents or the supplied text.
         }
@@ -40,7 +39,7 @@ public final class FocusedText {
             .decode(ByteBuffer.wrap(bytes)).toString();
     }
 
-    private static String run(String previous, String text, boolean live) {
+    private static String run(String previous, String text) {
         HandlerThread thread = new HandlerThread("tvr-text");
         UiAutomation automation = null;
         boolean attempted = false;
@@ -55,31 +54,27 @@ public final class FocusedText {
             AccessibilityNodeInfo target = automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
             if (target != null && password(target)) return "blocked";
             if (!editable(target)) return "not_started";
-            boolean hint = showingHint(target);
-            String current = live ? editorText(target) : rawEditorText(target, hint);
-            if (current == null) return "not_started"; // an unreported text isn't known to be empty
+            CharSequence shown = target.getText();
+            boolean hint = Build.VERSION.SDK_INT >= 26 && target.isShowingHintText();
+            if (shown == null && !hint) return "not_started"; // an unreported text isn't known to be empty
+            String current = hint ? "" : shown.toString();
             int selectionStart = hint ? 0 : target.getTextSelectionStart();
             int selectionEnd = hint ? 0 : target.getTextSelectionEnd();
             SelectionEdit edit = SelectionEdit.apply(current, selectionStart, selectionEnd, previous, text);
             if (edit == null || edit.value.length() > MAX) return "not_started";
             if (!target.refresh()) return "blocked";
-            if (!editable(target) || !live && target.getText() == null && !hint) return "blocked";
-            if (live) {
-                if (!current.equals(editorText(target)) || hint != showingHint(target) ||
-                        !hint && (selectionStart != target.getTextSelectionStart() ||
-                                  selectionEnd != target.getTextSelectionEnd())) return "not_started";
-            } else if (hint) {
-                if (!showingHint(target)) return "not_started";
+            if (!editable(target) || target.getText() == null && !hint) return "blocked";
+            if (hint) {
+                if (Build.VERSION.SDK_INT < 26 || !target.isShowingHintText()) return "not_started";
             } else if (!current.contentEquals(target.getText()) ||
-                       selectionStart != target.getTextSelectionStart() ||
-                       selectionEnd != target.getTextSelectionEnd()) return "not_started";
+                    selectionStart != target.getTextSelectionStart() || selectionEnd != target.getTextSelectionEnd()) {
+                return "not_started";
+            }
             Bundle data = new Bundle();
             data.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, edit.value);
             attempted = true;
             if (!target.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, data)) return "unconfirmed";
-            if (live ? !confirmEdit(target, edit.value) :
-                    !target.refresh() || !editable(target) || target.getText() == null ||
-                    !edit.value.contentEquals(target.getText())) return "unconfirmed";
+            if (!target.refresh() || !editable(target) || target.getText() == null || !edit.value.contentEquals(target.getText())) return "unconfirmed";
             if (supports(target, AccessibilityNodeInfo.ACTION_SET_SELECTION)) {
                 Bundle cursor = new Bundle();
                 cursor.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, edit.caret);
@@ -95,39 +90,6 @@ public final class FocusedText {
             }
             thread.quitSafely();
         }
-    }
-
-    /** An empty EditText can expose its placeholder as its accessibility text, including immediately after a delete. */
-    private static boolean showingHint(AccessibilityNodeInfo node) {
-        return Build.VERSION.SDK_INT >= 26 && node.isShowingHintText();
-    }
-
-    private static String rawEditorText(AccessibilityNodeInfo target, boolean hint) {
-        CharSequence raw = target.getText();
-        return hint ? "" : raw == null ? null : raw.toString();
-    }
-
-    private static String editorText(AccessibilityNodeInfo node) {
-        if (showingHint(node)) return "";
-        CharSequence value = node.getText();
-        if (value != null) return value.toString();
-        // Framework EditText on Android 9 exposes its hint when empty; without a hint that value is null.
-        // Never infer emptiness for an unknown/virtual editor, another Android version, or an untyped field.
-        int inputClass = node.getInputType() & InputType.TYPE_MASK_CLASS;
-        if (Build.VERSION.SDK_INT == 28 && "android.widget.EditText".contentEquals(
-                node.getClassName() == null ? "" : node.getClassName()) &&
-                inputClass == InputType.TYPE_CLASS_TEXT && !password(node)) return "";
-        return null;
-    }
-
-    /** Some TVs update the accessibility snapshot asynchronously. Re-read the same node; never replay the write. */
-    private static boolean confirmEdit(AccessibilityNodeInfo target, String expected) {
-        for (int attempt = 0; attempt < 4; attempt++) {
-            if (!target.refresh() || !editable(target)) return false;
-            if (expected.equals(editorText(target))) return true;
-            if (attempt < 3) SystemClock.sleep(50);
-        }
-        return false;
     }
 
     private static boolean editable(AccessibilityNodeInfo target) {

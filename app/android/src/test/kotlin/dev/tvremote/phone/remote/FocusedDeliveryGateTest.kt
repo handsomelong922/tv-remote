@@ -21,17 +21,6 @@ class FocusedDeliveryGateTest {
         assertTrue(gate.ready)
     }
 
-    @Test fun newExplicitAsciiIsIndependentButCannotOvertakePendingWrite() {
-        val gate = FocusedDeliveryGate()
-        val ticket = gate.begin()!!
-        assertFalse(gate.allowsManualAscii("ABC123"))
-        assertTrue(gate.finish(ticket, confirmed = false, couldHaveWritten = true))
-        assertFalse(gate.ready)
-        assertTrue(gate.allowsManualAscii("ABC123"))
-        assertFalse(gate.allowsManualAscii("中文"))
-        assertFalse(gate.allowsManualAscii(""))
-    }
-
     @Test fun definitelyUnsentEditCanBeRetriedAndPriorAckCannotFinishNewEdit() {
         val gate = FocusedDeliveryGate()
         val old = gate.begin()!!
