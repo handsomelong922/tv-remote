@@ -16,11 +16,13 @@ test('More is a separate popup with only unpinned shortcuts plus the control-mod
   assert.match(drawer, /setCanceledOnTouchOutside\(true\)/);
 });
 
-test('media controls are always displayed before all three pad views', () => {
+test('traditional controls sit above both shortcut rows and every pad view', () => {
   const screen = read('RemoteScreen');
-  const media = screen.indexOf('lower.addView(cluster');
-  assert.ok(media > screen.indexOf('lower.addView(remoteRow("nav"'));
-  for (const pad of ['arrows', 'tpad', 'mpad']) assert.ok(media < screen.indexOf('lower.addView(' + pad));
+  const media = screen.indexOf('controls.addView(cluster');
+  const first = screen.indexOf('controls.addView(first');
+  const nav = screen.indexOf('lower.addView(remoteRow("nav"');
+  assert.ok(media >= 0 && media < first && first < nav);
+  for (const pad of ['arrows', 'tpad', 'mpad']) assert.ok(nav < screen.indexOf('lower.addView(' + pad));
   assert.doesNotMatch(screen, /foldedMedia|chips\.addView\(mode/);
 });
 
@@ -62,6 +64,12 @@ test('the air mouse strip speed is persisted and does not change other gestures'
   assert.match(air, /putInt\("airStripSpeedPct", pct\)/);
   assert.match(air, /stripCarry \+= .*scrollPct/);
   assert.doesNotMatch(air, /scrollCarry \+= .*scrollPct/);
-  assert.match(air, /strip.addView\(aim,/);
+  assert.match(air, /strip.addView\(aim,.*Gravity.TOP/);
+  assert.match(air, /strip.addView\(speedButton,.*Gravity.BOTTOM/);
+  assert.match(air, /strip.addView\(aimOpt,.*Gravity.BOTTOM/);
+  assert.match(air, /keyProgressIncrement = 1/);
+  assert.match(air, /STRIP_SPEED_MIN = 50/);
+  assert.match(air, /STRIP_SPEED_MAX = 200/);
+  assert.match(air, /setPositiveButton[^\n]+save\(STRIP_SPEED_MIN \+ bar.progress\)/);
   assert.match(air, /pad.addView\(swap,/);
 });

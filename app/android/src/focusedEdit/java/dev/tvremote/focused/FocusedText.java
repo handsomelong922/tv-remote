@@ -5,6 +5,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.HandlerThread;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.text.InputType;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.io.DataInputStream;
@@ -54,27 +55,25 @@ public final class FocusedText {
             AccessibilityNodeInfo target = automation.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
             if (target != null && password(target)) return "blocked";
             if (!editable(target)) return "not_started";
-            CharSequence shown = target.getText();
-            boolean hint = Build.VERSION.SDK_INT >= 26 && target.isShowingHintText();
-            if (shown == null && !hint) return "not_started"; // an unreported text isn't known to be empty
-            String current = hint ? "" : shown.toString();
+            boolean hint = showingHint(target);
+            String current = editorText(target);
+            if (current == null) return "not_started"; // an unreported text isn't known to be empty
             int selectionStart = hint ? 0 : target.getTextSelectionStart();
             int selectionEnd = hint ? 0 : target.getTextSelectionEnd();
             SelectionEdit edit = SelectionEdit.apply(current, selectionStart, selectionEnd, previous, text);
             if (edit == null || edit.value.length() > MAX) return "not_started";
             if (!target.refresh()) return "blocked";
-            if (!editable(target) || target.getText() == null && !hint) return "blocked";
-            if (hint) {
-                if (Build.VERSION.SDK_INT < 26 || !target.isShowingHintText()) return "not_started";
-            } else if (!current.contentEquals(target.getText()) ||
-                    selectionStart != target.getTextSelectionStart() || selectionEnd != target.getTextSelectionEnd()) {
+            if (!editable(target)) return "blocked";
+            if (!current.equals(editorText(target)) || hint != showingHint(target) ||
+                    !hint && (selectionStart != target.getTextSelectionStart() ||
+                              selectionEnd != target.getTextSelectionEnd())) {
                 return "not_started";
             }
             Bundle data = new Bundle();
             data.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, edit.value);
             attempted = true;
             if (!target.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, data)) return "unconfirmed";
-            if (!target.refresh() || !editable(target) || target.getText() == null || !edit.value.contentEquals(target.getText())) return "unconfirmed";
+            if (!confirmEdit(target, edit.value)) return "unconfirmed";
             if (supports(target, AccessibilityNodeInfo.ACTION_SET_SELECTION)) {
                 Bundle cursor = new Bundle();
                 cursor.putInt(AccessibilityNodeInfo.ACTION_ARGUMENT_SELECTION_START_INT, edit.caret);
@@ -90,6 +89,27 @@ public final class FocusedText {
             }
             thread.quitSafely();
         }
+    }
+
+    /** An empty EditText can expose its placeholder as its accessibility text, including immediately after a delete. */
+    private static boolean showingHint(AccessibilityNodeInfo node) {
+        return Build.VERSION.SDK_INT >= 26 && node.isShowingHintText();
+    }
+
+    private static String editorText(AccessibilityNodeInfo node) {
+        if (showingHint(node)) return "";
+        CharSequence value = node.getText();
+        return value == null ? null : value.toString();
+    }
+
+    /** Some TVs update the accessibility snapshot asynchronously. Re-read the same node; never replay the write. */
+    private static boolean confirmEdit(AccessibilityNodeInfo target, String expected) {
+        for (int attempt = 0; attempt < 4; attempt++) {
+            if (!target.refresh() || !editable(target)) return false;
+            if (expected.equals(editorText(target))) return true;
+            if (attempt < 3) SystemClock.sleep(50);
+        }
+        return false;
     }
 
     private static boolean editable(AccessibilityNodeInfo target) {

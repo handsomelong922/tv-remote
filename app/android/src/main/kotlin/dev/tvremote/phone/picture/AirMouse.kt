@@ -10,13 +10,14 @@ import dev.tvremote.phone.ui.ACCENT
 import dev.tvremote.phone.ui.ACCENT_TEXT
 import dev.tvremote.phone.ui.BG
 import dev.tvremote.phone.ui.BTN
-import dev.tvremote.phone.ui.menu
 import dev.tvremote.phone.ui.CARD
 import dev.tvremote.phone.ui.MUTED
+import dev.tvremote.phone.ui.Popup
 import dev.tvremote.phone.ui.TEXT
 import dev.tvremote.phone.ui.box
 import dev.tvremote.phone.ui.button
 import dev.tvremote.phone.ui.dp
+import dev.tvremote.phone.ui.inDialog
 import dev.tvremote.phone.ui.label
 import dev.tvremote.phone.ui.say
 
@@ -37,6 +38,8 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.SeekBar
 import dev.tvremote.core.remote.Remote
 import dev.tvremote.core.picture.Tv
 import kotlin.math.abs
@@ -72,6 +75,8 @@ private const val TICK_GAP_MS = 40L   // at least this between ticks: 25 a secon
 private const val TOUCH_GAIN = 1.3f   // HID counts per dp of finger travel at walking speed
 private const val TOUCH_BOOST = 0.9f  // extra per dp/ms, like a laptop touchpad's curve
 private const val BOOST = 0.45f           // extra speed per rad/s, so slow moves stay fine and fast ones reach the corner
+private const val STRIP_SPEED_MIN = 50
+private const val STRIP_SPEED_MAX = 200
 
 /** This TV can show a pointer: ADB (the HID mouse) or a remote link with "mouse" (LG). */
 internal fun MainActivity.airCan(): Boolean {
@@ -249,9 +254,8 @@ internal fun MainActivity.airPad(): FrameLayout {
     val strip = FrameLayout(this)
     strip.background = box(BG, 14)                                // a track darker than the pad: there, not loud
     val sfx = StripFx(this, noAnim, dp(1).toFloat())                  // the two arrows, the thumb under the finger
-    strip.addView(sfx, FrameLayout.LayoutParams(-1, -1).apply { topMargin = dp(36); bottomMargin = dp(88) })   // the aim buttons have the strip's foot
-    val scrollOptions = listOf(50, 75, 100, 125, 150, 200)
-    var scrollPct = prefs.getInt("airStripSpeedPct", 100).takeIf { it in scrollOptions } ?: 100
+    strip.addView(sfx, FrameLayout.LayoutParams(-1, -1).apply { topMargin = dp(44); bottomMargin = dp(88) })   // keep the gestures clear of the controls
+    var scrollPct = prefs.getInt("airStripSpeedPct", 100).takeIf { it in STRIP_SPEED_MIN..STRIP_SPEED_MAX } ?: 100
     val speedButton = label("", 10, TEXT).apply { gravity = Gravity.CENTER }
     fun updateSpeed() {
         speedButton.text = "$scrollPct%"
@@ -259,11 +263,13 @@ internal fun MainActivity.airPad(): FrameLayout {
     }
     updateSpeed()
     speedButton.setOnClickListener {
-        menu(T("air.pad_scroll"), scrollOptions.indexOf(scrollPct), scrollOptions.map { pct ->
-            Triple("$pct%", "") { scrollPct = pct; prefs.edit().putInt("airStripSpeedPct", pct).apply(); updateSpeed() }
-        })
+        stripSpeedDialog(scrollPct) { pct ->
+            scrollPct = pct
+            prefs.edit().putInt("airStripSpeedPct", pct).apply()
+            updateSpeed()
+        }
     }
-    strip.addView(speedButton, FrameLayout.LayoutParams(dp(44), dp(36), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+    strip.addView(speedButton, FrameLayout.LayoutParams(dp(44), dp(36), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(4) })
     var stripY = 0f; var stripT = 0L; var stripCarry = 0f
     strip.setOnTouchListener { v, ev ->
         when (ev.actionMasked) {
@@ -305,13 +311,13 @@ internal fun MainActivity.airPad(): FrameLayout {
         }
         true
     }
-    strip.addView(aim, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(4) })
+    strip.addView(aim, FrameLayout.LayoutParams(dp(44), dp(44), Gravity.TOP or Gravity.CENTER_HORIZONTAL))
     val off = android.widget.ImageView(this)                          // a way out when the pad fills the screen and the chooser is off it
     off.setImageResource(R.drawable.ic_close); off.setColorFilter(TEXT); off.alpha = 0.35f
     off.setPadding(dp(10), dp(10), dp(10), dp(10)); off.contentDescription = T("common.close")
     off.setOnClickListener { airPick("mouse") }                       // the mode in use again: back to the arrows
     pad.addView(off, FrameLayout.LayoutParams(dp(40), dp(40)))
-    // Left-handed: the strip on the left and the close button on the right (kept in the app's prefs). The button sits at the strip's foot.
+    // Left-handed: move the whole strip to the left, and keep the close and swap buttons on the opposite side.
     val swap = android.widget.ImageView(this)
     swap.setImageResource(R.drawable.ic_swap); swap.setColorFilter(TEXT); swap.alpha = 0.5f
     swap.setPadding(dp(10), dp(10), dp(10), dp(10)); swap.contentDescription = T("air.swap")
@@ -346,6 +352,34 @@ internal fun MainActivity.airPad(): FrameLayout {
         prefs.edit().putBoolean("airLeft", left).apply(); place(left); swap.airTick()
     }
     return pad
+}
+
+/** The selected speed only changes when saved, so dismissing the dialog leaves scrolling untouched. */
+private fun MainActivity.stripSpeedDialog(current: Int, save: (Int) -> Unit) {
+    val title = T("air.pad_scroll")
+    val value = label("$current%", 15, TEXT).apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }
+    val bar = SeekBar(this).apply {
+        max = STRIP_SPEED_MAX - STRIP_SPEED_MIN
+        progress = current - STRIP_SPEED_MIN
+        keyProgressIncrement = 1
+        contentDescription = title
+        setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                value.text = "${STRIP_SPEED_MIN + progress}%"
+            }
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStopTrackingTouch(bar: SeekBar) {}
+        })
+    }
+    val row = LinearLayout(this).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(bar, LinearLayout.LayoutParams(0, dp(48), 1f))
+        addView(value, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
+    }
+    Popup.Builder(this).setTitle(title).setView(inDialog(row))
+        .setNegativeButton(T("common.cancel"), null)
+        .setPositiveButton(T("drawing.done")) { _, _ -> save(STRIP_SPEED_MIN + bar.progress) }
+        .show()
 }
 
 /** Holds the pointer's button down or lets it go; the gyroscope and the finger both drag while it is down. */

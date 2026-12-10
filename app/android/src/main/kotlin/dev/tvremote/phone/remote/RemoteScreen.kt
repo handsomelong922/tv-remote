@@ -336,6 +336,17 @@ internal fun MainActivity.buildRemote() {
     nowApp = NowApp(this)                                             // NowApp.kt
     kbdWatch = KbdWatch(this).also { it.start() }                    // KbdWatch.kt
     controls.addView(nowApp.view, LinearLayout.LayoutParams(-1, dp(32)).apply { bottomMargin = dp(10) })
+    // Volume on the left, channels on the right, each one tall bar for the thumb; the media keys between them.
+    val mid = col()
+    for (i in remoteSpec().rows["media"]!!.indices) { val row = remoteRow("media", i, 58, 0); if (i == 0) mid.addView(row) else mid.addView(row, gap(8)) }   // two keys across the middle, not half of it
+    val cluster = LinearLayout(this)
+    cluster.addView(pill("Vol", "@plus", 24, T("remote.volume_up"), "@minus", 25, T("remote.volume_down")), LinearLayout.LayoutParams(0, -1, 1f))
+    val mp = LinearLayout.LayoutParams(0, -2, 2.4f)
+    mp.leftMargin = dp(10)
+    mp.rightMargin = dp(10)
+    cluster.addView(mid, mp)
+    cluster.addView(pill(T("remote.ch_2"), "@up", 166, T("remote_screen.channel_up"), "@down", 167, T("remote_screen.channel_down")), LinearLayout.LayoutParams(0, -1, 1f))
+    controls.addView(cluster)
     val first = LinearLayout(this)
     val power = icon("@power", T("remote.power"), BTN)
     power.setOnClickListener { powerTap() }
@@ -345,7 +356,7 @@ internal fun MainActivity.buildRemote() {
     // The keyboard and the shortcut tray open without moving the controls.
     val kbdBtn = icon("@keyboard", T("rkey.keyboard"), BTN)
     val moreBtn = icon("@more", T("remote.more_keys"), BTN)
-    controls.addView(first)
+    controls.addView(first, gap(12))
     val keyboardLayer = FrameLayout(this)
     val lower = col()
     keyboardLayer.addView(lower, FrameLayout.LayoutParams(-1, -2))
@@ -398,19 +409,6 @@ internal fun MainActivity.buildRemote() {
         })
     }
     lower.addView(remoteRow("nav", 0, 52, 0), gap(10)) // Keep navigation together; place the thumb controls below it.
-    // the same rows, in the same order, as the two web remotes: remote.json
-    // Volume on the left, channels on the right, each one tall bar for the thumb; the media keys between them.
-    // The same block, in the same order, as the two web remotes.
-    val mid = col()
-    for (i in remoteSpec().rows["media"]!!.indices) { val row = remoteRow("media", i, 58, 0); if (i == 0) mid.addView(row) else mid.addView(row, gap(8)) }   // two keys across the middle, not half of it
-    val cluster = LinearLayout(this)
-    cluster.addView(pill("Vol", "@plus", 24, T("remote.volume_up"), "@minus", 25, T("remote.volume_down")), LinearLayout.LayoutParams(0, -1, 1f))
-    val mp = LinearLayout.LayoutParams(0, -2, 2.4f)
-    mp.leftMargin = dp(10)
-    mp.rightMargin = dp(10)
-    cluster.addView(mid, mp)
-    cluster.addView(pill(T("remote.ch_2"), "@up", 166, T("remote_screen.channel_up"), "@down", 167, T("remote_screen.channel_down")), LinearLayout.LayoutParams(0, -1, 1f))
-    lower.addView(cluster, gap(12))
     lower.addView(arrows, gap(16))
     lower.addView(tpad, LinearLayout.LayoutParams(-1, dp(250)).also { it.topMargin = dp(16) })
     lower.addView(mpad, LinearLayout.LayoutParams(-1, dp(280)).also { it.topMargin = dp(16) })
