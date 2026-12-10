@@ -1065,6 +1065,8 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 
 > 💡 Dimming is truly darker on OLED; an LCD keeps its backlight, but warm colors still cut blue light. Needs TV Setup.
 
+The bottom slider dims the overlay. Tap the colour button on the right to change the tint or adjust native brightness on supported TVs over ADB.
+
 ## Choose where the sound plays
 
 1. Tap **More keys** → **Tools** → **Sound output**.

@@ -3133,6 +3133,7 @@
  "kidsdlg.rec_copy_fail": "Kopyalanamadı ya da yazdırılamadı: kodları yaz.",
  "lockdlg.title": "🔒 Uygulama kilitle",
  "dim.title": "🔅 Ekranı karart",
+ "dim.native_unavailable": "TV parlaklığı ayarlanamıyor. TV’nin otomatik parlaklık ayarını kontrol edin. Ana ekrandaki karartma çubuğunu kullanabilirsiniz.",
  "dim.strength": "Güç",
  "dim.off": "Kapalı",
  "dim.note": "Her uygulamanın üstünde renk katmanı. OLED’de gerçekten kararır; LCD’de arka ışık kalır ama sıcak renkler mavi ışığı azaltır.",

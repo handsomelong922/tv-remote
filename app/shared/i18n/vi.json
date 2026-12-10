@@ -3013,6 +3013,7 @@
  "kidsdlg.rec_copy_fail": "Không chép hoặc in được, hãy chép tay các mã.",
  "lockdlg.title": "🔒 Khóa app",
  "dim.title": "🔅 Giảm độ sáng",
+ "dim.native_unavailable": "Không chỉnh được độ sáng TV. Hãy kiểm tra chế độ sáng tự động. Thanh làm tối chính vẫn dùng được.",
  "dim.strength": "Độ mạnh",
  "dim.off": "Tắt",
  "dim.note": "Phủ một lớp màu lên mọi app. Màn OLED tối thật; màn LCD vẫn sáng đèn nền nhưng màu ấm giảm ánh sáng xanh.",

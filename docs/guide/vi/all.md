@@ -1065,6 +1065,8 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 
 > 💡 Giảm độ sáng tối thật trên màn OLED; màn LCD vẫn sáng đèn nền nhưng màu ấm vẫn bớt ánh sáng xanh. Cần TV Setup.
 
+Thanh dưới chỉnh lớp phủ màu. Chạm nút màu bên phải để chọn màu hoặc chỉnh đèn nền qua ADB trên TV hỗ trợ.
+
 ## Chọn đầu ra âm thanh
 
 1. Bấm **Thêm phím** → **Tiện ích** → **Âm thanh ra**.
