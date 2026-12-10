@@ -39,4 +39,3 @@ jobs:
           test "$("$adb" -s emulator-5554 shell getprop sys.boot_completed | tr -d '\r')" = 1
           "$adb" -s emulator-5554 shell input keyevent 82
           timeout 220 bash dev/test/adb-ime-probe/run-on-emulator.sh emulator-5554
-

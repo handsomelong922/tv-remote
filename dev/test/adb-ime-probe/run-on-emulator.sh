@@ -34,8 +34,21 @@ sign "$tmp/fixture-unsigned.apk" "$tmp/fixture.apk"
 sign "$tmp/bridge/bridge-unsigned.apk" "$tmp/bridge.apk"
 ad install "$tmp/fixture.apk"
 ad install "$tmp/bridge.apk"
-ad shell ime enable dev.tvremote.adbime/.BridgeIme
-ad shell ime set dev.tvremote.adbime/.BridgeIme
+ime_id=dev.tvremote.adbime/.BridgeIme
+for i in {1..15}; do
+    ad shell ime list -a -s | tr -d '\r' > "$tmp/methods"
+    if grep -Fxq "$ime_id" "$tmp/methods"; then break; fi
+    sleep 1
+done
+grep -Fx "$ime_id" "$tmp/methods"
+# API 28 emulators can retain a default IME id not present yet after first boot.
+# Reset only on this disposable emulator, before selecting the test IME.
+if [[ -n "$original" && "$original" != null ]] && ! grep -Fxq "$original" "$tmp/methods"; then
+    ad shell ime reset
+fi
+ad shell ime enable "$ime_id"
+ad shell ime set "$ime_id"
+[[ $(ad shell settings get secure default_input_method | tr -d '\r') == "$ime_id" ]]
 query() {
     ad shell am broadcast -n dev.tvremote.adbime/.ShellCommand -a dev.tvremote.adbime.SHELL_COMMAND --es op "$@" |
         tr -d '\r' | sed -n 's/.*data="\([^"]*\)".*/\1/p'
