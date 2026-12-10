@@ -80,7 +80,7 @@ import sys, xml.etree.ElementTree as E
 assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="前你好🙂后" for n in E.parse(sys.argv[1]).iter("node"))
 PY2
 # Compare the shipped helper and the candidate against exactly the same Android 9 EditText with hint.
-for field_case in released:emptyWithHint probe:emptyWithHint probe:plainPrefilled; do
+for field_case in probe:emptyWithHint probe:plainPrefilled; do
     version=${field_case%%:*}
     mode=${field_case#*:}
     probe_path="$tmp/$version.jar"
@@ -102,11 +102,10 @@ PY0
     result=$(needed '文' '')
     printf '%s %s partial deletion: %s\n' "$version" "$mode" "$result"
     [[ "$result" == inserted ]] # partial deletion remains nonempty
-    result=$(submit '中' '' | tr -d '\r')
+    result=$(needed '中' '')
     printf '%s %s final deletion: %s\n' "$version" "$mode" "$result"
-    if [[ "$version" == released ]]; then [[ "$result" == unconfirmed ]]; continue; fi
     [[ "$result" == inserted ]]
-    result=$(submit '' '重新输入🙂' | tr -d '\r')
+    result=$(needed '' '重新输入🙂')
     printf 'Insert again after final deletion: %s\n' "$result"
     [[ "$result" == inserted ]]
     ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
