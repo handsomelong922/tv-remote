@@ -1,0 +1,11 @@
+// Route the single rate-limited dependency group to Google's documented Maven Central mirror.
+// Existing repositories still resolve all other dependencies unchanged.
+gradle.beforeSettings { settings ->
+    [settings.pluginManagement.repositories, settings.dependencyResolutionManagement.repositories].each { repositories ->
+        repositories.maven { repo ->
+            repo.name = "tvr-google-central-errorprone"
+            repo.url = "https://maven-central.storage-download.googleapis.com/maven2/"
+            repo.content { filter -> filter.includeGroup("com.google.errorprone") }
+        }
+    }
+}

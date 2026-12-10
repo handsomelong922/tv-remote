@@ -14,6 +14,7 @@ original=$(ad shell settings get secure default_input_method | tr -d '\r')
 cleanup() {
     if [[ "$original" != null && -n "$original" ]]; then ad shell ime set "$original" >/dev/null 2>&1 || true; fi
     ad uninstall dev.tvremote.adbime >/dev/null 2>&1 || true
+    ad uninstall org.BroTech.gege.pilibro >/dev/null 2>&1 || true
     ad uninstall dev.tvremote.probe >/dev/null 2>&1 || true
     ad shell rm -f /data/local/tmp/tvr-ime-bridge-fixture.xml >/dev/null 2>&1 || true
     rm -rf "$tmp"
@@ -82,9 +83,9 @@ grep -q "permission_blocked" "$tmp/permission.log"
 ! grep -q "received_unexpected" "$tmp/permission.log"
 echo "An ordinary app could not invoke the text receiver, even with the current token."
 repo=$(git rev-parse --show-toplevel)
-kotlinc fixture/PhoneWire.kt "$repo/app/android/src/main/kotlin/dev/tvremote/phone/remote/AdbImeManual.kt" \
+kotlinc fixture/PhoneWire.kt "$repo/app/android/src/main/kotlin/dev/tvremote/phone/remote/"{AdbImeManual,PiliBroSearch}.kt \
     -include-runtime -d "$tmp/phone-wire.jar"
-submit() { java -jar "$tmp/phone-wire.jar" "$sdk/platform-tools/adb" emulator-5554 "$1"; }
+submit() { java -jar "$tmp/phone-wire.jar" "$sdk/platform-tools/adb" emulator-5554 "$@"; }
 send_result=$(submit '你好ABC123🙂')
 printf 'Phone text protocol: %s\n' "$send_result"
 [[ "$send_result" == CONFIRMED ]]
@@ -112,3 +113,40 @@ done
 [[ $(query commit --es field "$third" --es body "$body") == no_field ]]
 [[ $(submit '不要填密码') == NO_FIELD ]]
 echo "Focus changes and password editors were rejected."
+
+start --ez plainEmpty true
+await_field >/dev/null
+long=$(python3 -c 'print("山河你好ABCDE乐🙂" * 100, end="")')
+long_result=$(submit "$long")
+printf 'Long Android 9 field confirmation: %s\n' "$long_result"
+[[ "$long_result" == CONFIRMED ]]
+ad shell uiautomator dump /data/local/tmp/tvr-ime-bridge-fixture.xml >/dev/null
+ad exec-out cat /data/local/tmp/tvr-ime-bridge-fixture.xml >"$tmp/long.xml"
+python3 - "$tmp/long.xml" "$long" <<'PYLONG'
+import sys, xml.etree.ElementTree as E
+assert any(n.get("content-desc") == "TV Remote fixture input" and n.get("text") == sys.argv[2] for n in E.parse(sys.argv[1]).iter("node"))
+print("The full long mixed draft appeared in the TV field, without duplicates.")
+PYLONG
+
+mkdir -p "$tmp/pili-classes" "$tmp/pili-dex"
+javac --release 8 -encoding UTF-8 -cp "$jar" -d "$tmp/pili-classes" pilibro-fixture/RouteFixture.java
+"$bt/d8" --lib "$jar" --min-api 28 --output "$tmp/pili-dex" "$tmp/pili-classes/org/BroTech/gege/pilibro/RouteFixture.class"
+"$bt/aapt2" link -I "$jar" --manifest pilibro-fixture/AndroidManifest.xml -o "$tmp/pili-unsigned.apk"
+(cd "$tmp/pili-dex"; zip -qj "$tmp/pili-unsigned.apk" classes.dex)
+sign "$tmp/pili-unsigned.apk" "$tmp/pili.apk"
+ad install "$tmp/pili.apk"
+if [[ -n "$original" && "$original" != null ]] && grep -Fxq "$original" "$tmp/methods"; then
+    ad shell ime set "$original"
+    [[ $(submit "" check) == IME_NOT_SELECTED ]]
+    echo "Phone correctly identified a selected keyboard other than TV Remote Input."
+fi
+for query_text in "你好 & +'%" "下集2026?"; do
+    [[ $(submit "$query_text" pili) == OPENED ]]
+    ad shell uiautomator dump /data/local/tmp/tvr-ime-bridge-fixture.xml >/dev/null
+    ad exec-out cat /data/local/tmp/tvr-ime-bridge-fixture.xml >"$tmp/uri.xml"
+    python3 - "$tmp/uri.xml" "$query_text" <<'PYURI'
+import sys, xml.etree.ElementTree as E
+assert any(n.get("content-desc") == "PiliBro route fixture" and n.get("text") == sys.argv[2] for n in E.parse(sys.argv[1]).iter("node"))
+PYURI
+done
+echo "Android 9 fixture received exact Unicode search terms on cold and warm launch."
