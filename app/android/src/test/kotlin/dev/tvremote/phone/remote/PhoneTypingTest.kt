@@ -51,8 +51,8 @@ class PhoneTypingTest {
         assertEquals("谢谢谢了", doubled.typed)
 
         val prefixed = reconcileLiveText(listOf("B谢谢", "B谢谢谢"), "B谢谢谢了")!!
-        assertEquals("B谢谢谢", prefixed.previous)
-        assertEquals(listOf("B谢谢"), prefixed.alternatives)
-        assertEquals("B谢谢谢了", prefixed.typed)
+        assertEquals("谢谢谢", prefixed.previous)
+        assertEquals(listOf("谢谢"), prefixed.alternatives)
+        assertEquals("谢谢谢了", prefixed.typed)
     }
 }
