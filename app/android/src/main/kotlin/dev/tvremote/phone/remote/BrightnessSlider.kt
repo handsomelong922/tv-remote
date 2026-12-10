@@ -23,16 +23,17 @@ internal class BrightnessSlider(private val a: MainActivity, private val bar: Se
     private var desired: Int? = null
     private val commit = Runnable { write() }
     init {
-        bar.max = 99                   // 1..100%, never extinguish a panel.
+        bar.max = PanelBrightness.LAST_STEP // 1%, then five-point steps; never extinguish a panel.
         bar.keyProgressIncrement = 1
         bar.contentDescription = T("tvread.set_screen_brightness")
         paint(null)
         bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser || state == null) return
-                desired = progress + 1
-                label.text = "${progress + 1}%"
-                if (!dragging) { a.ui.removeCallbacks(commit); a.ui.postDelayed(commit, 180) }
+                val percent = PanelBrightness.percentAt(progress)
+                desired = percent
+                label.text = "$percent%"
+                if (!dragging) { a.ui.removeCallbacks(commit); a.ui.postDelayed(commit, 100) }
             }
             override fun onStartTrackingTouch(bar: SeekBar) { dragging = true; a.ui.removeCallbacks(commit) }
             override fun onStopTrackingTouch(bar: SeekBar) { dragging = false; write() }
@@ -42,7 +43,7 @@ internal class BrightnessSlider(private val a: MainActivity, private val bar: Se
     private fun paint(s: PanelBrightness.State?) {
         bar.isEnabled = s != null
         label.text = s?.let { "${it.percent}%" } ?: "—"
-        bar.progress = ((s?.percent ?: 1) - 1).coerceIn(0,99)
+        bar.progress = PanelBrightness.stepFor(s?.percent ?: 1)
         label.contentDescription = if (s == null) T("dim.native_unavailable") else bar.contentDescription.toString() + " " + label.text
     }
     fun reset() { refresh(null, force = true) }
@@ -67,16 +68,27 @@ internal class BrightnessSlider(private val a: MainActivity, private val bar: Se
     private val helperHash by lazy {
         java.security.MessageDigest.getInstance("SHA-256").digest(helper).joinToString("") { "%02x".format(it) }
     }
+    // Used only on the serial I/O worker. Reuse install discovery for this ADB connection;
+    // every execution still checks the exact SHA-256 on the TV before using the helper.
+    private var cachedPath: Pair<dev.tvremote.core.adb.Adb, String>? = null
+    private var cachedGeneration = -1L
     private fun panel(tv: Tv, g: Long, level: Int?): Int? {
         check(valid(tv, g))
-        val path = RemoteLabels.install(tv.adb(), helper)
+        val adb = tv.adb()
+        val path = cachedPath?.takeIf { cachedGeneration == g && it.first === adb }?.second
+            ?: RemoteLabels.install(adb, helper).also {
+                cachedGeneration = g
+                cachedPath = adb to it
+            }
         val args = if (level == null) "read" else "set " + level.also { require(it in 1..100) }
         // Only factory, read-only framework libraries. The matching ROM supplies its own typed AIDL.
         val cp = "$path:/system/framework/mitvmiddleware.jar:/system/framework/mitvmiddlewareimpl.jar"
-        val out = shell(tv, g, "if [ \"\$(toybox sha256sum $path | cut -d' ' -f1)\" = \"$helperHash\" ]; then " +
-            "CLASSPATH=$cp app_process / dev.tvremote.core.MiPanel $args 2>/dev/null; fi")
+        check(valid(tv, g) && tv.adb() === adb)
+        val out = adb.shell("if [ \"\$(toybox sha256sum $path | cut -d' ' -f1)\" = \"$helperHash\" ]; then " +
+            "CLASSPATH=$cp app_process / dev.tvremote.core.MiPanel $args 2>/dev/null; fi", 3500)
         return out.lineSequence().map { it.trim() }.filter { it.startsWith("TVR_PANEL=") }
             .singleOrNull()?.substringAfter('=')?.toIntOrNull()?.takeIf { it in 1..100 }
+            .also { if (it == null) cachedPath = null }
     }
     private fun shell(tv: Tv, g: Long, cmd: String): String {
         check(valid(tv, g))

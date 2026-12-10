@@ -19,6 +19,9 @@ object PanelBrightness {
         "getprop ro.build.display.id", "getprop ro.build.version.incremental", get("system","backLightForNormal"),
         // Read only: don't try to drive a kernel node or an HDMI box's status LED.
         "for f in /sys/class/backlight/*/max_brightness; do if [ -r \"\$f\" ]; then cat \"\$f\"; break; fi; done").joinToString("; ")
+    const val LAST_STEP = 20
+    fun percentAt(step: Int): Int = if (step <= 0) 1 else step.coerceAtMost(LAST_STEP) * 5
+    fun stepFor(percent: Int): Int = (0..LAST_STEP).minByOrNull { kotlin.math.abs(percent.coerceIn(1, 100) - percentAt(it)) } ?: 0
     enum class Route { ANDROID, MI, MI_DUAL, MI_A55 }
     data class State(val route: Route, val percent: Int, internal val legacyPercent: Int? = null)
     private val vendorSdk = listOf("tcl","sony","hisense","vidaa","skyworth","coocaa","changhong","xgimi","jmgo","vimgo","fengmi","formovie","letv","leeco","konka")
@@ -27,6 +30,12 @@ object PanelBrightness {
     private val auditedBuild = Regex("(?<![0-9.])24\\.7\\.4\\.3982(?![0-9.])")
     fun read(sh: (String) -> String): State? = read(sh, null)
     fun read(sh: (String) -> String, native: ((Int?) -> Int?)?): State? {
+        val route = inspect(sh) ?: return null
+        if (route.route != Route.MI_A55) return route
+        return native?.invoke(null)?.takeIf { it in 1..100 }?.let { State(Route.MI_A55, it) }
+    }
+    // Inspect only identifies the route; the A55 setting is not a hardware-level reading.
+    private fun inspect(sh: (String) -> String): State? {
         val lines = sh(PROBE).trimEnd().lines().map { it.trim() }
         if (lines.size !in 12..13) return null
         val model = lines[1].uppercase(java.util.Locale.ROOT).replace('_','-')
@@ -40,7 +49,7 @@ object PanelBrightness {
                 model == "MITV-ASTP0" && lines[7].equals("mulan", true) && lines[8] == "28" &&
                 (auditedBuild.containsMatchIn(lines[9]) || auditedBuild.containsMatchIn(lines[10])) &&
                 lines[11].toIntOrNull()?.let { it in 0..100 } == true) {
-                return native?.invoke(null)?.takeIf { it in 1..100 }?.let { State(Route.MI_A55, it) }
+                return State(Route.MI_A55, -1)
             }
             val legacy = lines[5].toIntOrNull()?.takeIf { it in 0..100 } ?: return null
             if (lines[6] == "null") return State(Route.MI, legacy)
@@ -55,7 +64,9 @@ object PanelBrightness {
     /** Called when a drag is committed, not on every pixel. Re-probe first in case automatic mode changed. */
     fun set(sh: (String) -> String, last: State, pct: Int, native: ((Int?) -> Int?)? = null): State? {
         if (pct !in 1..100) return null // Zero on Xiaomi can blank the screen completely.
-        val before = read(sh, native)?.takeIf { it.route == last.route } ?: return null
+        val before = inspect(sh)?.takeIf { it.route == last.route } ?: return null
+        // The A55 helper's set action reads the live level, guards the relative change and
+        // verifies it itself. Do not launch a redundant read-only instance before it.
         if (before.percent == pct && (before.legacyPercent == null || before.legacyPercent == pct)) return before
         val writes = when (before.route) {
             Route.MI_A55 -> return native?.invoke(pct)?.takeIf { it == pct }?.let { State(Route.MI_A55, it) }

@@ -84,10 +84,31 @@ class PanelBrightnessTest {
         val s = PanelBrightness.read(d::shell, ctl)!!
         assertEquals(70, s.percent); assertEquals(listOf<Int?>(null), asks)
         assertEquals(45, PanelBrightness.set(d::shell, s, 45, ctl)?.percent)
-        assertEquals(listOf(null, null, 45), asks); assertTrue(d.writes.isEmpty())
+        assertEquals(listOf(null, 45), asks); assertTrue(d.writes.isEmpty())
         d.mode = "1"; assertNull(PanelBrightness.set(d::shell, s, 65, ctl)); assertEquals(45, actual)
         d.mode = "0"; d.build = "24.7.4.39829"; assertNull(PanelBrightness.read(d::shell, ctl))
         d.build = "24.7.4.3982"; assertNull(PanelBrightness.read(d::shell) { null })
+    }
+
+    @Test fun fivePointStepsKeepOneAsTheMinimum() {
+        val steps = (0..PanelBrightness.LAST_STEP).map(PanelBrightness::percentAt)
+        assertEquals(listOf(1) + (5..100 step 5).toList(), steps)
+        steps.forEachIndexed { index, pct -> assertEquals(index, PanelBrightness.stepFor(pct)) }
+        assertEquals(0, PanelBrightness.stepFor(0))
+        assertEquals(14, PanelBrightness.stepFor(72))
+    }
+
+    @Test fun a55RefusesFailedConfirmationWithoutRetryingTheWrite() {
+        val d = Device(brand="Xiaomi", model="MiTV-ASTP0", device="mulan", api="28", build="24.7.4.3982", saved="70")
+        val asks = mutableListOf<Int?>()
+        val ctl: (Int?) -> Int? = { asks.add(it); if (it == null) 70 else null }
+        val before = PanelBrightness.read(d::shell, ctl)!!
+        assertNull(PanelBrightness.set(d::shell, before, 65, ctl))
+        assertEquals(listOf(null, 65), asks)
+        d.mode = "1"
+        assertNull(PanelBrightness.set(d::shell, before, 55, ctl))
+        assertEquals(listOf(null, 65), asks)
+        assertTrue(d.writes.isEmpty())
     }
 
     @Test fun readbackIsRequiredAndReadErrorsAreNotLevels() {
