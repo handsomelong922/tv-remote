@@ -99,7 +99,14 @@ public final class FocusedText {
     private static String editorText(AccessibilityNodeInfo node) {
         if (showingHint(node)) return "";
         CharSequence value = node.getText();
-        return value == null ? null : value.toString();
+        if (value != null) return value.toString();
+        // Framework EditText on Android 9 exposes its hint when empty; without a hint that value is null.
+        // Never infer emptiness for an unknown/virtual editor, another Android version, or an untyped field.
+        int inputClass = node.getInputType() & InputType.TYPE_MASK_CLASS;
+        if (Build.VERSION.SDK_INT == 28 && "android.widget.EditText".contentEquals(
+                node.getClassName() == null ? "" : node.getClassName()) &&
+                inputClass == InputType.TYPE_CLASS_TEXT && !password(node)) return "";
+        return null;
     }
 
     /** Some TVs update the accessibility snapshot asynchronously. Re-read the same node; never replay the write. */
