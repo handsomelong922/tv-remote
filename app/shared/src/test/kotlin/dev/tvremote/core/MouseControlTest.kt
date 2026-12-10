@@ -1,0 +1,121 @@
+package dev.tvremote.core
+
+import dev.tvremote.core.adb.AdbPort
+import dev.tvremote.core.picture.Tv
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.DataInputStream
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.file.Files
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+
+/** Exercise the same Tv.mouse* entry points as the phone pad over real loopback ADB framing.
+ * Hold the first control OKAY: on a legacy (one packet per RTT) TV motion must have already arrived. */
+class MouseControlTest {
+    private val host = "127.0.0.19"
+
+    @Test(timeout = 15000) fun firstMovementNeedsNoSecondRoundTripAndGesturesKeepTheirOrder() = checkMouse(false)
+    @Test(timeout = 15000) fun firstMovementAfterRestCreatesTheMouseOnTheReopenedStream() = checkMouse(true)
+
+    @Test(timeout = 15000) fun aLateAckDoesNotReplaySupersededPointerTravel() = checkMouse(false, true)
+
+    private fun checkMouse(rest: Boolean, slow: Boolean = false) {
+        val writes = LinkedBlockingQueue<ByteArray>()
+        val ready = java.util.concurrent.CountDownLatch(1)
+        val firstAck = java.util.concurrent.CountDownLatch(1)
+        val dir = Files.createTempDirectory("mouse-control").toFile()
+        ServerSocket(0, 4, InetAddress.getByName(host)).use { server ->
+            AdbPort.remember(dir, host, server.localPort)
+            Thread {
+                while (!server.isClosed) {
+                    val s = try { server.accept() } catch (_: Exception) { break }
+                    Thread { s.use { try { peer(it, writes, firstAck) } catch (_: java.io.IOException) {} } }.apply { isDaemon = true }.start()
+                }
+            }.apply { isDaemon = true }.start()
+            val tv = Tv(dir, { byteArrayOf(1) }, host, null, 0, 0, false, object : Tv.Listener {
+                override fun onStatus(key: String, detail: String) { if (key == "live") ready.countDown() }
+                override fun wantsNetwork() = false
+                override fun onNetwork(mac: String, lan: String, tailscale: String) {}
+                override fun onVideoSize(w: Int, h: Int) {}
+            })
+            fun read() = requireNotNull(writes.poll(4, TimeUnit.SECONDS)) { "no control write" }
+            try {
+                assertTrue("control not ready", ready.await(6, TimeUnit.SECONDS))
+                if (rest) tv.rest()
+                tv.mouseOpen(); tv.mouseMove(9, -2)
+                val first = read(); val b = ByteBuffer.wrap(first)
+                assertEquals("UHID_CREATE before input even on the new stream", 12, b.get().toInt())
+                assertEquals(1, b.short.toInt()); b.position(7)
+                val len = b.get().toInt() and 255; b.position(b.position() + len)
+                val desc = b.short.toInt() and 65535; b.position(b.position() + desc)
+                if (slow) {
+                    // The sender's old 3-second get(timeout) left an extra frozen batch on the I/O queue.
+                    // Move then reverse while our first WRTE is unacknowledged: on recovery neither
+                    // intermediate position may be replayed (net zero), but the final wheel still arrives.
+                    tv.mouseMove(21, 0); Thread.sleep(3300); tv.mouseMove(-21, 0, 0, 1)
+                    firstAck.countDown()
+                    var done = false
+                    while (!done) {
+                        val packet = ByteBuffer.wrap(read())
+                        while (packet.hasRemaining()) {
+                            assertEquals(13, packet.get().toInt()); packet.short; packet.short; packet.get()
+                            val dx = packet.get().toInt(); packet.get()
+                            assertTrue("stale intermediate movement $dx", dx == 0 || dx == 9)
+                            if (packet.get().toInt() == 1) done = true
+                        }
+                    }
+                    return
+                }
+                assertEquals("first movement must not wait for a separate ADB OKAY", 9, b.remaining())
+                val report = ByteArray(9); b.get(report)
+                assertArrayEquals(byteArrayOf(13,0,1,0,4,0,9,-2,0), report)
+                tv.mouseMove(0, 0, 1); tv.mouseMove(12, 3, 1); tv.mouseMove(0, 0, 0); tv.mouseMove(0, 0, 0, -1)
+                firstAck.countDown()
+                val next = ArrayList<Byte>()
+                while (next.size < 36) next.addAll(read().toList())
+                assertArrayEquals(byteArrayOf(13,0,1,0,4,1,0,0,0, 13,0,1,0,4,1,12,3,0,
+                    13,0,1,0,4,0,0,0,0, 13,0,1,0,4,0,0,0,-1), next.toByteArray())
+                tv.mouseClose()
+                assertArrayEquals(byteArrayOf(14,0,1), read())
+            } finally {
+                firstAck.countDown(); tv.mouseClose(); tv.stop(); AdbPort.remember(dir, host, 5555)
+            }
+        }
+    }
+
+    private fun peer(s: Socket, writes: LinkedBlockingQueue<ByteArray>, firstAck: java.util.concurrent.CountDownLatch) {
+        val input = DataInputStream(s.getInputStream())
+        val ctl = mutableSetOf<Int>()
+        fun send(cmd: Int, remote: Int, local: Int, data: ByteArray = ByteArray(0)) {
+            val b = ByteBuffer.allocate(24 + data.size).order(ByteOrder.LITTLE_ENDIAN)
+            b.putInt(cmd).putInt(remote).putInt(local).putInt(data.size).putInt(data.sumOf { it.toInt() and 255 }).putInt(cmd.inv()).put(data)
+            s.getOutputStream().write(b.array())
+        }
+        while (true) {
+            val head = ByteArray(24); input.readFully(head)
+            val b = ByteBuffer.wrap(head).order(ByteOrder.LITTLE_ENDIAN)
+            val cmd = b.int; val local = b.int; b.int
+            val data = ByteArray(b.int); input.readFully(data); val remote = local + 10
+            when (cmd) {
+                0x4e584e43 -> send(cmd, 0x01000000, 4096, "device::\u0000".toByteArray())
+                0x4e45504f -> {
+                    send(0x59414b4f, remote, local)
+                    val line = String(data, Charsets.UTF_8)
+                    if (line.startsWith("localabstract:")) {
+                        ctl.add(local); send(0x45545257, remote, local, byteArrayOf(0))
+                    } else if (!line.startsWith("shell:CLASSPATH=")) {
+                        send(0x45545257, remote, local, "Fixture#tvr-sep#28#tvr-sep#1#tvr-sep##tvr-sep##tvr-sep#".toByteArray())
+                        send(0x45534c43, remote, local)
+                    }
+                }
+                0x45545257 -> { if (local in ctl) { writes.put(data); firstAck.await(5, TimeUnit.SECONDS) }; send(0x59414b4f, remote, local) }
+                0x45534c43 -> ctl.remove(local)
+            }
+        }
+    }
+}

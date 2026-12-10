@@ -440,6 +440,7 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     override fun onStop() {
         super.onStop()
         foreground = false
+        if (::kbdWatch.isInitialized) kbdWatch.reset()                // discard the outgoing screen’s pending input-method reply
         awaySince = android.os.SystemClock.elapsedRealtime()
         if (!isChangingConfigurations) ui.postDelayed(quietUpdate, 3000) // before Android 14 freezes a cached app (~10 s)
         if (wasPip) stopPicture()                                     // the PiP window was dismissed: no one watches, the TV stops encoding

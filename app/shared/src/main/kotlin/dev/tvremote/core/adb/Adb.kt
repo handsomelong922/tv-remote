@@ -21,6 +21,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import javax.crypto.Cipher
 import dev.tvremote.core.B64
 import dev.tvremote.core.WireLog
@@ -36,6 +37,7 @@ class Adb(private val dir: File) : Closeable {
     fun interface Prompt { fun waitingForUser() }
 
     private class Msg(val cmd: Int, val arg0: Int, val arg1: Int, val data: ByteArray)
+    private enum class OpenWait { STREAM, PROBE, CONFIRM }
 
     /** One ADB stream. Reads block until data, end of stream or the timeout; writes block until the TV acknowledges. */
     inner class Stream internal constructor(internal val local: Int) : Closeable {
@@ -87,7 +89,9 @@ class Adb(private val dir: File) : Closeable {
 
         /** Everything until the end of the stream. With [quietMs], gives up when nothing has come for that long (a command that hangs). */
         @Throws(IOException::class)
-        fun readAll(quietMs: Long = 0): String {
+        fun readAll(quietMs: Long = 0): String = readAll(quietMs, cutSilentLink = true)
+
+        internal fun readAll(quietMs: Long, cutSilentLink: Boolean): String {
             val out = ByteArrayOutputStream()
             val buf = ByteArray(8192)
             while (true) {
@@ -96,7 +100,7 @@ class Adb(private val dir: File) : Closeable {
                 if (n == 0) {
                     // as open(): only a connection silent for that long is dead; one still sending on other streams (a copy, the
                     // picture) has one command hanging, and closing it all cut those halfway. Then this stream alone goes.
-                    if ((System.nanoTime() - heard) / 1_000_000 >= quietMs) kill() else close()
+                    if (cutSilentLink && (System.nanoTime() - heard) / 1_000_000 >= quietMs) kill() else close()
                     throw IOException("the TV stopped answering")
                 }
                 out.write(buf, 0, n)
@@ -499,7 +503,9 @@ class Adb(private val dir: File) : Closeable {
 
     /** Opens an ADB service, e.g. "shell:ls" or "localabstract:name". Throws if the TV refuses it. */
     @Throws(IOException::class)
-    fun open(service: String, answerMs: Long = 10000): Stream {
+    fun open(service: String, answerMs: Long = 10000): Stream = open(service, answerMs, OpenWait.STREAM)
+
+    private fun open(service: String, answerMs: Long, wait: OpenWait): Stream {
         if (dead) throw NotSent("adb connection lost")
         val s = synchronized(this) { Stream(nextId++) }
         streams[s.local] = s
@@ -511,8 +517,13 @@ class Adb(private val dir: File) : Closeable {
             val t0 = System.nanoTime()
             while (!s.opened.tryAcquire(1000, TimeUnit.MILLISECONDS)) {
                 val now = System.nanoTime()
-                if ((now - heard) / 1_000_000 >= answerMs && (now - t0) / 1_000_000 >= answerMs) { s.end(); kill(); throw IOException("no answer from the TV") }
-                if ((now - t0) / 1_000_000 >= maxOf(answerMs, BUSY_OPEN_MS)) { s.end(); throw IOException("the TV is busy") }
+                val elapsed = (now - t0) / 1_000_000
+                val silent = (now - heard) / 1_000_000 >= answerMs
+                if (elapsed >= answerMs && (silent || wait != OpenWait.STREAM || elapsed >= BUSY_OPEN_MS)) {
+                    s.end()
+                    if (silent && wait != OpenWait.PROBE) kill()
+                    throw IOException(if (silent) "no answer from the TV" else "the TV is busy")
+                }
             }
         } catch (e: InterruptedException) {
             throw IOException("interrupted")
@@ -597,8 +608,22 @@ class Adb(private val dir: File) : Closeable {
 
     fun isDead(): Boolean = dead
 
-    /** Asks the TV for a trivial answer within [ms]; a connection that died quietly is closed by the asking. */
-    fun alive(ms: Long): Boolean = try { open("shell:echo", ms).use { it.readAll(ms) }; !dead } catch (e: IOException) { false }
+    private val healthCheck = AtomicBoolean()
+
+    /** A short resume probe can miss on a waking TV; confirm silence before closing the shared connection. */
+    fun alive(ms: Long): Boolean {
+        if (dead || !::output.isInitialized) return false
+        if (!healthCheck.compareAndSet(false, true)) return !dead     // another owner already checks this socket
+        try {
+            fun echo(wait: OpenWait): Boolean = try {
+                open("shell:echo", ms, wait).use { it.readAll(ms, cutSilentLink = wait == OpenWait.CONFIRM) }
+                !dead
+            } catch (e: IOException) { false }
+            return echo(OpenWait.PROBE) || (!dead && echo(OpenWait.CONFIRM))
+        } finally {
+            healthCheck.set(false)
+        }
+    }
 
     /** Closes it once the last one sharing it lets go (see [connectOrShare]); a connection nobody shares closes at once. */
     override fun close() { if (users.decrementAndGet() <= 0) kill() }

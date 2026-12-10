@@ -234,8 +234,8 @@ internal fun MainActivity.airPad(): FrameLayout {
                         val speed = kotlin.math.hypot(ddx, ddy) / dt     // dp per ms
                         val k = TOUCH_GAIN * (1f + minOf(speed, 3f) * TOUCH_BOOST)
                         airMove(ddx * k, ddy * k, dragCarry)
+                        lx = ev.x; ly = ev.y; lt = ev.eventTime      // only consume travel we actually sent; keep the tap slop until a drag is certain
                     }
-                    lx = ev.x; ly = ev.y; lt = ev.eventTime
                     fx.touch(ev.x, ev.y)
                 }
             }

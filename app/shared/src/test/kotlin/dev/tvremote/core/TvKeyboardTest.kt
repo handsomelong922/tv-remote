@@ -58,6 +58,30 @@ class TvKeyboardTest {
         assertTrue(asked.all { it == TvKeyboard.PROTO })
     }
 
+    @Test fun connectingWithTheTvKeyboardAlreadyShownDoesNotOpenThePhoneKeyboard() {
+        val f = TvKeyboard.Follow()
+        assertEquals(Do.NONE, f.read(true))
+        assertEquals(Do.NONE, f.read(true))
+        assertEquals(Do.NONE, f.read(false))                          // never close a manually opened box
+        assertEquals(Do.OPEN, f.read(true))
+    }
+
+    @Test fun phoneAutoOpenRequiresVisibleImeNotHistoricalOrOnlyFocusedEditor() {
+        val phoneProto = TvKeyboard.Reader(includeFocused = false)
+        assertFalse(phoneProto.ask { FIELD })
+        assertTrue(phoneProto.ask { CHIP.replace("1a 1c", "1a 1e") + " 60 01" })
+        val phoneText = TvKeyboard.Reader(includeFocused = false)
+        var dump = "mInputShown=false\n  inputType=0x11 fieldId=0xffffffff"
+        val ask = { phoneText.ask { if (it == TvKeyboard.PROTO) "unsupported" else dump } }
+        assertFalse(ask())
+        dump = "mInputShown=true"
+        assertTrue(ask())
+        dump = "inputType=0x11 fieldId=0xffffffff"                     // unknown isn't a synthetic hidden edge
+        assertTrue(runCatching { ask() }.isFailure)
+        dump = ""
+        assertTrue(runCatching { ask() }.isFailure)
+    }
+
     @Test fun opensThenClosesWhenNothingWasTyped() {
         val f = TvKeyboard.Follow()
         assertEquals(Do.NONE, f.read(false))
@@ -69,13 +93,13 @@ class TvKeyboardTest {
 
     @Test fun keepsTheBoxWhenSomethingWasTyped() {
         val f = TvKeyboard.Follow()
-        f.read(true); f.typedByPerson()
+        f.read(false); f.read(true); f.typedByPerson()
         assertEquals(Do.NONE, f.read(false))
     }
 
     @Test fun staysShutAfterThePersonClosedIt() {
         val f = TvKeyboard.Follow()
-        f.read(true); f.closedByPerson()
+        f.read(false); f.read(true); f.closedByPerson()
         assertEquals(Do.NONE, f.read(true))
         assertEquals(Do.NONE, f.read(false))
         assertEquals(Do.OPEN, f.read(true))                           // a new keyboard session opens it again

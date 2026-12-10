@@ -592,6 +592,7 @@ class Tv(
         } finally {
             control = null
             resting = false
+            if (!stalled || stopped) mouseClose()
             screen?.release()
             if (capture != null) endCapture(socks)
             capture = null
@@ -599,7 +600,8 @@ class Tv(
             for (s in socks) try { s.close() } catch (ignored: Exception) { }
             try { server?.close() } catch (ignored: Exception) { }    // its shell ends: the loop on the TV kills scrcpy-server now,
             letGo()                                                   // also when the connection stays on for others sharing it
-            io.shutdownNow()
+            // shutdownNow removes work not yet started, but does not complete its Future.
+            io.shutdownNow().forEach { (it as? java.util.concurrent.Future<*>)?.cancel(false) }
         }
     }
 
@@ -898,14 +900,16 @@ class Tv(
     fun stopped(): Boolean = stopped
 
     // ---- input: scrcpy control messages (big-endian), see ControlMessageReader.java in scrcpy ----
-    private fun send(msg: ByteArray): java.util.concurrent.Future<*>? {
+    private fun send(msg: ByteArray) = sendControl { it.write(msg) }
+
+    private fun sendControl(write: (Adb.Stream) -> Unit): java.util.concurrent.Future<*>? {
         val by = carrier
-        if (by != null && by.control != null && !by.stopped) return by.send(msg)   // its scrcpy-server takes it: ours may rest
+        if (by != null && by.control != null && !by.stopped) return by.sendControl(write)   // its scrcpy-server takes it: ours may rest
         if (resting) back() else if (control == null) return null
         if (io.isShutdown) return null
         ownUse = System.currentTimeMillis()
         try {
-            return io.submit { val c = control ?: ownControl() ?: return@submit; try { c.write(msg) } catch (ignored: IOException) { } }
+            return io.submit { val c = control ?: ownControl() ?: return@submit; try { write(c) } catch (ignored: IOException) { } }
         } catch (shuttingDown: RuntimeException) {
             return null                                               // session ended between the check and the call
         }
@@ -1002,22 +1006,15 @@ class Tv(
     // server that had none (the "it works, then not" of the Manage screen). Made again in whichever server takes them now.
     @Volatile private var mouseAt: Adb.Stream? = null
 
-    /** Makes the TV's mouse; a second call while it exists does nothing. */
-    fun mouseOpen() {
-        if (mouseOn) return
-        mouseOn = true
-        mouseAt = null
-        mouseHere()
-    }
+    /** Arm the TV mouse; its first report creates it on the selected live control stream. */
+    fun mouseOpen() = synchronized(mouseLock) { mouseOn = true }
 
-    private fun mouseHere() {
-        val by = carrier
-        val at = (if (by != null && by.control != null && !by.stopped) by.control else control) ?: return   // resting: send() wakes it, the next report makes it
-        if (at === mouseAt) return
-        mouseAt = at
+    // Resolve the stream after a resting server wakes. Its first motion and CREATE travel in one
+    // WRTE, so a one-packet-at-a-time TV does not make the finger wait an extra Wi-Fi round trip.
+    private fun mouseCreate(): ByteArray {
         val name = "TV Remote Air Mouse".toByteArray()
-        send(ByteBuffer.allocate(10 + name.size + MOUSE_DESC.size).put(12.toByte()).putShort(MOUSE_ID).putShort(0x18d1.toShort()).putShort(0x4e42.toShort())
-            .put(name.size.toByte()).put(name).putShort(MOUSE_DESC.size.toShort()).put(MOUSE_DESC).array())
+        return ByteBuffer.allocate(10 + name.size + MOUSE_DESC.size).put(12.toByte()).putShort(MOUSE_ID).putShort(0x18d1.toShort()).putShort(0x4e42.toShort())
+            .put(name.size.toByte()).put(name).putShort(MOUSE_DESC.size.toShort()).put(MOUSE_DESC).array()
     }
 
     // The mouse is fed at the sensor's pace (200 Hz) but ADB takes one message per round trip (each WRTE waits for its OKAY), so
@@ -1042,8 +1039,8 @@ class Tv(
 
     /** One report: [dx], [dy] in HID counts (the pointer's speed is the TV's), [buttons] bit 0 left, 1 right, 2 middle, [wheel] (positive up). */
     fun mouseMove(dx: Int, dy: Int, buttons: Int = 0, wheel: Int = 0) {
-        if (!mouseOn) return
         synchronized(mouseLock) {
+            if (!mouseOn) return
             if (buttons != accBtn) {                                  // a press / release lands between the moves before it and after it
                 if (accDx != 0 || accDy != 0 || accWheel != 0) { reportsFor(accDx, accDy, accWheel, accBtn, mouseOut); accDx = 0; accDy = 0; accWheel = 0 }
                 reportsFor(0, 0, 0, buttons, mouseOut)
@@ -1059,26 +1056,38 @@ class Tv(
     private fun mousePumpLoop() {
         val writes = ArrayList<Long>(); val gaps = ArrayList<Long>()
         var reports = 0; var lastStart = 0L; var statAt = System.nanoTime()
-        while (mouseOn) {
+        val owner = Thread.currentThread()
+        fun current() = mouseOn && mousePump === owner
+        while (true) {
             val msg: ByteArray
             synchronized(mouseLock) {
-                while (mouseOn && mouseOut.size() == 0 && accDx == 0 && accDy == 0 && accWheel == 0) mouseLock.wait(500)
-                if (!mouseOn) return
-                while (mouseOn) {                                     // let the next moves join this one (the ADB link is the slow part)
+                while (current() && mouseOut.size() == 0 && accDx == 0 && accDy == 0 && accWheel == 0) mouseLock.wait()
+                if (!current()) return
+                while (current()) {                                     // let the next moves join this one (the ADB link is the slow part)
                     val wait = lastStart + MOUSE_TICK_MS - System.currentTimeMillis()
                     if (wait <= 0) break
                     mouseLock.wait(wait)
                 }
-                if (!mouseOn) return
+                if (!current()) return
                 if (accDx != 0 || accDy != 0 || accWheel != 0) { reportsFor(accDx, accDy, accWheel, accBtn, mouseOut); accDx = 0; accDy = 0; accWheel = 0 }
                 msg = mouseOut.toByteArray(); mouseOut.reset()
             }
             if (msg.isEmpty()) continue
-            mouseHere()
             val t0 = System.nanoTime()
             if (lastStart != 0L) gaps.add(System.currentTimeMillis() - lastStart)
             lastStart = System.currentTimeMillis(); reports += msg.size / 9
-            try { send(msg)?.get(3, java.util.concurrent.TimeUnit.SECONDS) } catch (ignored: Exception) { }   // done = the TV acknowledged
+            val sent = sendControl { c ->
+                val frame = synchronized(mouseLock) {
+                    if (!current()) return@sendControl
+                    if (mouseAt === c) msg else (mouseCreate() + msg).also { mouseAt = c }
+                }
+                try { c.write(frame) } catch (failed: IOException) {
+                    synchronized(mouseLock) { if (current() && mouseAt === c) mouseAt = null }
+                    throw failed        // next motion may recreate the device, but never retry the failed gesture
+                }
+            }
+            // A timed-out Future is still queued/running. Keep accumulating motion until this one actually ends.
+            try { sent?.get() } catch (gone: Exception) { }
             writes.add((System.nanoTime() - t0) / 1_000_000)
             val st = mouseStats
             if (st != null && System.nanoTime() - statAt > 1_000_000_000L) {
@@ -1091,11 +1100,15 @@ class Tv(
 
     /** Takes the mouse away again (and with it the pointer). */
     fun mouseClose() {
-        if (!mouseOn) return
-        mouseOn = false
-        mouseAt = null
-        synchronized(mouseLock) { mouseOut.reset(); accDx = 0; accDy = 0; accWheel = 0; accBtn = 0; mousePump = null; mouseLock.notifyAll() }
-        send(byteArrayOf(14, 0, MOUSE_ID.toByte()))
+        synchronized(mouseLock) {
+            if (!mouseOn) return
+            mouseOn = false
+            val at = mouseAt
+            mouseAt = null
+            mouseOut.reset(); accDx = 0; accDy = 0; accWheel = 0; accBtn = 0; mousePump = null; mouseLock.notifyAll()
+            // Enqueue destruction before a reopen can send a new CREATE on this stream.
+            if (at != null) sendControl { c -> if (c === at) c.write(byteArrayOf(14, 0, MOUSE_ID.toByte())) }
+        }
     }
 
     // ---- the TV's clipboard ----

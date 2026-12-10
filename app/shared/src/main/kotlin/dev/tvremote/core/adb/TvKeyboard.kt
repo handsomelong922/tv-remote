@@ -16,7 +16,10 @@ object TvKeyboard {
     const val PROTO = "dumpsys input_method --proto 2>/dev/null | od -An -tx1 -v"
     const val CMD = "dumpsys input_method | grep -E 'mInputShown=|inputType=.*fieldId='"
 
+    private const val VISIBLE_CMD = "dumpsys input_method | grep -m 1 'mInputShown='"
+
     private val SHOWN = Regex("""\bmInputShown=true\b""")
+    private val VISIBLE = Regex("""\bmInputShown=(true|false)\b""")
     private val FIELD = Regex("""\binputType=0x([0-9a-fA-F]+)\b.*\bfieldId=""")
 
     /** From the text dump. */
@@ -24,13 +27,13 @@ object TvKeyboard {
         SHOWN.containsMatchIn(dump) || FIELD.findAll(dump).lastOrNull()?.groupValues?.get(1)?.toLongOrNull(16)?.let { it != 0L } == true
 
     /** From the proto's hex; null when it is not one (no proto on this TV). */
-    fun fromProto(hex: String): Boolean? {
+    fun fromProto(hex: String, includeFocused: Boolean = true): Boolean? {
         val b = hex.split(Regex("\\s+")).filter { it.isNotEmpty() }.map { it.toIntOrNull(16) ?: return null }
         val top = fields(b, 0, b.size) ?: return null
         val ims = top[3]?.let { it as? IntRange }?.let { fields(b, it.first, it.last + 1) } ?: top
         if (ims[1] !is IntRange) return null                           // cur_method_id: not the service's message
         val type = (ims[7] as? IntRange)?.let { fields(b, it.first, it.last + 1) }?.get(1) as? Long ?: 0L
-        return ims[12] == 1L || type != 0L
+        return ims[12] == 1L || (includeFocused && type != 0L)
     }
 
     // one message's fields: a number for a varint, the bytes' range for a length; null if it does not read as one
@@ -58,18 +61,22 @@ object TvKeyboard {
      * CPU a call on the FPT box (Gboard, Android 14, 490 KB), against 37 ms and none for the proto; asked once a second it kept
      * the box lagging. So an empty reply (a TV too busy to answer, a link dropping) is no answer at all: it throws, never switches.
      */
-    class Reader {
+    class Reader(private val includeFocused: Boolean = true) {
         private var proto = true
         private var asks = 0
         fun ask(shell: (String) -> String): Boolean {
             if (!proto && ++asks % RETRY == 0) proto = true
             if (proto) {
                 val out = shell(PROTO)
-                fromProto(out)?.let { return it }
+                fromProto(out, includeFocused)?.let { return it }
                 if (out.isBlank()) throw java.io.IOException("no answer")
                 proto = false
             }
-            return shown(shell(CMD))
+            val dump = shell(if (includeFocused) CMD else VISIBLE_CMD)
+            if (includeFocused) return shown(dump)
+            // A historical EditorInfo alone does not prove a TV keyboard is currently visible.
+            return VISIBLE.find(dump)?.groupValues?.get(1)?.let { it == "true" }
+                ?: throw java.io.IOException("no keyboard state")
         }
     }
     const val RETRY = 60
@@ -83,15 +90,15 @@ object TvKeyboard {
      * keyboard session after the person closed the box.
      */
     class Follow {
-        private var was = false
+        private var was: Boolean? = null
         private var closed = false                                    // the person shut the box during this keyboard session
         private var opened = false                                    // we opened it, and it is still ours to shut
         private var typed = false
 
         fun read(shown: Boolean): Do {
-            val edge = shown != was
+            val previous = was
             was = shown
-            if (!edge) return Do.NONE
+            if (previous == null || previous == shown) return Do.NONE
             if (shown) { closed = false; typed = false; opened = true; return Do.OPEN }
             val shut = opened && !typed && !closed
             opened = false
