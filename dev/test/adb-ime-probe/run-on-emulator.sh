@@ -112,3 +112,52 @@ done
 [[ $(query commit --es field "$third" --es body "$body") == no_field ]]
 [[ $(submit '不要填密码') == NO_FIELD ]]
 echo "Focus changes and password editors were rejected."
+
+# General live path on a real Android 9 editor, never a per-app shortcut.
+encode() {
+    if [[ -z "$1" ]]; then printf '%s\n' -; else printf '%s' "$1" | base64 -w0 | tr '+/' '-_'; fi
+}
+await_receipt() {
+    local r
+    for i in {1..8}; do
+        r=$(query live_verify --es field "$1")
+        case "$r" in
+          confirmed) return ;;
+          waiting) sleep 0.08 ;;
+          *) printf 'Unexpected live receipt: %s\n' "$r" >&2; return 1 ;;
+        esac
+    done
+    return 1
+}
+live_send() {
+    local r
+    r=$(query live_send --es field "$1" --es body "$(encode "$2")")
+    [[ "$r" == submitted ]] || { printf 'Unexpected live dispatch: %s\n' "$r" >&2; return 1; }
+    await_receipt "$1"
+}
+start --ez plainPrefilled true
+await_field >/dev/null
+session=$(query live_begin)
+[[ "$session" =~ ^session:([0-9a-f-]{36})$ ]]
+token=${BASH_REMATCH[1]}
+long=$(python3 -c 'print("中文长段test🙂" * 120, end="")')
+live_send "$token" "$long"
+[[ $(query live_send --es field "$token" --es body "$(encode "$long")") == unchanged ]]
+live_send "$token" "${long%🙂}"
+live_send "$token" ""
+live_send "$token" '重输ABC🙂'
+[[ $(query live_send --es field "$token" --es body "$(encode '任意中间替换')") == unsupported_edit ]]
+ad shell uiautomator dump /data/local/tmp/tvr-ime-bridge-fixture.xml >/dev/null
+ad exec-out cat /data/local/tmp/tvr-ime-bridge-fixture.xml >"$tmp/live.xml"
+python3 - "$tmp/live.xml" <<'PY_LIVE'
+import sys, xml.etree.ElementTree as E
+assert any(n.get("content-desc") == "TV Remote fixture input" and n.get("text") == "中文重输ABC🙂" for n in E.parse(sys.argv[1]).iter("node"))
+print("Live long paste, whole-emoji backspace, delete-to-empty and retype passed on Android 9; existing text was preserved.")
+PY_LIVE
+start --ez plainEmpty true
+await_field >/dev/null
+[[ $(query live_send --es field "$token" --es body "$(encode '不应写入')") == stale_field ]]
+start
+await_field >/dev/null
+[[ $(query live_begin) == no_selection ]]
+echo "A stale live session and a selected old range cannot be edited."

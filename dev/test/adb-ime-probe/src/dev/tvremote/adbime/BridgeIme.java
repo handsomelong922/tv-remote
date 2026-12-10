@@ -13,6 +13,7 @@ public final class BridgeIme extends InputMethodService {
     static BridgeIme active;
     private String fieldToken;
     private Receipt receipt;
+    private final TailSession tail = new TailSession();
     private static final class Receipt {
         final String token, text;
         final int caret;
@@ -33,6 +34,7 @@ public final class BridgeIme extends InputMethodService {
         // Restart can mean the editor replaced its connection. Invalidate outstanding sends.
         fieldToken = UUID.randomUUID().toString();
         receipt = null;
+        tail.clear();
         editable = FieldPolicy.editable(info.inputType);
         sensitive = FieldPolicy.sensitive(info.inputType, info.imeOptions);
     }
@@ -51,6 +53,7 @@ public final class BridgeIme extends InputMethodService {
         if (active == this) active = null;
         fieldToken = null;
         receipt = null;
+        tail.clear();
         editable = false;
         sensitive = false;
     }
@@ -59,9 +62,14 @@ public final class BridgeIme extends InputMethodService {
         InputConnection connection = getCurrentInputConnection();
         if (fieldToken == null || connection == null || !editable || sensitive) return "no_field";
         if ("probe".equals(action)) return "field:" + fieldToken;
+        if (action != null && action.startsWith("live_")) {
+            if (receipt != null && SystemClock.elapsedRealtime() <= receipt.expires) return "pending";
+            return tail.execute(connection, action, token, payload);
+        }
         try {
             if ("verify".equals(action)) return verify(connection, token);
             if (!"commit".equals(action)) return "invalid_request";
+            if (tail.hasPending()) return "pending";
             if (!fieldToken.equals(token)) return "stale_field";
             String value = FieldPolicy.decode(payload);
             if (value == null) return "invalid_text";
@@ -70,6 +78,7 @@ public final class BridgeIme extends InputMethodService {
             // Issue once; only a later read of the same editor may report success to the phone.
             fieldToken = UUID.randomUUID().toString();
             receipt = null;
+            tail.clear();
             final int expected = caret(before) + value.length();
             if (!connection.commitText(value, 1)) return "not_confirmed";
             receipt = new Receipt(token, value, expected);
