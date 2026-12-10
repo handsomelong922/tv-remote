@@ -34,7 +34,7 @@ ad install -r "$tmp/fixture.apk"
 command -v kotlinc >/dev/null
 kotlinc wire/*.kt -include-runtime -d "$tmp/wire-fixture.jar"
 submit() {
-    java -jar "$tmp/wire-fixture.jar" "$sdk/platform-tools/adb" "$serial" "${probe_path:-$tmp/probe.jar}" "$1" "$2"
+    java -jar "$tmp/wire-fixture.jar" "$sdk/platform-tools/adb" "$serial" "${probe_path:-$tmp/probe.jar}" "$1" "$2" "${delivery_mode:-manual}"
 }
 wait_fixture() {
     for attempt in {1..12}; do
@@ -81,6 +81,7 @@ assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="
 PY2
 # Compare the shipped helper and the candidate against exactly the same Android 9 EditText with hint.
 for field_case in probe:emptyWithHint probe:plainPrefilled; do
+    delivery_mode=live
     version=${field_case%%:*}
     mode=${field_case#*:}
     probe_path="$tmp/$version.jar"
@@ -115,7 +116,7 @@ import sys, xml.etree.ElementTree as E
 assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="重新输入🙂" for n in E.parse(sys.argv[1]).iter("node"))
 PY3
 done
-unset probe_path
+unset probe_path delivery_mode
 ad shell am start -W -S -n dev.tvremote.probe/.FieldFixture --ez password true
 wait_fixture
 for attempt in {1..6}; do
