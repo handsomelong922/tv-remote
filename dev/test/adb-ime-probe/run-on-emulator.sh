@@ -69,14 +69,25 @@ await_field() {
 body=$(python3 -c 'import base64; print(base64.urlsafe_b64encode("你好ABC123🙂".encode()).decode())')
 start --ez plainEmpty true
 first=$(await_field)
+echo "An active non-password input connection is ready."
 denied=$(ad shell am broadcast -n dev.tvremote.probe/.UnprivilegedSender --es field "$first" | tr -d '\r')
-grep -q 'data="blocked"' <<<"$denied"
+grep -q 'data="queued"' <<<"$denied"
+for i in {1..15}; do
+    ad logcat -d -s TvrPermissionFixture:I >"$tmp/permission.log"
+    if grep -Eq "permission_blocked|received_unexpected" "$tmp/permission.log"; then break; fi
+    sleep 1
+done
+cat "$tmp/permission.log"
+grep -q "permission_blocked" "$tmp/permission.log"
+! grep -q "received_unexpected" "$tmp/permission.log"
 echo "An ordinary app could not invoke the text receiver, even with the current token."
 repo=$(git rev-parse --show-toplevel)
 kotlinc fixture/PhoneWire.kt "$repo/app/android/src/main/kotlin/dev/tvremote/phone/remote/AdbImeManual.kt" \
     -include-runtime -d "$tmp/phone-wire.jar"
 submit() { java -jar "$tmp/phone-wire.jar" "$sdk/platform-tools/adb" emulator-5554 "$1"; }
-[[ $(submit '你好ABC123🙂') == CONFIRMED ]]
+send_result=$(submit '你好ABC123🙂')
+printf 'Phone text protocol: %s\n' "$send_result"
+[[ "$send_result" == CONFIRMED ]]
 [[ $(query commit --es field "$first" --es body "$body") == stale_field ]]
 ad shell uiautomator dump /data/local/tmp/tvr-ime-bridge-fixture.xml >/dev/null
 ad exec-out cat /data/local/tmp/tvr-ime-bridge-fixture.xml >"$tmp/tree.xml"

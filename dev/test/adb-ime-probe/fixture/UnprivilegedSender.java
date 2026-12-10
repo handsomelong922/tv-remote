@@ -3,13 +3,13 @@ package dev.tvremote.probe;
 import android.content.*;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 public final class UnprivilegedSender extends BroadcastReceiver {
+    private static final String TAG = "TvrPermissionFixture";
     @Override public void onReceive(Context context, Intent source) {
-        PendingResult shellRequest = goAsync();
         if (context.checkSelfPermission("android.permission.DUMP") != android.content.pm.PackageManager.PERMISSION_DENIED) {
-            shellRequest.setResultData("unexpected_permission");
-            shellRequest.finish();
+            setResultData("unexpected_permission");
             return;
         }
         Intent send = new Intent("dev.tvremote.adbime.SHELL_COMMAND")
@@ -19,14 +19,13 @@ public final class UnprivilegedSender extends BroadcastReceiver {
         try {
             context.sendOrderedBroadcast(send, null, new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent intent) {
-                    String result = getResultData();
-                    shellRequest.setResultData("untouched".equals(result) ? "blocked" : "received_unexpected");
-                    shellRequest.finish();
+                    Log.i(TAG, "untouched".equals(getResultData()) ? "permission_blocked" : "received_unexpected");
                 }
             }, new Handler(Looper.getMainLooper()), 0, "untouched", null);
         } catch (SecurityException blocked) {
-            shellRequest.setResultData("blocked");
-            shellRequest.finish();
+            Log.i(TAG, "permission_blocked");
         }
+        // Return now so Android can dispatch the inner ordered broadcast, which shares this queue.
+        setResultData("queued");
     }
 }
