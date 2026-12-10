@@ -80,9 +80,11 @@ import sys, xml.etree.ElementTree as E
 assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="前你好🙂后" for n in E.parse(sys.argv[1]).iter("node"))
 PY2
 # Compare the shipped helper and the candidate against exactly the same Android 9 EditText with hint.
-for version in released probe; do
+for field_case in released:emptyWithHint probe:emptyWithHint probe:plainPrefilled; do
+    version=${field_case%%:*}
+    mode=${field_case#*:}
     probe_path="$tmp/$version.jar"
-    ad shell am start -W -S -n dev.tvremote.probe/.FieldFixture --ez emptyWithHint true
+    ad shell am start -W -S -n dev.tvremote.probe/.FieldFixture --ez "$mode" true
     wait_fixture
     ad shell uiautomator dump /data/local/tmp/tvr-focus-test.xml >/dev/null
     ad exec-out cat /data/local/tmp/tvr-focus-test.xml >"$tmp/ui.xml"
@@ -91,10 +93,10 @@ import sys, xml.etree.ElementTree as E
 assert any(n.get("content-desc")=="TV Remote fixture input" and n.get("text")=="中文" and n.get("focused")=="true" for n in E.parse(sys.argv[1]).iter("node")), "fixture did not focus initial Chinese value"
 PY0
     result=$(needed '文' '')
-    printf '%s partial deletion: %s\n' "$version" "$result"
+    printf '%s %s partial deletion: %s\n' "$version" "$mode" "$result"
     [[ "$result" == inserted ]] # partial deletion remains nonempty
     result=$(submit '中' '' | tr -d '\r')
-    printf '%s final deletion: %s\n' "$version" "$result"
+    printf '%s %s final deletion: %s\n' "$version" "$mode" "$result"
     if [[ "$version" == released ]]; then [[ "$result" == unconfirmed ]]; continue; fi
     [[ "$result" == inserted ]]
     result=$(submit '' '重新输入🙂' | tr -d '\r')
