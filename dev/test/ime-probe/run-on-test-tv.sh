@@ -121,6 +121,7 @@ PY0
         sleep 1
     done
     [[ "$focused" == true ]] || { echo "Fixture could not obtain focused initial Chinese value"; exit 1; }
+    ad shell input keyevent KEYCODE_MOVE_END
     result=$(needed '文' '')
     printf '%s %s partial deletion: %s\n' "$version" "$mode" "$result"
     [[ "$result" == inserted ]] # partial deletion remains nonempty

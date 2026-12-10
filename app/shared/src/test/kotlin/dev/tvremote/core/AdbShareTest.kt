@@ -2,6 +2,7 @@ package dev.tvremote.core
 
 import dev.tvremote.core.adb.Adb
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -13,6 +14,7 @@ import java.net.Socket
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -21,7 +23,9 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 class AdbShareTest {
     /** adbd that takes one client: a second one, while the first is in, is dropped at once. Answers every shell with "hi". */
-    private class OneClient : AutoCloseable {
+    private class OneClient(private val firstProbe: Pause? = null, private val silence: Boolean = false) : AutoCloseable {
+        enum class Pause { OPEN, OUTPUT }
+        val probes = AtomicInteger()
         val server = ServerSocket(0, 8, InetAddress.getLoopbackAddress())
         val accepted = AtomicInteger()
         @Volatile var inUse = false
@@ -50,10 +54,19 @@ class AdbShareTest {
                 val head = ByteArray(24); input.readFully(head)
                 val b = ByteBuffer.wrap(head).order(ByteOrder.LITTLE_ENDIAN)
                 val cmd = b.int; val a0 = b.int; b.int; val len = b.int
-                input.readFully(ByteArray(len))
+                val payload = ByteArray(len); input.readFully(payload)
                 when (cmd) {
                     CNXN -> send(s, CNXN, 0x01000000, 4096, "device::\u0000".toByteArray())
-                    OPEN -> { val remote = 1000 + a0; send(s, OKAY, remote, a0, ByteArray(0)); send(s, WRTE, remote, a0, "hi\n".toByteArray()); send(s, CLSE, remote, a0, ByteArray(0)) }
+                    OPEN -> {
+                        val probe = payload.toString(Charsets.UTF_8) == "shell:echo\u0000"
+                        val n = if (probe && (firstProbe != null || silence)) probes.incrementAndGet() else 0
+                        if (probe && (silence || n == 1 && firstProbe == Pause.OPEN)) continue
+                        val remote = 1000 + a0
+                        send(s, OKAY, remote, a0, ByteArray(0))
+                        if (n == 1 && firstProbe == Pause.OUTPUT) continue
+                        send(s, WRTE, remote, a0, "hi\n".toByteArray())
+                        send(s, CLSE, remote, a0, ByteArray(0))
+                    }
                 }
             }
         }
@@ -80,6 +93,57 @@ class AdbShareTest {
         assertEquals("hi", second.shell("echo").trim())
         second.close()
         assertTrue(second.isDead())
+    }
+
+    @Test fun aFirstUnansweredProbeKeepsTheSameConnection() = OneClient(firstProbe = OneClient.Pause.OPEN).use { tv ->
+        Adb(Files.createTempDirectory("adbalive").toFile()).use { adb ->
+            adb.connect(HOST, tv.server.localPort) {}
+            assertTrue(adb.alive(200))
+            assertEquals(2, tv.probes.get())
+            assertEquals("hi", adb.shell("echo still-up"))
+            assertEquals(1, tv.accepted.get())
+        }
+    }
+
+    @Test fun aFirstProbeWithNoOutputKeepsTheSameConnection() = OneClient(firstProbe = OneClient.Pause.OUTPUT).use { tv ->
+        Adb(Files.createTempDirectory("adbalive").toFile()).use { adb ->
+            adb.connect(HOST, tv.server.localPort) {}
+            assertTrue(adb.alive(200))
+            assertEquals(2, tv.probes.get())
+            assertEquals("hi", adb.shell("echo still-up"))
+            assertEquals(1, tv.accepted.get())
+        }
+    }
+
+    @Test fun aSilentlyDeadConnectionStillCloses() = OneClient(silence = true).use { tv ->
+        Adb(Files.createTempDirectory("adbalive").toFile()).use { adb ->
+            adb.connect(HOST, tv.server.localPort) {}
+            assertFalse(adb.alive(200))
+            assertTrue(adb.isDead())
+        }
+    }
+
+    @Test(timeout = 7000) fun aBusyConnectionDoesNotGetClosedByHealthChecks() = OneClient(silence = true).use { tv ->
+        Adb(Files.createTempDirectory("adbalive").toFile()).use { adb ->
+            adb.connect(HOST, tv.server.localPort) {}
+            val done = AtomicBoolean()
+            val other = Thread {
+                while (!done.get()) {
+                    adb.shell("echo active")
+                    Thread.sleep(50)
+                }
+            }.apply { isDaemon = true; start() }
+            try {
+                assertFalse(adb.alive(300))                           // both probe streams stall, but another still receives replies
+                assertFalse(adb.isDead())
+                assertEquals(2, tv.probes.get())
+                assertEquals("hi", adb.shell("echo still-up"))
+                assertEquals(1, tv.accepted.get())
+            } finally {
+                done.set(true)
+                other.join(2000)
+            }
+        }
     }
 
     @Test fun aTvWithoutTheLimitKeepsItsOwnConnections() {

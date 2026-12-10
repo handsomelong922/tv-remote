@@ -26,7 +26,12 @@ public final class FieldFixture extends Activity {
         layout.addView(box);
         setContentView(layout);
         box.requestFocus();
-        if (emptyWithHint || plainPrefilled || plainEmpty) box.setSelection(box.length());
+        if (emptyWithHint || plainPrefilled || plainEmpty) {
+            box.setSelection(box.length());
+            box.getViewTreeObserver().addOnWindowFocusChangeListener(focused -> {
+                if (focused) box.setSelection(box.length());
+            });
+        }
         else box.setSelection(1, 3);
         box.post(() -> {
             int variant = box.getInputType() & InputType.TYPE_MASK_VARIATION;
