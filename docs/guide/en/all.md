@@ -963,7 +963,9 @@ Once a day each app sends a small note to learn which TVs work well. It feeds th
 
 1. Turn off: **Settings → Send anonymous stats** (the page, the Computer app, the TV) or **Settings → Privacy** (phone app).
 
-> 💡 Off sends nothing at all. On by default. App errors, ADB that cannot connect and rolled-back updates are sent too, with IPs and paths removed. TV Home, Channels and Games follow TV Setup's switch.
+> 💡 Off sends nothing at all. On by default. TV Home, Channels and Games follow TV Setup's switch.
+
+> 💡 Also sent: app errors, ADB that cannot connect, rolled-back updates, home screen swaps (started, fine or put back). IPs and paths removed.
 
 ## Manage right on the TV
 
@@ -975,6 +977,8 @@ No phone or computer at hand? Do it on the TV itself with the TV's own remote.
 4. Press **Back** to close or leave.
 
 TV Setup also has: **Optimize TV** / **Undo**, **Tailscale**, **Update** (TV Setup's tile, first in the row of apps), a switch for the web remote, and **Unpair** for every device.
+
+A time or date field (Bedtime, limits): press **OK** to edit it. Up and down change the number, left and right move between hour, minute and AM/PM. Press **OK** or **Back** when done.
 
 > 💡 It works even when the web remote is switched off.
 
@@ -1064,6 +1068,8 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 | Dim the screen | A tint over every app: Dark, Blue filter, Yellow, Sepia, Night red, Blue, at 5 to 90%. Stays until you tap Off. |
 
 > 💡 Dimming is truly darker on OLED; an LCD keeps its backlight, but warm colors still cut blue light. Needs TV Setup.
+
+The bottom slider dims the overlay. Tap the colour button on the right to change the tint or adjust native brightness on supported TVs over ADB.
 
 ## Choose where the sound plays
 

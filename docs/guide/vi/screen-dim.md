@@ -8,3 +8,5 @@
 | Giảm độ sáng | Phủ màu lên mọi app: Tối, Lọc xanh, Vàng, Nâu cổ, Đỏ đêm, Xanh, độ mạnh 5 đến 90%. Giữ tới khi bấm Tắt. |
 
 > 💡 Giảm độ sáng tối thật trên màn OLED; màn LCD vẫn sáng đèn nền nhưng màu ấm vẫn bớt ánh sáng xanh. Cần TV Setup.
+
+Thanh dưới chỉnh lớp phủ màu. Chạm nút màu bên phải để chọn màu hoặc chỉnh đèn nền qua ADB trên TV hỗ trợ.

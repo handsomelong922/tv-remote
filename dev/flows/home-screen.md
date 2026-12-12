@@ -6,7 +6,8 @@ Read [README.md](README.md) first: change the row a fault belongs to, and this f
 `app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherInstall.kt`, `app/shared/src/main/kotlin/dev/tvremote/core/ontv/Setup.kt`,
 `app/shared/src/main/kotlin/dev/tvremote/core/ontv/Rescue.kt`, `app/shared/src/main/kotlin/dev/tvremote/core/manage/SetupApi.kt`,
 `app/tvsetup/src/main/kotlin/dev/tvremote/setup/home/LauncherGuard.kt`, `app/tvsetup/src/main/kotlin/dev/tvremote/setup/home/Reoptimize.kt`,
-`app/tvsetup/src/main/kotlin/dev/tvremote/setup/home/HomeKey.kt`.
+`app/tvsetup/src/main/kotlin/dev/tvremote/setup/home/HomeKey.kt`, `app/tvsetup/src/main/kotlin/dev/tvremote/setup/BootReceiver.kt`,
+`app/shared/src/main/kotlin/dev/tvremote/core/Census.kt` (`Census.swap`).
 
 **Tests:** `app/shared/src/test/kotlin/dev/tvremote/core/LauncherTest.kt`: each row names its test.
 
@@ -39,7 +40,7 @@ Via `home` and `wifi_unknown` (TVs the swap does not know yet) go to the census:
 
 ## LauncherSwap.take(pkg): the cases, in order
 
-Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`): crash, home, timeout, interrupted, user, wifi, wifi_unknown, cast, zte, users, mitv, board, boot, keys, key
+Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`): crash, home, timeout, interrupted, user, wifi, wifi_unknown, cast, zte, users, mitv, board, boot, keys, key, system_crash
 
 | # | Told apart by | Way | Test |
 |---|---|---|---|
@@ -47,7 +48,7 @@ Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`)
 | 1 | a key-way record from before | its rule is dropped and its record forgotten first (a failed pick below then leaves no record naming the old launcher), then the rows below | `theWayBackFromTheKeyFilterLetsHomePassAndANewPickReplacesIt` |
 | 2 | Chromecast / Google TV Streamer (`LauncherSwap.CAST_HOSTS`): the wizard off breaks casting | key, via `cast` | `aChromecastKeepsItsWizardForCastingAndTvSetupTakesHome` |
 | 3 | `com.control.device` (a ZTE box that factory-resets with no system launcher on) | key, via `zte` | `aZteBoxWithItsResetWatchdogKeepsItsLauncherOn` |
-| 3b | Skyworth's remote service `com.smartdevice.global.service` and 2+ Android users (a Google TV profile): its hotkeys ask launcherx's provider, off = a crash per press, RescueParty resets settings, then a factory-reset prompt (cleanyourtv issue 2973) | key, via `users` | `aSkyworthRemoteServiceWithASecondUserKeepsLauncherxOn` |
+| 3b | 2+ Android users (a Google TV profile), any brand: launcherx off is a crash loop, RescueParty resets settings, then "Can't load Android system" and a factory reset (Skyworth's remote service asks launcherx's provider per hotkey, cleanyourtv issue 2973; a TCL G10, Google TV 14, support 65513868) | key, via `users` | `aSecondUserKeepsLauncherxOn` |
 | 3c | Xiaomi PatchWall `com.mitv.tvhome` on Android 14+ (MiTV OS 4): MiTvSystemUI reads it on every volume press, off = an NPE, SystemUI restarts, the screen goes blank as if the TV turned off (MiTV-ASTR0, cleanyourtv PR 3848) | key, via `mitv` | `aXiaomiOnAndroid14KeepsPatchWallOnForItsVolumeKeys` |
 | 4 | a MOKA board (`LauncherSwap.NO_SWAP`): the wizard comes back each boot, a boot loop | key, via `board` | `aMokaBoardGetsHomeByTheKeyFilterAndNothingIsTouched` |
 | 5 | no FallbackHome, the launcher not direct-boot aware: a black screen at boot | key, via `boot`, the role NOT set | `noFallbackHomeNeedsALauncherThatStartsBeforeTheUnlock` |
@@ -71,6 +72,27 @@ Cases (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/LauncherSwap.kt:WHYS`)
 | swap or key | the launcher crashed twice in 5 min | rollback `crash` | notice | `theKeyWayIsGuardedForCrashesOnly` |
 | key | where Android sends Home | ignored: Home is the filter's | | `theWizardWholeBackOnAfterABootGoesToTheKeyFilter` |
 | key | the TV's own home screen came to the front by itself in the last few seconds (Back out of an app, an app closing; an AOC), not after a long Home: `LauncherWatch.cameHome` | `HomeKey.landed` opens the launcher picked | the launcher picked | `theTvsOwnHomeComingUpByItselfOpensTheLauncherPickedInTheKeyWay` |
+
+### The system parts after a swap (a TV that boot-loops cannot say so: the next boot looks back)
+
+`LauncherWatch.system`, from `LauncherGuard` every 30 s while the record is the swap way (`Rec.swapWay`: launcherx or the wizard in `off`),
+`kept`, and its first boot not yet seen fine (`Rec.ok`). One shell call, `LauncherWatch.LOOK` (about 25 ms, under 1 KB on the API 34
+emulator): dropbox's `system_server_crash`, `system_app_crash`, `system_app_native_crash`, `system_server_native_crash`, `SYSTEM_TOMBSTONE`
+lines (the TV's local time, read in its own zone), the rescue properties, the reboot history, the uptime. Pure decision: `LauncherWatch.systemLoop`.
+`BootReceiver` starts TV Setup after a boot while that look is due (`LauncherGuard.watching`), so it runs even where nothing else wants TV Setup.
+
+| # | Seen | Then | The person sees | Test |
+|---|---|---|---|---|
+| S1 | 3 system crashes within 10 min since the swap, or a rescue level > 0 / an attempted reboot or factory reset in the properties, or 4 reboots within 30 min of the swap | rollback `system_crash`, then `byKey` via `system_crash`; the census hears `rolledback` | nothing when the key way takes Home; else the notice `launcher.why_system_crash` | `aCrashLoopAfterTheSwapPutsTheTvsOwnHomeBackAndKeepsHomeOnTheLauncherPicked`, `dropboxCrashesOfSystemPartsSinceTheSwapAreALoop` |
+| S2 | a boot after the swap has run 5 min with none of S1 | `Rec.ok`, never looked at again; the census hears `ok` once | | `aFirstBootThatRanFineEndsTheLookingOnce` |
+| S3 | the key way, a rolled-back swap, a swap older than 6 h | not looked at | | `theKeyWayAndARolledBackSwapAreNeverLookedAt` |
+
+### What the census hears (`Census.swap`, `POST /v1/swap`, same switch and install id as the ping; off: no thread, no shell call)
+
+`began` (swap way only, in `LauncherSwap.take` just before the first `pm disable`, waiting up to 3.5 s so it leaves the TV first; a failure never
+blocks the swap), `ok` (S2), `rolledback` (in `LauncherSwap.rollback`, with the why, for a swap-way record that was not already rolled back).
+Sent by whichever client runs `take` / `rollback` (Phone and Computer apps too: their own switch and id, `app` says which); `ok` and the watchdog's
+`rolledback` come from TV Setup. Test: `theCensusHearsBeganBeforeAnythingIsTurnedOffThenRolledBack`, `theCensusHearsOkOnceAndNothingWithTheSwitchOff`.
 
 Key way at boot and on waking (`HomeKey.trigger`, before the watchdog starts): the TV's own home screen on the screen (Google's
 launchers, or any of `HomeKey.own`: an AOC's launcher was not one of Google's, so it stayed after a reboot) opens the launcher picked.

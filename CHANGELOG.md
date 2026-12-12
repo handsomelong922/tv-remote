@@ -6,6 +6,21 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Scenes: adding a "Switch input" step no longer fails with an error (the input list became a button and was still read as a list).
+
+## 0.63.1 - 2026-12-11
+
+Web 0.63.1 · Phone app 0.60.1 · TV app 0.61.1 · TV Home 0.38.1 · TV Channels 0.28.1 · TV Games 0.28.1 · TV Apps 0.12.1
+
+- TV Setup watches the first boots after TV Home is made the home screen by turning Google TV's own home screen off: if system apps keep crashing (3 in 10 minutes, a rescue level, or repeated reboots) it puts the TV's home screen back and sends Home to TV Home through TV Setup instead. With "Send anonymous stats" on, it also tells the census that a swap began, came up fine, or was rolled back (model, Android version, launcher; no address or name), so a TV that never comes back is noticed.
+- Manage on the TV: a time or date field (Bedtime, limits) can now be set with the remote: OK starts editing, arrows change the hour, minute and AM/PM, OK or Back ends it (before, the arrows left the field) (#46).
+
+## 0.63.0 - 2026-12-10
+
+Web 0.63.0 · Phone app 0.60.0 · TV app 0.61.0 · TV Home 0.38.0 · TV Channels 0.28.0 · TV Games 0.28.0 · TV Apps 0.12.0
+
+- Making TV Home (or any launcher) the home screen no longer turns off Google TV's own home screen on a TV with more than one profile; Home is sent there through TV Setup instead. With it off, a TCL Google TV crashed at every start until a factory reset
+- TV Setup: Install TV Home (and the other TV apps) works again when a TV update left the app only for another user profile; it said installed but nothing changed
 - TV Home widgets get "OK opens" (issue #44): OK on a widget can open an app you pick (say your own weather app) instead of its own screen or menu; hold OK or Menu still opens the widget's menu. Set it in the widget's ⚙ on the TV or from the phone or computer app (not on Recently opened or Now playing, whose OK acts on what is inside them).
 - TV Home's weather map follows the weather widget's unit: °F shows °F and mph (issue #44); it was always °C and km/h.
 

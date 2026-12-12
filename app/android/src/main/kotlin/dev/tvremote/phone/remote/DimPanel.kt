@@ -42,7 +42,7 @@ internal fun MainActivity.openDimPanel() {
     if (!needsAdb()) remote.findViewWithTag<DimBar>(DIM_BAR)?.open()
 }
 
-/** One short native row and one popup share the TV's overlay state. No navigation to Manage. */
+/** The inline slider always controls the colour overlay; only the popup slider controls native brightness. No navigation to Manage. */
 private class DimBar(private val a: MainActivity) : LinearLayout(a) {
     private data class State(val on: Boolean, val color: String, val pct: Int) {
         fun json() = JSONObject().put("on", on).put("color", color).put("pct", pct)
@@ -50,7 +50,7 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
             fun from(o: JSONObject): State = Dim.clean(o).let { State(it.getBoolean("on"), it.getString("color"), it.getInt("pct")) }
         }
     }
-    private data class Controls(val color: Button, val slider: SeekBar, val value: TextView, val status: TextView)
+    private data class Controls(val color: Button, val status: TextView)
 
     private var tv: Tv? = null
     private var epoch = 0
@@ -66,7 +66,7 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
     private val icon = a.icon("@sun", T("rkey.dim"), BTN)
     private val inlineSlider = newSlider()
     private val inlineValue = a.label("", 12, MUTED).apply {
-        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
         maxLines = 1
         minWidth = a.dp(32)
     }
@@ -76,9 +76,9 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         weightSum = 10f
-        addView(icon, LayoutParams(0, a.dp(48), 1f))
-        addView(inlineSlider, LayoutParams(0, a.dp(48), 9f))
         addView(inlineValue, LayoutParams(-2, a.dp(48)))
+        addView(inlineSlider, LayoutParams(0, a.dp(48), 9f))
+        addView(icon, LayoutParams(0, a.dp(48), 1f))
         icon.setOnClickListener { if (!a.needsAdb()) open() }
         render(null)
     }
@@ -125,11 +125,13 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
         val slider = newSlider()
         val value = a.label("", 13, MUTED).apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }
         val status = a.label("", 13, MUTED)
+        val brightness = BrightnessSlider(a, slider, value)
         val row = LinearLayout(a).apply { gravity = Gravity.CENTER_VERTICAL }
         row.addView(color, LayoutParams(a.dp(110), a.dp(48)))
         row.addView(slider, LayoutParams(0, a.dp(48), 1f))
         row.addView(value, LayoutParams(a.dp(40), a.dp(48)))
         val body = a.col().apply { setPadding(a.dp(14), 0, a.dp(14), a.dp(8)) }
+        body.addView(a.label(T("tvread.set_screen_brightness"), 13, MUTED).apply { gravity = Gravity.CENTER })
         body.addView(row)
         body.addView(status, a.gap(4))
 
@@ -142,9 +144,10 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
                 }
             })
         }
-        popup = Controls(color, slider, value, status)
+        popup = Controls(color, status)
+        brightness.refresh(source)
         val d = Popup.Builder(a).setTitle(T("rkey.dim")).setView(body).setNegativeButton(T("common.close"), null)
-            .setOnDismissListener { popup = null; dialog = null; schedule(0) }.create()
+            .setOnDismissListener { brightness.reset(); popup = null; dialog = null; schedule(0) }.create()
         dialog = d
         d.setCanceledOnTouchOutside(true)
         render(showing)
@@ -176,6 +179,11 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
                 render(state)
             }
         }
+    }
+
+    override fun onDetachedFromWindow() {
+        dialog?.dismiss()
+        super.onDetachedFromWindow()
     }
 
     private fun current(source: Tv, mine: Int) =
@@ -227,9 +235,6 @@ private class DimBar(private val a: MainActivity) : LinearLayout(a) {
         popup?.let {
             it.color.setLabel(state?.let { s -> T("dim.${s.color}") + " ▾" } ?: T("remote.colour"))
             it.color.isEnabled = state != null
-            it.slider.isEnabled = state != null
-            it.slider.progress = position
-            it.value.text = percent
             it.status.text = statusText
             it.status.visibility = if (statusText.isEmpty()) GONE else VISIBLE
         }

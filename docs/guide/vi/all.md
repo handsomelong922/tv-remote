@@ -963,7 +963,9 @@ Mỗi ngày một lần, mỗi app gửi một ghi chú nhỏ để biết TV n�
 
 1. Tắt: **Cài đặt → Gửi thống kê ẩn danh** (trang web, app máy tính, TV) hoặc **Cài đặt → Quyền riêng tư** (app điện thoại).
 
-> 💡 Tắt thì không gửi gì cả. Bật sẵn. Lỗi app, ADB hỏng, bản cập nhật bị gỡ cũng gửi theo, đã xóa IP và đường dẫn. TV Home, Kênh TV, Game TV theo công tắc của TV Setup.
+> 💡 Tắt thì không gửi gì cả. Bật sẵn. TV Home, Kênh TV, Game TV theo công tắc của TV Setup.
+
+> 💡 Cũng gửi: lỗi app, ADB hỏng, bản cập nhật bị gỡ, lần đổi màn hình chính (bắt đầu, chạy ổn hay phải trả lại). Đã xóa IP và đường dẫn.
 
 ## Quản lý ngay trên TV
 
@@ -975,6 +977,8 @@ Không có điện thoại hay máy tính ở gần? Làm ngay trên TV bằng �
 4. Bấm **Quay lại** để đóng hay thoát.
 
 Trong TV Setup còn có: **Tối ưu TV** / **Hoàn tác**, **Tailscale**, **Cập nhật** (ô TV Setup đầu hàng app), bật tắt remote qua web, và **Hủy ghép** mọi thiết bị.
+
+Ô giờ hay ngày (Giờ đi ngủ, giới hạn): bấm **OK** để sửa. Mũi tên lên xuống đổi số, trái phải chuyển giờ, phút, SA/CH. Bấm **OK** hoặc **Quay lại** để xong.
 
 > 💡 Dùng được cả khi bạn đã tắt remote qua web.
 
@@ -1064,6 +1068,8 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 | Giảm độ sáng | Phủ màu lên mọi app: Tối, Lọc xanh, Vàng, Nâu cổ, Đỏ đêm, Xanh, độ mạnh 5 đến 90%. Giữ tới khi bấm Tắt. |
 
 > 💡 Giảm độ sáng tối thật trên màn OLED; màn LCD vẫn sáng đèn nền nhưng màu ấm vẫn bớt ánh sáng xanh. Cần TV Setup.
+
+Thanh dưới chỉnh lớp phủ màu. Chạm nút màu bên phải để chọn màu hoặc chỉnh đèn nền qua ADB trên TV hỗ trợ.
 
 ## Chọn đầu ra âm thanh
 

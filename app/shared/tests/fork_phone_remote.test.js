@@ -39,6 +39,8 @@ test('dimming uses a 10/90 inline row and a native popup, not Manage', () => {
   assert.ok(screen.indexOf('lower.addView(dimBar()') > screen.indexOf('lower.addView(mpad'));
   assert.match(read('PhoneRemote'), /"dim" to act \{ openDimPanel\(\) \}/);
   const native = read('DimPanel');
+  assert.ok(native.indexOf('addView(inlineValue,') < native.indexOf('addView(inlineSlider,'));
+  assert.ok(native.indexOf('addView(inlineSlider,') < native.indexOf('addView(icon,'));
   assert.match(native, /addView\(icon, LayoutParams\(0, a\.dp\(48\), 1f\)\)/);
   assert.match(native, /addView\(inlineSlider, LayoutParams\(0, a\.dp\(48\), 9f\)\)/);
   assert.match(native, /Popup\.Builder/);
@@ -46,7 +48,17 @@ test('dimming uses a 10/90 inline row and a native popup, not Manage', () => {
   assert.match(native, /Dim\.COLORS\.keys/);
   assert.doesNotMatch(native, /body\.addView\(off/);
   assert.match(native, /progress == 0\) it\.copy\(on = false\)/);
+  assert.match(native, /BrightnessSlider\(a, slider, value\)/);
   assert.match(native, /inlineValue\.text = percent/);
+  assert.doesNotMatch(native.slice(native.indexOf('private fun render')), /it\.slider|it\.value/);
+  assert.match(read('BrightnessSlider'), /PanelBrightness\.set/);
+  const brightness = read('BrightnessSlider');
+  assert.doesNotMatch(brightness, /Dim\.call/);
+  assert.match(brightness, /toybox sha256sum/);
+  assert.match(brightness, /MessageDigest\.getInstance\("SHA-256"\)/);
+  assert.match(brightness, /mitvmiddlewareimpl\.jar/);
+  assert.match(brightness, /check\(valid\(tv, g\)\)\s*return tv\.adb\(\)\.shell/);
+  assert.match(native, /setOnDismissListener \{ brightness\.reset\(\)/);
   assert.match(native, /setLayerHeight\(layer, a\.dp\(6\)\)/);
 });
 

@@ -1,13 +1,12 @@
-# DRAFT: install only on i18n-zh. No code or workflow changes to main.
-# Native Sync fork -> push must still be verified on a real upstream update.
+# Only the production branch may sign and publish; review branches build unsigned Release APKs.
 name: Chinese Android Release
 on:
   push:
-    branches: [i18n-zh]
+    branches: [i18n-zh, 'test/tvr-upstream-*']
   workflow_dispatch:
 permissions: {}
 concurrency:
-  group: chinese-android-release
+  group: chinese-android-release-${{ github.ref }}
   cancel-in-progress: false
 defaults:
   run:
@@ -20,7 +19,7 @@ jobs:
     if: >-
       github.repository == 'handsomelong922/tv-remote' &&
       github.repository_id == '1446476170' &&
-      github.ref == 'refs/heads/i18n-zh'
+      (github.ref == 'refs/heads/i18n-zh' || startsWith(github.ref, 'refs/heads/test/tvr-upstream-'))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -109,6 +108,18 @@ jobs:
           mkdir "$RUNNER_TEMP/unsigned"
           cp app/android/build/outputs/apk/release/android-release-unsigned.apk "$RUNNER_TEMP/unsigned/tv-remote.apk"
           test -s "$RUNNER_TEMP/unsigned/tv-remote.apk"
+          apk="$RUNNER_TEMP/unsigned/tv-remote.apk"
+          "$bt/aapt" dump badging "$apk" > "$RUNNER_TEMP/unsigned-badging.txt"
+          grep -q "^package: name='dev.tvremote.phone' " "$RUNNER_TEMP/unsigned-badging.txt"
+          ! grep -q '^application-debuggable' "$RUNNER_TEMP/unsigned-badging.txt"
+          apk_code=$(sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p" "$RUNNER_TEMP/unsigned-badging.txt")
+          [[ "$apk_code" =~ ^[1-9][0-9]{5,8}$ ]] && (( apk_code > 105918 ))
+          unzip -p "$apk" assets/tvr-helper.jar > "$RUNNER_TEMP/tvr-helper.jar"
+          unzip -p "$RUNNER_TEMP/tvr-helper.jar" classes.dex > "$RUNNER_TEMP/helper.dex"
+          strings "$RUNNER_TEMP/helper.dex" > "$RUNNER_TEMP/helper-symbols.txt"
+          grep -Fq 'Ldev/tvremote/core/MiPanel;' "$RUNNER_TEMP/helper-symbols.txt"
+          test -s "$RUNNER_TEMP/helper.dex"
+          unzip -p "$apk" assets/js/auto.js | cmp app/shared/web/js/auto.js
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         id: upload
         with:
@@ -118,6 +129,7 @@ jobs:
           retention-days: 3
 
   sign:
+    if: github.ref == 'refs/heads/i18n-zh'
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -203,7 +215,7 @@ jobs:
           apk_version=$(sed -n "s/^package: .*versionName='\([^']*\)'.*/\1/p" "$RUNNER_TEMP/signed-badging.txt")
           [[ "$apk_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           apk_code=$(sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p" "$RUNNER_TEMP/signed-badging.txt")
-          [[ "$apk_code" =~ ^[1-9][0-9]{5,8}$ ]] && (( apk_code > 105906 ))
+          [[ "$apk_code" =~ ^[1-9][0-9]{5,8}$ ]] && (( apk_code > 105918 ))
           printf 'apk_code=%s\n' "$apk_code" >> "$GITHUB_OUTPUT"
           printf 'apk_version=%s\n' "$apk_version" >> "$GITHUB_OUTPUT"
           (cd signed && sha256sum tv-remote.apk > SHA256SUMS)
@@ -216,6 +228,7 @@ jobs:
           retention-days: 7
 
   publish:
+    if: github.ref == 'refs/heads/i18n-zh'
     needs: sign
     runs-on: ubuntu-24.04
     timeout-minutes: 15
