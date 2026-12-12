@@ -82,6 +82,11 @@ jobs:
           upstream_version=$(cat app/android/VERSION)
           floor="0.59.11"
           export VERSION_NAME=$(printf '%s\n' "$upstream_version" "$floor" | sort -V | tail -1)
+          # Verify version-bound notes during candidate builds using the publisher's rule.
+          notes="dev/release/fork-notes/$VERSION_NAME.zh.md"
+          test -s "$notes" && grep -Eq '^[0-9]+\. [^[:space:]]' "$notes" || {
+            echo "Missing or invalid release notes for $VERSION_NAME: $notes" >&2; exit 1;
+          }
           # Upstream JVM benchmarks locate their git-ignored per-runner baseline under dev/perf.
           mkdir -p dev/perf/.local
           cd app/gradle
