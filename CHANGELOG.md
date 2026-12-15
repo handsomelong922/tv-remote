@@ -4,9 +4,16 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
-## Unreleased
+## 0.63.2 - 2026-12-13
 
+Web 0.63.2 · Phone app 0.60.2 · TV app 0.61.2 · TV Home 0.38.2 · TV Channels 0.28.2 · TV Games 0.28.2 · TV Apps 0.12.2
+
+- TV Home: with "Keep clock and date in place" on, the top row no longer jumps a few pixels at the start of each scroll step.
+- TV Games: the language list (and any long menu) scrolls to the focused row, and the D-pad stays inside the menu instead of moving the library behind it.
+- TV Setup: OK on the TV Setup Voice banner, once it is installed, opens the same menu as the other apps (Open, Update, Automatic updates); before it always opened the Voice screen, so an old copy could not be updated there.
+- The self-check says plainly when the address typed is the Wi-Fi router (it answers DNS on port 53, a TV never does), with where to find the TV's own address, instead of "off" or "no Wi-Fi".
 - Scenes: adding a "Switch input" step no longer fails with an error (the input list became a button and was still read as a list).
+- TV Home: an **All apps** tile, added from ＋ Add (no TV Setup needed). OK opens a list of every app, the ones hidden from the grid too (a limited profile sees only what it allows); OK opens one, hold OK adds a hidden one to the grid. Nothing runs while the tile is not on the grid.
 
 ## 0.63.1 - 2026-12-11
 

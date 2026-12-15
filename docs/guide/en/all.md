@@ -621,6 +621,7 @@ One panel for all you can pin to the grid, the Play Next row and apps left out a
 | Row in ＋ Add | What it pins |
 | --- | --- |
 | Choose apps… | Apps not on the grid yet |
+| All apps | A tile that opens a list of every app, the ones hidden from the grid too: OK opens one, hold OK adds it to the grid. No TV Setup needed |
 | New folder | One tile holding several apps ([Folders](#home-folders)) |
 | Add a link | A web or YouTube link, or an app's deep link (`app://…`), pasted from your phone ([Pin a link](#home-pin)) |
 | Pin channels, videos | YouTube channels, videos, playlists |
@@ -1464,6 +1465,7 @@ Cannot connect? The app checks by itself in under 4 seconds and gives **one conc
 | ADB is on, but it does not let this app in | Tap **🔄 Try again**. Still no: restart the TV (unplug it for 10 seconds); if it asks, tick “Always allow”, choose OK. |
 | The TV's ADB keeps stopping by itself | Restart the TV (unplug it for 10 seconds). Still the same: turn “USB debugging” off and on in Developer options. Keys still work. |
 | This device is on another network than the TV | Join the TV's own Wi-Fi, not a guest network or mobile data. |
+| That is your Wi-Fi router's address, not the TV's | Find the TV's own address on the TV: Settings → Network → your Wi-Fi (it looks like 192.168.1.xx), or let the app find the TV on the first screen. |
 | This device is not on Wi-Fi | Turn Wi-Fi on. |
 | Tailscale is off on this device | Turn Tailscale on, then try again. |
 | A VPN is in the way | In the VPN app allow the local network (LAN), or turn the VPN off. |
