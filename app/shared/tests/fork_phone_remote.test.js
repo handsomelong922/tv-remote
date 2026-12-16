@@ -85,3 +85,11 @@ test('the air mouse strip speed is persisted and does not change other gestures'
   assert.match(air, /setPositiveButton[^\n]+save\(STRIP_SPEED_MIN \+ bar.progress\)/);
   assert.match(air, /pad.addView\(swap,/);
 });
+
+test('air mouse wheel gains 4dp on each side without moving its controls', () => {
+  const air = fs.readFileSync(path.join(root, '../picture/AirMouse.kt'), 'utf8');
+  assert.match(read('RemoteScreen'), /val mpad = airPad\(\)/);
+  assert.match(air, /strip\.setOnTouchListener/);
+  assert.match(air, /pad\.addView\(strip, FrameLayout\.LayoutParams\(dp\(56\), -1\)\)/);
+  assert.match(air, /strip\.layoutParams.*gravity = side; setMargins\(dp\(4\), dp\(8\), dp\(4\), dp\(8\)\)/);
+});

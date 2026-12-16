@@ -288,7 +288,7 @@ internal fun MainActivity.airPad(): FrameLayout {
         }
         true
     }
-    pad.addView(strip, FrameLayout.LayoutParams(dp(48), -1))
+    pad.addView(strip, FrameLayout.LayoutParams(dp(56), -1))     // 4 dp wider on each side; keep the centre 32 dp from the edge
     // Aim: held down, the gyroscope steers the pointer; let go and the pointer stays where it is, so the phone can be carried,
     // turned to talk to someone or put down without the pointer going with it. The press itself moves the phone: the first
     // moments are dropped (freezeUntil), so the pointer does not jump when the thumb lands.
@@ -328,7 +328,7 @@ internal fun MainActivity.airPad(): FrameLayout {
     strip.addView(aimOpt, FrameLayout.LayoutParams(dp(40), dp(40), Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(44) })
     fun place(left: Boolean) {
         val side = if (left) Gravity.START else Gravity.END; val other = if (left) Gravity.END else Gravity.START
-        (strip.layoutParams as FrameLayout.LayoutParams).apply { gravity = side; setMargins(if (left) dp(8) else 0, dp(8), if (left) 0 else dp(8), dp(8)) }
+        (strip.layoutParams as FrameLayout.LayoutParams).apply { gravity = side; setMargins(dp(4), dp(8), dp(4), dp(8)) }
         (off.layoutParams as FrameLayout.LayoutParams).apply { gravity = other or Gravity.TOP; setMargins(if (left) 0 else dp(4), dp(4), if (left) dp(4) else 0, 0) }
         (swap.layoutParams as FrameLayout.LayoutParams).apply { gravity = other or Gravity.BOTTOM; setMargins(if (left) 0 else dp(8), 0, if (left) dp(8) else 0, dp(8)) }
         val clear = dp(56)                // the swap button's side stays clear too (narrow phones)
