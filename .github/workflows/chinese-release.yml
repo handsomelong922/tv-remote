@@ -80,7 +80,7 @@ jobs:
           for tool in aapt aapt2 apksigner zipalign; do test -x "$bt/$tool"; done
           # Leave upstream's VERSION file untouched; later upstream versions still win.
           upstream_version=$(cat app/android/VERSION)
-          floor="0.59.11"
+          floor="0.60.3"
           export VERSION_NAME=$(printf '%s\n' "$upstream_version" "$floor" | sort -V | tail -1)
           # Verify version-bound notes during candidate builds using the publisher's rule.
           notes="dev/release/fork-notes/$VERSION_NAME.zh.md"
