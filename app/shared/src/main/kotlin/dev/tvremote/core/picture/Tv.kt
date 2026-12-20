@@ -901,14 +901,31 @@ class Tv(
     // ---- input: scrcpy control messages (big-endian), see ControlMessageReader.java in scrcpy ----
     private fun send(msg: ByteArray) = sendControl { it.write(msg) }
 
-    private fun sendControl(write: (Adb.Stream) -> Unit): java.util.concurrent.Future<*>? {
+    private class ControlTiming(
+        var queueMs: Long? = null, var readyMs: Long? = null, var viaCarrier: Boolean = false, var creditMode: Boolean? = null
+    )
+
+    private fun sendControl(timing: ControlTiming? = null, write: (Adb.Stream) -> Unit): java.util.concurrent.Future<*>? {
         val by = carrier
-        if (by != null && by.control != null && !by.stopped) return by.sendControl(write)   // its scrcpy-server takes it: ours may rest
+        if (by != null && by.control != null && !by.stopped) {
+            if (timing != null) timing.viaCarrier = true
+            return by.sendControl(timing, write)                        // its scrcpy-server takes it: ours may rest
+        }
         if (resting) back() else if (control == null) return null
         if (io.isShutdown) return null
         ownUse = System.currentTimeMillis()
         try {
-            return io.submit { val c = control ?: ownControl() ?: return@submit; try { write(c) } catch (ignored: IOException) { } }
+            val enqueued = if (timing != null) System.nanoTime() else 0L
+            return io.submit {
+                val started = if (timing != null) System.nanoTime() else 0L
+                val c = control ?: ownControl()
+                if (timing != null) {
+                    timing.queueMs = (started - enqueued) / 1_000_000
+                    timing.readyMs = (System.nanoTime() - started) / 1_000_000
+                    timing.creditMode = c?.delayed
+                }
+                if (c != null) try { write(c) } catch (ignored: IOException) { }
+            }
         } catch (shuttingDown: RuntimeException) {
             return null                                               // session ended between the check and the call
         }
@@ -951,12 +968,18 @@ class Tv(
         } catch (e: java.util.concurrent.RejectedExecutionException) { done(FocusedTextResult.NOT_STARTED) }
     }
 
-    /** action: 0 down, 1 up. */
+    private fun ByteBuffer.putKey(action: Int, code: Int, repeat: Int, meta: Int) =
+        put(0.toByte()).put(action.toByte()).putInt(code).putInt(repeat).putInt(meta)
+
+    /** action: 0 down, 1 up. Held keys still send each event as it occurs. */
     fun key(action: Int, code: Int, repeat: Int, meta: Int) {
-        send(ByteBuffer.allocate(14).put(0.toByte()).put(action.toByte()).putInt(code).putInt(repeat).putInt(meta).array())
+        send(ByteBuffer.allocate(14).putKey(action, code, repeat, meta).array())
     }
 
-    fun press(code: Int) { key(0, code, 0, 0); key(1, code, 0, 0) }
+    /** A complete tap is two scrcpy messages, but needs only one ADB write/legacy ACK. */
+    fun press(code: Int) {
+        send(ByteBuffer.allocate(28).putKey(0, code, 0, 0).putKey(1, code, 0, 0).array())
+    }
 
     /** scrcpy starts its capture again: a new codec config and a key frame now, instead of at the next i-frame interval. */
     fun resetVideo() {
@@ -1026,7 +1049,7 @@ class Tv(
     private var accDx = 0; private var accDy = 0; private var accWheel = 0; private var accBtn = 0
     private var accMoveAt: Long? = null
     private var mousePump: Thread? = null
-    /** For a test or a measurement: told, once a second, the pump's numbers (reports in, writes out, write ms p50 / max, gap ms p95 / max). */
+    /** Once a second: pointer counts and separate queue, stream-ready, write and send-gap timings. */
     @Volatile var mouseStats: ((String) -> Unit)? = null
 
     private fun reportsFor(dx: Int, dy: Int, wheel: Int, buttons: Int, out: java.io.ByteArrayOutputStream) {
@@ -1071,8 +1094,20 @@ class Tv(
     }
 
     private fun mousePumpLoop() {
-        val writes = ArrayList<Long>(); val gaps = ArrayList<Long>()
-        var reports = 0; var lastStart: Long? = null; var statAt = System.nanoTime()
+        val queues = ArrayList<Long>(); val ready = ArrayList<Long>(); val writes = ArrayList<Long>(); val gaps = ArrayList<Long>()
+        fun stats(name: String, values: MutableList<Long>): String {
+            values.sort()
+            fun percentile(p: Int) = values.getOrElse(values.size * p / 100) { 0 }
+            return "${name}_ms_p50=${percentile(50)} ${name}_ms_p95=${percentile(95)} ${name}_ms_max=${values.lastOrNull() ?: 0}"
+        }
+        fun mode(bits: Int, first: String, second: String) = when (bits) {
+            1 -> first
+            2 -> second
+            3 -> "mixed"
+            else -> "none"
+        }
+        var reports = 0; var failedWrites = 0; var withoutWrite = 0; var routes = 0; var ackModes = 0
+        var lastStart: Long? = null; var statAt = System.nanoTime()
         val owner = Thread.currentThread()
         fun current() = mouseOn && mousePump === owner
         while (true) {
@@ -1091,10 +1126,12 @@ class Tv(
             }
             if (pending.isEmpty()) continue
             val t0 = System.nanoTime()
-            lastStart?.let { gaps.add((t0 - it) / 1_000_000) }
+            val timing = if (mouseStats != null) ControlTiming() else null
+            if (timing != null) lastStart?.let { gaps.add((t0 - it) / 1_000_000) }
             lastStart = t0
             var written = 0
-            val sent = sendControl { c ->
+            var writeMs: Long? = null
+            val sent = sendControl(timing) { c ->
                 val now = System.nanoTime()
                 val out = java.io.ByteArrayOutputStream()
                 for (r in pending) {
@@ -1107,22 +1144,41 @@ class Tv(
                     if (!current()) return@sendControl
                     if (mouseAt === c) msg else (mouseCreate() + msg).also { mouseAt = c }
                 }
-                written = msg.size / 9
-                try { c.write(frame) } catch (failed: IOException) {
+                val writing = if (timing != null) System.nanoTime() else 0L
+                try {
+                    c.write(frame)
+                    written = msg.size / 9
+                } catch (failed: IOException) {
                     synchronized(mouseLock) { if (current() && mouseAt === c) mouseAt = null }
                     throw failed        // next motion may recreate the device, but never retry the failed gesture
+                } finally {
+                    if (timing != null) writeMs = (System.nanoTime() - writing) / 1_000_000
                 }
             }
             // A timed-out Future is still queued/running. Keep accumulating motion until this one actually ends.
             try { sent?.get() } catch (gone: Exception) { }
-            reports += written
-            writes.add((System.nanoTime() - t0) / 1_000_000)
-            val st = mouseStats
-            if (st != null && System.nanoTime() - statAt > 1_000_000_000L) {
-                writes.sort(); gaps.sort()
-                st("reports=$reports writes=${writes.size} write_ms p50=${writes[writes.size / 2]} p95=${writes[writes.size * 95 / 100]} max=${writes.last()} gap_ms p50=${gaps.getOrElse(gaps.size / 2) { 0 }} p95=${gaps.getOrElse(gaps.size * 95 / 100) { 0 }} max=${gaps.lastOrNull() ?: 0}")
-                writes.clear(); gaps.clear(); reports = 0; statAt = System.nanoTime()
-            } else if (st == null && writes.size > 2000) { writes.clear(); gaps.clear() }
+            if (timing != null) {
+                reports += written
+                timing.queueMs?.let(queues::add)
+                timing.readyMs?.let(ready::add)
+                timing.creditMode?.let { credit ->
+                    routes = routes or (if (timing.viaCarrier) 2 else 1)
+                    ackModes = ackModes or (if (credit) 2 else 1)
+                }
+                val elapsed = writeMs
+                if (elapsed == null) withoutWrite++
+                else if (written == 0) failedWrites++
+                else writes.add(elapsed)
+                val now = System.nanoTime()
+                if (now - statAt >= 1_000_000_000L) {
+                    // write includes socket time and any ADB ACK/credit wait, not TV rendering.
+                    mouseStats?.invoke("reports=$reports writes=${writes.size} write_fail=$failedWrites no_write=$withoutWrite " +
+                        "route=${mode(routes, "own", "carrier")} mode=${mode(ackModes, "legacy_ack", "credit")} " +
+                        stats("queue", queues) + " " + stats("ready", ready) + " " + stats("write", writes) + " " + stats("gap", gaps))
+                    queues.clear(); ready.clear(); writes.clear(); gaps.clear()
+                    reports = 0; failedWrites = 0; withoutWrite = 0; routes = 0; ackModes = 0; statAt = now
+                }
+            }
         }
     }
 

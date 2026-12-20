@@ -43,8 +43,9 @@ class Adb(private val dir: File) : Closeable {
         @Volatile private var closed = false
         internal val incoming = LinkedBlockingQueue<ByteArray>()
         internal val opened = Semaphore(0)
-        internal val acked = Semaphore(0)                            // one-at-a-time TVs: a permit per packet the TV took
-        internal val credit = Semaphore(0)                           // delayed_ack TVs: bytes we may still send (the TV's window)
+        private val acked = Semaphore(0)                             // one-at-a-time TVs: a permit per packet the TV took
+        private val credit = Semaphore(0)                            // delayed_ack TVs: bytes we may still send (the TV's window)
+        private val writeReady = Object()                            // ACK, credit or close; independent of the writer's monitor
         internal val delayed = this@Adb.delayed                      // fixed when the stream opens: both sides must agree for its whole life
         private var cur = EMPTY
         private var pos = 0
@@ -114,9 +115,12 @@ class Adb(private val dir: File) : Closeable {
                 val n = minOf(left, maxData)
                 // delayed_ack: wait for room in the TV's window, then send and go on (the OKAYs hand the room back as the TV
                 // takes the data); otherwise one packet in flight: send, then wait for its OKAY.
-                if (delayed) waitFor { credit.tryAcquire(n, 1, TimeUnit.SECONDS) }
+                if (delayed) {
+                    waitFor { credit.tryAcquire(n) }
+                    if (closed) throw IOException("stream closed")
+                }
                 send(WRTE, local, remote, data.copyOfRange(at, at + n))
-                if (!delayed) waitFor { acked.tryAcquire(1, TimeUnit.SECONDS) }
+                if (!delayed) waitFor(acceptExistingAck = true) { acked.tryAcquire() }
                 at += n
                 left -= n
                 sent += n
@@ -127,16 +131,32 @@ class Adb(private val dir: File) : Closeable {
         @Throws(IOException::class)
         fun write(data: ByteArray) = write(data, 0, data.size)
 
-        private inline fun waitFor(got: () -> Boolean) {
+        internal fun readyToWrite(bytes: Int) = synchronized(writeReady) {
+            if (closed) return@synchronized
+            if (delayed) credit.release(bytes) else acked.release()
+            writeReady.notifyAll()
+        }
+
+        private inline fun waitFor(acceptExistingAck: Boolean = false, got: () -> Boolean) {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WRITE_WAIT.toLong())
             try {
-                var waited = 0
-                while (!got()) {
-                    if (closed) throw IOException("stream closed")
-                    if (++waited >= WRITE_WAIT) { kill(); throw IOException("the TV stopped taking data") }   // never wait for ever
+                synchronized(writeReady) {
+                    while (true) {
+                        if (Thread.interrupted()) throw InterruptedException()
+                        // CLOSE wakes a sender, not a write permit. A genuine legacy ACK already received may
+                        // still finish that packet; delayed credit is permission for a future write, not receipt.
+                        if ((acceptExistingAck || !closed) && got()) return
+                        if (closed) throw IOException("stream closed")
+                        val left = deadline - System.nanoTime()
+                        if (left <= 0) break
+                        TimeUnit.NANOSECONDS.timedWait(writeReady, left)
+                    }
                 }
             } catch (e: InterruptedException) {
                 throw IOException("interrupted")
             }
+            kill()
+            throw IOException("the TV stopped taking data")
         }
 
         val isClosed: Boolean get() = closed
@@ -148,7 +168,11 @@ class Adb(private val dir: File) : Closeable {
         }
 
         internal fun end() {
-            closed = true
+            synchronized(writeReady) {
+                if (closed) return
+                closed = true
+                writeReady.notifyAll()                               // a real close is not an ACK; the pending write must fail
+            }
             streams.remove(local)
             incoming.add(EOF)
             opened.release()
@@ -481,9 +505,9 @@ class Adb(private val dir: File) : Closeable {
                 when (m.cmd) {
                     OKAY -> if (s.remote == 0) {
                         s.remote = m.arg0
-                        if (s.delayed) s.credit.release(window(m.data))     // the answer to OPEN carries the room the TV has for us
+                        if (s.delayed) s.readyToWrite(window(m.data))       // the answer to OPEN carries the room the TV has for us
                         s.opened.release()
-                    } else if (s.delayed) s.credit.release(window(m.data)) else s.acked.release()
+                    } else s.readyToWrite(if (s.delayed) window(m.data) else 0)
                     WRTE -> s.incoming.add(m.data)                    // acknowledged when read, so a slow reader slows the TV down instead of filling memory
                     CLSE -> s.end()
                 }

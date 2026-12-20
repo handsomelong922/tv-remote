@@ -14,6 +14,7 @@ import java.net.Socket
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
+import java.util.concurrent.FutureTask
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
@@ -199,6 +200,56 @@ class AdbDelayedAckTest {
                 adb.open("shell:echo reconnected").close()
                 assertFalse(adb.isDead())
             }
+        }
+    }
+
+    @Test fun peerCloseWakesLegacyWriterWithoutAcknowledgingItsPacket() = closingPeerWakesWriter(delayed = false)
+
+    @Test fun peerCloseWakesCreditWriterWithoutSendingMorePackets() = closingPeerWakesWriter(delayed = true)
+
+    private fun closingPeerWakesWriter(delayed: Boolean) = Dev(delayed, window = 4096).use { dev ->
+        connect(dev).use { adb ->
+            val stream = adb.open("exec:sink")
+            val writer = FutureTask {
+                try {
+                    // Legacy blocks for the first ACK. Credit mode consumes its first window and then blocks.
+                    stream.write(ByteArray(8192))
+                    "write succeeded"
+                } catch (e: java.io.IOException) {
+                    e.message
+                }
+            }
+            val sender = Thread(writer).apply { isDaemon = true; start() }
+            val first = dev.next(WRTE)
+            waitFor("writer actually waiting for ACK or credit") { sender.state == Thread.State.TIMED_WAITING }
+            val start = System.nanoTime()
+            dev.send(CLSE, 77, first.a0, ByteArray(0))
+            assertEquals("stream closed", writer.get(400, TimeUnit.MILLISECONDS))
+            assertTrue("a peer close should wake the writer, not its old polling timeout", (System.nanoTime() - start) / 1_000_000 < 400)
+            assertEquals(1, dev.wrte.get())
+            assertFalse(adb.isDead())
+            adb.open("shell:echo still-connected").close()
+        }
+    }
+
+    @Test fun genuineLegacyAckFollowedByCloseStillCompletesTheLastWrite() = Dev(delayed = false).use { dev ->
+        connect(dev).use { adb ->
+            val stream = adb.open("exec:sink")
+            val writer = FutureTask { stream.write(ByteArray(9)); true }
+            val sender = Thread(writer).apply { isDaemon = true; start() }
+            dev.next(WRTE)
+            waitFor("writer actually waiting for ACK") { sender.state == Thread.State.TIMED_WAITING }
+            // Apply the same events as the reader, back-to-back with no writer scheduling between them.
+            // This makes the real-ACK / peer-close ordering deterministic rather than a socket race.
+            val gate = stream.javaClass.getDeclaredField("writeReady").apply { isAccessible = true }.get(stream)
+            synchronized(gate) {
+                stream.readyToWrite(0)
+                stream.end()
+            }
+            assertTrue(writer.get(400, TimeUnit.MILLISECONDS))
+            assertEquals(1, dev.wrte.get())
+            assertTrue(stream.isClosed)
+            assertFalse(adb.isDead())
         }
     }
 
