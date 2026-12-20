@@ -4,6 +4,25 @@ Ba số phiên bản, mỗi số chỉ tăng khi phần của nó đổi: `VERSI
 
 Three version numbers, each bumped only when its own part changes: `VERSION` (the release and the computer app), `app/android/VERSION` (phone app), `app/tv/VERSION` (TV app). Releases with the install files are on the [Releases](https://github.com/HoangTran0410/tv-remote/releases) page; the apps check there for updates.
 
+## Unreleased
+
+- TV Setup, Phone and Computer apps: an ADB key file the app may no longer open is made again instead of crashing at every start.
+- TV Setup: Dim the screen keeps its strength on TVs that drew the tint fully opaque (a 15 % yellow covered the whole picture).
+
+## 0.63.4 - 2026-12-18
+
+Web 0.63.4 · Phone app 0.60.3 · TV app 0.61.4 · TV Home 0.38.3 · TV Channels 0.28.3 · TV Games 0.28.3 · TV Apps 0.12.3
+
+- TV Setup: a TV whose system crashed after a home screen swap (and was put back) gets the launcher by the remote's Home key from then on, never a second swap.
+- Phone app: Find code has a Previous button, so one Next too many no longer loses the code that worked.
+- TV Channels and TV Home: cleaning the picture caches no longer crashes when a file changes during the cleanup (seen once in TV Channels).
+
+## 0.63.3 - 2026-12-16
+
+Web 0.63.3 · Phone app 0.60.2 · TV app 0.61.3 · TV Home 0.38.2 · TV Channels 0.28.2 · TV Games 0.28.2 · TV Apps 0.12.2
+
+- TV Setup: on TCL TVs (seen on a G10, Google TV 14) the key filter is now allowed to start, so Home can open TV Home on TVs with two profiles; it was blocked by TCL's auto-start switch and the swap gave up with "kept its own home screen".
+
 ## 0.63.2 - 2026-12-13
 
 Web 0.63.2 · Phone app 0.60.2 · TV app 0.61.2 · TV Home 0.38.2 · TV Channels 0.28.2 · TV Games 0.28.2 · TV Apps 0.12.2

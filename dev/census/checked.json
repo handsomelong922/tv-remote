@@ -20,29 +20,34 @@
   "note": "ADB off on the box (5555 refused): TV Setup's report, the page already says how to turn it on"
  },
  "016efc69d24da6757e6f472b|0.47.0": {
-  "at": "2026-12-01T01:15:21+07:00",
+  "at": "2026-12-20T20:13:23+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro sdk 34 again on 0.55.0: known add-on stopped / firmware kind, nothing to fix"
+  "note": "firmware: TCL Smart TV Pro sdk 30 on 0.61.4 says as - : no AUTO_START op on this Android 11 TCL, so not the G10 hold; stopped stays unexplained"
  },
  "016efc69d24da6757e6f472b|0.49.0": {
-  "at": "2026-12-01T01:15:21+07:00",
+  "at": "2026-12-20T20:13:23+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro sdk 34 again on 0.55.0: known add-on stopped / firmware kind, nothing to fix"
+  "note": "firmware: TCL Smart TV Pro sdk 30 on 0.61.4 says as - : no AUTO_START op on this Android 11 TCL, so not the G10 hold; stopped stays unexplained"
  },
  "016efc69d24da6757e6f472b|0.51.0": {
-  "at": "2026-12-01T01:15:21+07:00",
+  "at": "2026-12-20T20:13:23+07:00",
   "n": 3,
-  "note": "TCL Smart TV Pro sdk 34 again on 0.55.0: known add-on stopped / firmware kind, nothing to fix"
+  "note": "firmware: TCL Smart TV Pro sdk 30 on 0.61.4 says as - : no AUTO_START op on this Android 11 TCL, so not the G10 hold; stopped stays unexplained"
  },
  "016efc69d24da6757e6f472b|0.53.1": {
-  "at": "2026-12-01T01:15:21+07:00",
+  "at": "2026-12-20T20:13:23+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro sdk 34 again on 0.55.0: known add-on stopped / firmware kind, nothing to fix"
+  "note": "firmware: TCL Smart TV Pro sdk 30 on 0.61.4 says as - : no AUTO_START op on this Android 11 TCL, so not the G10 hold; stopped stays unexplained"
  },
  "016efc69d24da6757e6f472b|0.55.0": {
-  "at": "2026-12-01T01:15:21+07:00",
+  "at": "2026-12-20T20:13:23+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro sdk 34 again on 0.55.0: known add-on stopped / firmware kind, nothing to fix"
+  "note": "firmware: TCL Smart TV Pro sdk 30 on 0.61.4 says as - : no AUTO_START op on this Android 11 TCL, so not the G10 hold; stopped stays unexplained"
+ },
+ "016efc69d24da6757e6f472b|0.61.4": {
+  "at": "2026-12-20T20:13:23+07:00",
+  "n": 1,
+  "note": "firmware: TCL Smart TV Pro sdk 30 on 0.61.4 says as - : no AUTO_START op on this Android 11 TCL, so not the G10 hold; stopped stays unexplained"
  },
  "017d528e6843bf9047e126a7|0.35.0": {
   "at": "2026-11-02T22:17:48+07:00",
@@ -635,44 +640,44 @@
   "note": "AQUA (Haier) MatrixTV BE sdk 34 again on 0.60.2: taken out 3x, rs allow, bound 0: firmware/stopped kind, nothing to fix"
  },
  "1b64c0fdb7081f015b2765c2|0.22.1": {
-  "at": "2026-11-21T04:53:57+07:00",
+  "at": "2026-12-20T20:13:17+07:00",
   "n": 1,
-  "note": "pc 0.24.1, old: fixed in 4c5bf5841"
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "1b64c0fdb7081f015b2765c2|0.23.0": {
-  "at": "2026-11-21T04:53:57+07:00",
+  "at": "2026-12-20T20:13:17+07:00",
   "n": 2,
-  "note": "pc 0.24.1, old: fixed in 4c5bf5841"
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "1b64c0fdb7081f015b2765c2|0.24.0": {
-  "at": "2026-11-21T04:53:57+07:00",
-  "n": 6,
-  "note": "pc 0.24.1, old: fixed in 4c5bf5841"
+  "at": "2026-12-20T20:13:17+07:00",
+  "n": 7,
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "1b64c0fdb7081f015b2765c2|0.24.1": {
-  "at": "2026-11-21T04:53:57+07:00",
+  "at": "2026-12-20T20:13:17+07:00",
   "n": 4,
-  "note": "pc 0.24.1, old: fixed in 4c5bf5841"
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "1b64c0fdb7081f015b2765c2|0.25.0": {
-  "at": "2026-11-21T04:53:57+07:00",
+  "at": "2026-12-20T20:13:17+07:00",
   "n": 6,
-  "note": "pc 0.24.1, old: fixed in 4c5bf5841"
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "1b64c0fdb7081f015b2765c2|0.26.0": {
-  "at": "2026-11-21T04:53:57+07:00",
+  "at": "2026-12-20T20:13:17+07:00",
   "n": 1,
-  "note": "pc 0.24.1, old: fixed in 4c5bf5841"
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "1b64c0fdb7081f015b2765c2|0.26.1": {
-  "at": "2026-11-21T04:53:57+07:00",
+  "at": "2026-12-20T20:13:17+07:00",
   "n": 8,
-  "note": "pc 0.24.1, old: fixed in 4c5bf5841"
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "1b64c0fdb7081f015b2765c2|0.26.3": {
-  "at": "2026-11-21T04:53:57+07:00",
+  "at": "2026-12-20T20:13:17+07:00",
   "n": 8,
-  "note": "pc 0.24.1, old: fixed in 4c5bf5841"
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "1bb957ff3a488ee2d9b284a4|0.42.0": {
   "at": "2026-11-04T06:24:38+07:00",
@@ -770,9 +775,9 @@
   "note": "setup report, not a crash: ADB not reachable (refused = debugging off, allow = prompt not answered, tls = Wireless debugging pairing, EOF on Fire TV = Amazon blocks local ADB)"
  },
  "1eaf9599017372e7ef226194|0.28.0": {
-  "at": "2026-11-03T10:12:57+07:00",
-  "n": 1,
-  "note": "fixed in 314c0f33 (ArrayList copy); old phone 0.28.0"
+  "at": "2026-12-20T20:13:17+07:00",
+  "n": 2,
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "1eaf9599017372e7ef226194|0.31.0": {
   "at": "2026-10-29T17:19:57+07:00",
@@ -825,9 +830,10 @@
   "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
  },
  "1eb7f68a7d1e7939564c3332|0.61.2": {
-  "at": "2026-12-13T20:42:54+07:00",
+  "at": "2026-12-15T23:10:06+07:00",
   "n": 1,
-  "note": "IP STATION Allwinner sdk 31 again on 0.61.2 (auto-updated): same firmware kind, nothing to fix"
+  "note": "auto: firmware repeat of 0.61.1 (bound 0, running)",
+  "auto": true
  },
  "1f8c0db4990440774c96c908|0.57.0": {
   "at": "2026-12-04T18:27:56+07:00",
@@ -953,6 +959,11 @@
   "at": "2026-11-04T18:44:10+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (refused / allow unanswered / tls not paired), not a code fault"
+ },
+ "2af531cd9a059ad78db3cd0f|0.61.1": {
+  "at": "2026-12-20T20:13:14+07:00",
+  "n": 2,
+  "note": "fork (another signing key), res/cn.xml missing in their repack: not ours"
  },
  "2b2871038734875350dd4a37|0.30.1": {
   "at": "2026-11-08T08:35:39+07:00",
@@ -1145,14 +1156,39 @@
   "note": "fixed in 5d4096ec"
  },
  "3178f9a58fcc2b3b3aaceecc|0.38.4": {
-  "at": "2026-11-06T17:03:02+07:00",
+  "at": "2026-12-21T03:00:49+07:00",
   "n": 2,
-  "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "3178f9a58fcc2b3b3aaceecc|0.45.0": {
-  "at": "2026-11-06T17:03:02+07:00",
+  "at": "2026-12-21T03:00:49+07:00",
   "n": 1,
-  "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.45.1": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.53.1": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.55.0": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.58.0": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "3178f9a58fcc2b3b3aaceecc|0.60.2": {
+  "at": "2026-12-21T03:00:49+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "31e00182e8bae0d89ebdda1f|0.43.0": {
   "at": "2026-11-05T10:40:14+07:00",
@@ -1444,6 +1480,16 @@
   "n": 1,
   "note": "TV Setup ADB health report: Chromecast (Google TV) not paired over Wireless debugging yet (5555 refused / tls not paired / Allow unanswered); TV Setup shows the pairing step and keeps trying; not a code fault"
  },
+ "3df75f21109cfe64c6abe060|0.60.2": {
+  "at": "2026-12-16T12:02:30+07:00",
+  "n": 2,
+  "note": "TV Setup ADB health report: Chromecast (Google TV) not paired over Wireless debugging yet (5555 refused / tls not paired / Allow unanswered); TV Setup shows the pairing step and keeps trying; not a code fault"
+ },
+ "3df75f21109cfe64c6abe060|0.61.2": {
+  "at": "2026-12-16T12:02:31+07:00",
+  "n": 2,
+  "note": "TV Setup ADB health report: Chromecast (Google TV) not paired over Wireless debugging yet (5555 refused / tls not paired / Allow unanswered); TV Setup shows the pairing step and keeps trying; not a code fault"
+ },
  "3e2e54bac9ca5b483b94307f|0.24.3": {
   "at": "2026-11-03T03:42:49+07:00",
   "n": 4,
@@ -1604,10 +1650,31 @@
   "n": 1,
   "note": "MBOX Allwinner exdroid sdk 34 again on 0.61.1: taken out 3x, add-on running; firmware kind, nothing to fix"
  },
+ "3fd52ef15449ebe1bb5ee526|0.61.2": {
+  "at": "2026-12-18T17:51:21+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.58.0 (bound 0, running)",
+  "auto": true
+ },
  "41dd31f77cb49ce98c2242e0|0.28.0": {
   "at": "2026-10-27T09:37:26+07:00",
   "n": 1,
   "note": "launcher picker: Play link opened with adb.shell on the click thread; moved to a Thread (next release)"
+ },
+ "428d694bbeccfbbc9738ea47|0.38.2": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "428d694bbeccfbbc9738ea47|0.47.0": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "428d694bbeccfbbc9738ea47|0.61.4": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "43627e21321708400d72dc38|0.61.2": {
   "at": "2026-12-14T03:37:27+07:00",
@@ -2170,34 +2237,44 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "57bf114e6db642676f25d4b4|0.55.0": {
-  "at": "2026-12-06T13:13:56+07:00",
+  "at": "2026-12-20T20:13:28+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
+  "note": "TCL Smart TV Pro (#23 box) on 0.61.4 too: own 5555 connect times out though open; known, #23 silent since 11-11"
  },
  "57bf114e6db642676f25d4b4|0.56.0": {
-  "at": "2026-12-06T13:13:56+07:00",
+  "at": "2026-12-20T20:13:28+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
+  "note": "TCL Smart TV Pro (#23 box) on 0.61.4 too: own 5555 connect times out though open; known, #23 silent since 11-11"
  },
  "57bf114e6db642676f25d4b4|0.57.0": {
-  "at": "2026-12-06T13:13:56+07:00",
+  "at": "2026-12-20T20:13:28+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
+  "note": "TCL Smart TV Pro (#23 box) on 0.61.4 too: own 5555 connect times out though open; known, #23 silent since 11-11"
  },
  "57bf114e6db642676f25d4b4|0.58.0": {
-  "at": "2026-12-06T13:13:56+07:00",
+  "at": "2026-12-20T20:13:28+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
+  "note": "TCL Smart TV Pro (#23 box) on 0.61.4 too: own 5555 connect times out though open; known, #23 silent since 11-11"
  },
  "57bf114e6db642676f25d4b4|0.58.1": {
-  "at": "2026-12-06T13:13:56+07:00",
+  "at": "2026-12-20T20:13:28+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
+  "note": "TCL Smart TV Pro (#23 box) on 0.61.4 too: own 5555 connect times out though open; known, #23 silent since 11-11"
  },
  "57bf114e6db642676f25d4b4|0.59.0": {
-  "at": "2026-12-06T13:13:56+07:00",
+  "at": "2026-12-20T20:13:28+07:00",
   "n": 1,
-  "note": "TCL Smart TV Pro (#23 box) again on 0.59.0: TV Setup's own 5555 connect times out though open, the sleep timer could not turn it off; known, #23 waits for the user's live look"
+  "note": "TCL Smart TV Pro (#23 box) on 0.61.4 too: own 5555 connect times out though open; known, #23 silent since 11-11"
+ },
+ "57bf114e6db642676f25d4b4|0.61.3": {
+  "at": "2026-12-20T20:13:28+07:00",
+  "n": 1,
+  "note": "TCL Smart TV Pro (#23 box) on 0.61.4 too: own 5555 connect times out though open; known, #23 silent since 11-11"
+ },
+ "57bf114e6db642676f25d4b4|0.61.4": {
+  "at": "2026-12-20T20:13:28+07:00",
+  "n": 1,
+  "note": "TCL Smart TV Pro (#23 box) on 0.61.4 too: own 5555 connect times out though open; known, #23 silent since 11-11"
  },
  "5829f9352b7b17a070bc391f|0.44.0": {
   "at": "2026-11-07T05:15:46+07:00",
@@ -2280,14 +2357,19 @@
   "note": "ADB allow: the TV's 'Allow USB debugging?' was not answered by the person (state, not a bug); TV Setup already shows how"
  },
  "5b2afde4cbf4c38088649d4c|0.51.0": {
-  "at": "2026-11-14T15:10:36+07:00",
+  "at": "2026-12-20T20:13:20+07:00",
   "n": 1,
-  "note": "HAKO Pro sdk 34, add-on by shell, running, a11y 0: kind not told (rs / bound cut by the 150-char limit); report reordered so they come first; likely firmware like the operator boxes; clients say keys work only on TV Home (e9452995)"
+  "note": "HAKO Pro on old 0.55.0 again: firmware drops our a11y entry (operator kind), nothing to fix"
  },
  "5b2afde4cbf4c38088649d4c|0.53.1": {
-  "at": "2026-11-20T21:50:00+07:00",
+  "at": "2026-12-20T20:13:20+07:00",
   "n": 1,
-  "note": "HAKO Pro sdk 34 again on 0.53.1, now with the full report: rs allow, bound 0, binding 0, crashed 0: firmware drops our a11y entry (operator kind); nothing to fix, clients say keys work only on TV Home"
+  "note": "HAKO Pro on old 0.55.0 again: firmware drops our a11y entry (operator kind), nothing to fix"
+ },
+ "5b2afde4cbf4c38088649d4c|0.55.0": {
+  "at": "2026-12-20T20:13:20+07:00",
+  "n": 2,
+  "note": "HAKO Pro on old 0.55.0 again: firmware drops our a11y entry (operator kind), nothing to fix"
  },
  "5b47665e5391015e7bcf0337|0.23.0": {
   "at": "2026-10-29T17:19:33+07:00",
@@ -2495,49 +2577,49 @@
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
  "657718557b80576c615cdf0a|0.49.0": {
-  "at": "2026-12-06T10:55:45+07:00",
+  "at": "2026-12-16T17:57:41+07:00",
   "n": 1,
-  "note": "TCL Smart TV again on 0.59.0 (known kind, keyfix-refused-firmware): nothing to fix"
+  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
  },
  "657718557b80576c615cdf0a|0.50.0": {
-  "at": "2026-12-06T10:55:45+07:00",
+  "at": "2026-12-16T17:57:41+07:00",
   "n": 1,
-  "note": "TCL Smart TV again on 0.59.0 (known kind, keyfix-refused-firmware): nothing to fix"
+  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
  },
  "657718557b80576c615cdf0a|0.51.0": {
-  "at": "2026-12-06T10:55:45+07:00",
+  "at": "2026-12-16T17:57:41+07:00",
   "n": 3,
-  "note": "TCL Smart TV again on 0.59.0 (known kind, keyfix-refused-firmware): nothing to fix"
+  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
  },
  "657718557b80576c615cdf0a|0.53.0": {
-  "at": "2026-12-06T10:55:45+07:00",
+  "at": "2026-12-16T17:57:41+07:00",
   "n": 2,
-  "note": "TCL Smart TV again on 0.59.0 (known kind, keyfix-refused-firmware): nothing to fix"
+  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
  },
  "657718557b80576c615cdf0a|0.53.1": {
-  "at": "2026-12-06T10:55:45+07:00",
+  "at": "2026-12-16T17:57:41+07:00",
   "n": 1,
-  "note": "TCL Smart TV again on 0.59.0 (known kind, keyfix-refused-firmware): nothing to fix"
+  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
  },
  "657718557b80576c615cdf0a|0.56.0": {
-  "at": "2026-12-06T10:55:45+07:00",
+  "at": "2026-12-16T17:57:41+07:00",
   "n": 1,
-  "note": "TCL Smart TV again on 0.59.0 (known kind, keyfix-refused-firmware): nothing to fix"
+  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
  },
  "657718557b80576c615cdf0a|0.57.0": {
-  "at": "2026-12-06T10:55:45+07:00",
+  "at": "2026-12-16T17:57:41+07:00",
   "n": 1,
-  "note": "TCL Smart TV again on 0.59.0 (known kind, keyfix-refused-firmware): nothing to fix"
+  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
  },
  "657718557b80576c615cdf0a|0.58.0": {
-  "at": "2026-12-06T10:55:45+07:00",
+  "at": "2026-12-16T17:57:41+07:00",
   "n": 1,
-  "note": "TCL Smart TV again on 0.59.0 (known kind, keyfix-refused-firmware): nothing to fix"
+  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
  },
  "657718557b80576c615cdf0a|0.59.0": {
-  "at": "2026-12-06T10:55:45+07:00",
+  "at": "2026-12-16T17:57:41+07:00",
   "n": 1,
-  "note": "TCL Smart TV again on 0.59.0 (known kind, keyfix-refused-firmware): nothing to fix"
+  "note": "TCL add-on stopped: likely TCL AUTO_START hold (support 73888863), fixed in TV Setup 0.61.3 (v0.63.3); a repeat on 0.61.3+ = look again"
  },
  "657db7980ca8eda492ca97eb|0.29.0": {
   "at": "2026-10-28T14:05:41+07:00",
@@ -3054,6 +3136,11 @@
   "n": 1,
   "note": "setup report, not a crash: ADB not reachable (refused = debugging off, allow = prompt not answered, tls = Wireless debugging pairing, EOF on Fire TV = Amazon blocks local ADB)"
  },
+ "72c96d0773523f22442e5ad0|0.61.1": {
+  "at": "2026-12-20T20:13:15+07:00",
+  "n": 1,
+  "note": "fork (another signing key), res/cn.xml missing in their repack: not ours"
+ },
  "72f479fc5e46b710d40d7e11|0.28.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 3,
@@ -3095,9 +3182,39 @@
   "note": "keyfix_refused on 0.47.0 (before the @Synchronized sync fix, 0bea8243 family); no detail in that version"
  },
  "74a91a00f5c640b36868223c|0.47.0": {
-  "at": "2026-11-10T20:01:02+07:00",
+  "at": "2026-12-15T17:02:32+07:00",
   "n": 1,
-  "note": "ADB allow: the TV's 'Allow USB debugging?' was not answered by the person (state, not a bug); TV Setup already shows how"
+  "note": "MiTV-MOOQ0 Allow not answered: 24/24 installs of this model in tvs have ADB ok, so the dialog works there; people who never pressed Allow, nothing to fix"
+ },
+ "74a91a00f5c640b36868223c|0.50.0": {
+  "at": "2026-12-15T17:02:32+07:00",
+  "n": 1,
+  "note": "MiTV-MOOQ0 Allow not answered: 24/24 installs of this model in tvs have ADB ok, so the dialog works there; people who never pressed Allow, nothing to fix"
+ },
+ "74a91a00f5c640b36868223c|0.55.0": {
+  "at": "2026-12-15T17:02:32+07:00",
+  "n": 2,
+  "note": "MiTV-MOOQ0 Allow not answered: 24/24 installs of this model in tvs have ADB ok, so the dialog works there; people who never pressed Allow, nothing to fix"
+ },
+ "74a91a00f5c640b36868223c|0.56.0": {
+  "at": "2026-12-15T17:02:32+07:00",
+  "n": 1,
+  "note": "MiTV-MOOQ0 Allow not answered: 24/24 installs of this model in tvs have ADB ok, so the dialog works there; people who never pressed Allow, nothing to fix"
+ },
+ "74a91a00f5c640b36868223c|0.58.0": {
+  "at": "2026-12-15T17:02:32+07:00",
+  "n": 1,
+  "note": "MiTV-MOOQ0 Allow not answered: 24/24 installs of this model in tvs have ADB ok, so the dialog works there; people who never pressed Allow, nothing to fix"
+ },
+ "74a91a00f5c640b36868223c|0.60.0": {
+  "at": "2026-12-15T17:02:32+07:00",
+  "n": 1,
+  "note": "MiTV-MOOQ0 Allow not answered: 24/24 installs of this model in tvs have ADB ok, so the dialog works there; people who never pressed Allow, nothing to fix"
+ },
+ "74a91a00f5c640b36868223c|0.61.2": {
+  "at": "2026-12-15T17:02:32+07:00",
+  "n": 2,
+  "note": "MiTV-MOOQ0 Allow not answered: 24/24 installs of this model in tvs have ADB ok, so the dialog works there; people who never pressed Allow, nothing to fix"
  },
  "74e9dd24769f68fce154098f|0.26.3": {
   "at": "2026-10-27T09:37:17+07:00",
@@ -3125,24 +3242,69 @@
   "note": "our test"
  },
  "777f6aa323b498b564ba389c|0.32.1": {
-  "at": "2026-10-30T09:08:16+07:00",
+  "at": "2026-12-21T03:00:47+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "777f6aa323b498b564ba389c|0.34.0": {
-  "at": "2026-10-30T09:08:16+07:00",
+  "at": "2026-12-21T03:00:47+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "777f6aa323b498b564ba389c|0.37.0": {
-  "at": "2026-11-02T22:17:48+07:00",
+  "at": "2026-12-21T03:00:47+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "777f6aa323b498b564ba389c|0.38.2": {
-  "at": "2026-11-02T22:17:48+07:00",
+  "at": "2026-12-21T03:00:47+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.47.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.53.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.53.1": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 2,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.55.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.57.1": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.58.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.59.0": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.61.1": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "777f6aa323b498b564ba389c|0.61.4": {
+  "at": "2026-12-21T03:00:47+07:00",
+  "n": 2,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "77ae935846869c06a384678f|0.55.0": {
   "at": "2026-11-26T20:37:59+07:00",
@@ -3285,9 +3447,14 @@
   "note": "Haier MatrixTV EE sdk 34, rs allow, taken out 3x, bound 0, crashed 0: firmware kind, nothing to fix"
  },
  "841685a7854d564f4079d897|0.55.0": {
-  "at": "2026-11-26T14:37:40+07:00",
+  "at": "2026-12-17T03:30:00+07:00",
   "n": 1,
-  "note": "MOKA STREAM R10G (Realtek rtd6748 operator box, sdk 34, rs allow): another a11y service enabled, ours dropped; operator kind like SEI STREAM b04354d6, nothing to fix"
+  "note": "again on 0.61.2: MOKA STREAM R10G operator box (Realtek, sdk 34), another a11y service on, ours dropped; operator firmware kind, nothing to fix (0.61.3+ report shows 'as' AUTO_START state)"
+ },
+ "841685a7854d564f4079d897|0.61.2": {
+  "at": "2026-12-17T03:30:00+07:00",
+  "n": 1,
+  "note": "again on 0.61.2: MOKA STREAM R10G operator box (Realtek, sdk 34), another a11y service on, ours dropped; operator firmware kind, nothing to fix (0.61.3+ report shows 'as' AUTO_START state)"
  },
  "849cab1d400f0aea1d9415e5|0.45.0": {
   "at": "2026-11-06T17:03:02+07:00",
@@ -3585,9 +3752,9 @@
   "note": "HY320 projector fake ADT-3 sdk 34: known kind again on 0.61.1, nothing to fix"
  },
  "91a5ee662f21120ec67e968e|0.30.0": {
-  "at": "2026-11-16T01:02:34+07:00",
-  "n": 20,
-  "note": "TV Home 0.30.0 only, again 1x: fixed in 5de6ba6f (0.31.0); that TV still on 0.30.0"
+  "at": "2026-12-20T20:13:16+07:00",
+  "n": 22,
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "91edf9043da787065b68c466|0.38.0": {
   "at": "2026-11-02T22:17:48+07:00",
@@ -3849,6 +4016,12 @@
   "n": 1,
   "note": "Amlogic t950s fake-Pixel box again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
  },
+ "a0ef02bfc8edf9bdb3f78d1d|0.61.3": {
+  "at": "2026-12-17T06:23:54+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
+  "auto": true
+ },
  "a11df287c4b27a276b8f644e|0.27.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 2,
@@ -3860,9 +4033,14 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
  },
  "a216e51fefcf2051073411f5|0.51.0": {
-  "at": "2026-11-14T08:47:30+07:00",
+  "at": "2026-12-17T17:36:29+07:00",
   "n": 1,
-  "note": "Xiaomi MiTV-AFKR0 sdk 30, 2 other a11y services on, ours dropped 3x by the firmware (same kind as MiTV-MZTU0 c72299fa); nothing to fix, clients say keys work only on TV Home (e9452995)"
+  "note": "again on 0.61.3: Xiaomi MiTV-AFKR0, now sdk 34 (was 30 on 0.51.0), add-on stopped, 1 other a11y on, ours dropped 3x; same firmware kind as MiTV-MZTU0, nothing to fix (next TV Setup reports the 'as' AUTO_START state)"
+ },
+ "a216e51fefcf2051073411f5|0.61.3": {
+  "at": "2026-12-17T17:36:29+07:00",
+  "n": 1,
+  "note": "again on 0.61.3: Xiaomi MiTV-AFKR0, now sdk 34 (was 30 on 0.51.0), add-on stopped, 1 other a11y on, ours dropped 3x; same firmware kind as MiTV-MZTU0, nothing to fix (next TV Setup reports the 'as' AUTO_START state)"
  },
  "a301db96eb9605ab2e155ea0|0.30.0": {
   "at": "2026-10-30T09:08:22+07:00",
@@ -4090,34 +4268,44 @@
   "note": "setup report, not a crash: ADB not reachable (refused = debugging off, allow = prompt not answered, tls = Wireless debugging pairing)"
  },
  "a706650c34c7566d87d64623|0.32.1": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.47.0": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.50.0": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.53.0": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.53.1": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 2,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a706650c34c7566d87d64623|0.55.0": {
-  "at": "2026-11-23T20:01:12+07:00",
+  "at": "2026-12-21T03:00:48+07:00",
   "n": 1,
-  "note": "TV Setup ADB health report (not paired: wireless debugging pairing lost), not a code fault; worded by errors.tv_not_paired_with"
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "a706650c34c7566d87d64623|0.58.0": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 2,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
+ },
+ "a706650c34c7566d87d64623|0.61.4": {
+  "at": "2026-12-21T03:00:48+07:00",
+  "n": 1,
+  "note": "IRIS 4K SmartTV (Android 14): no 5555, only Wireless debugging not yet paired / Allow unanswered: setup states before the person finishes, TV Setup shows the pairing steps; nothing to fix"
  },
  "a7704446a8c7641a1f20ede1|0.38.4": {
   "at": "2026-11-03T23:36:50+07:00",
@@ -4170,74 +4358,89 @@
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
  "aa5953e524fd57327d2e3858|0.45.0": {
-  "at": "2026-11-06T00:58:39+07:00",
+  "at": "2026-12-20T23:24:09+07:00",
   "n": 1,
-  "note": "ADB key file cut short: Adb.kt now makes a new key and writes keys whole (tmp + rename)"
+  "note": "EACCES on adbkey.lock (Changhong AI PONT, old 0.55.0): lock/key files the app cannot open are now made again (Adb.lockFile), next release"
+ },
+ "aa5953e524fd57327d2e3858|0.55.0": {
+  "at": "2026-12-20T23:24:09+07:00",
+  "n": 1,
+  "note": "EACCES on adbkey.lock (Changhong AI PONT, old 0.55.0): lock/key files the app cannot open are now made again (Adb.lockFile), next release"
  },
  "aaa561abf78db4410f816c4c|0.49.0": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.50.0": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.51.0": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.52.0": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.53.1": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.55.0": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.56.0": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.57.0": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.58.0": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.59.0": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.60.2": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.61.1": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "aaa561abf78db4410f816c4c|0.61.2": {
-  "at": "2026-12-15T05:10:56+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "RockChip RK3518 stick again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+ },
+ "aaa561abf78db4410f816c4c|0.61.3": {
+  "at": "2026-12-20T20:13:21+07:00",
+  "n": 1,
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+ },
+ "aaa561abf78db4410f816c4c|0.61.4": {
+  "at": "2026-12-20T20:13:21+07:00",
+  "n": 1,
+  "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "ac1f05f98ad5126b3167283a|0.37.0": {
   "at": "2026-11-02T22:17:48+07:00",
@@ -4260,14 +4463,25 @@
   "note": "KSTB6130 (Kaon operator STB) sdk 30: taken out 3x, rs -, bound 0, crashed 0: firmware kind, nothing to fix"
  },
  "aee77a3818915324ab95d974|0.47.0": {
-  "at": "2026-11-09T00:47:01+07:00",
+  "at": "2026-12-16T01:05:53+07:00",
   "n": 1,
-  "note": "0.48.0, same WS box as on 0.47.0 (fake 'Android 13', sdk 29 eros-p1 userdebug): add-on running and on, the sync race fixed, still taken out: the firmware's own policy; KeyFix gives up after 3 as meant"
+  "note": "no-name box 'WS' board eros-p1 (same board as ff7dc6f6), fake 'Android 13' on sdk 29, TV Setup 0.60.2: taken out 3x, rs -, bound 1, others 1: firmware kind, nothing to fix"
  },
  "aee77a3818915324ab95d974|0.48.0": {
-  "at": "2026-11-09T00:47:01+07:00",
+  "at": "2026-12-16T01:05:53+07:00",
   "n": 1,
-  "note": "0.48.0, same WS box as on 0.47.0 (fake 'Android 13', sdk 29 eros-p1 userdebug): add-on running and on, the sync race fixed, still taken out: the firmware's own policy; KeyFix gives up after 3 as meant"
+  "note": "no-name box 'WS' board eros-p1 (same board as ff7dc6f6), fake 'Android 13' on sdk 29, TV Setup 0.60.2: taken out 3x, rs -, bound 1, others 1: firmware kind, nothing to fix"
+ },
+ "aee77a3818915324ab95d974|0.60.2": {
+  "at": "2026-12-16T01:05:53+07:00",
+  "n": 1,
+  "note": "no-name box 'WS' board eros-p1 (same board as ff7dc6f6), fake 'Android 13' on sdk 29, TV Setup 0.60.2: taken out 3x, rs -, bound 1, others 1: firmware kind, nothing to fix"
+ },
+ "aee77a3818915324ab95d974|0.61.2": {
+  "at": "2026-12-16T01:39:01+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.60.2 (bound 1, running)",
+  "auto": true
  },
  "af07b280da306e71dfc625f7|0.34.1": {
   "at": "2026-10-30T09:08:24+07:00",
@@ -4415,14 +4629,14 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "b4de9bca4cad8c69bdd93b02|0.41.2": {
-  "at": "2026-11-05T19:34:27+07:00",
-  "n": 1,
-  "note": "old phone 0.41.2; fixed already (Adb.kt:610 not connected -> IOException), released"
+  "at": "2026-12-20T20:13:19+07:00",
+  "n": 2,
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "b4de9bca4cad8c69bdd93b02|0.42.0": {
-  "at": "2026-11-05T19:34:27+07:00",
+  "at": "2026-12-20T20:13:19+07:00",
   "n": 1,
-  "note": "old phone 0.41.2; fixed already (Adb.kt:610 not connected -> IOException), released"
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "b5217008041ee98e6efd9bc7|0.28.0": {
   "at": "2026-11-02T22:17:48+07:00",
@@ -4498,6 +4712,11 @@
   "at": "2026-10-29T17:20:15+07:00",
   "n": 1,
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
+ },
+ "b9cf83959a995cd743b2a145|0.61.2": {
+  "at": "2026-12-17T02:56:35+07:00",
+  "n": 1,
+  "note": "Android 9 system_server race (MIBOX4): finishActivity on Back throws removeChild 'Task not a child of Stack' from the WindowManager; our MainActivity only passed Back on. Once in all of census, no fix (a guard would be needed in every activity)"
  },
  "bac19fdaa1aa27155075ee89|0.54.0": {
   "at": "2026-11-16T09:45:30+07:00",
@@ -4604,6 +4823,11 @@
   "n": 1,
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
+ "c0d6f59a8011bd6936b20837|0.61.3": {
+  "at": "2026-12-17T18:54:26+07:00",
+  "n": 1,
+  "note": "new box 'Google HP40a' (sdk 31, rs n/a): add-on stopped, 1 other a11y on, ours dropped 3x; same firmware kind as MiTV-AFKR0 / MZTU0, nothing to fix"
+ },
  "c1350475387f482bb09ddfe1|0.34.1": {
   "at": "2026-11-05T10:40:29+07:00",
   "n": 1,
@@ -4635,9 +4859,10 @@
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
  "c2a4b034b6a7cf8bb031dadc|0.60.2": {
-  "at": "2026-12-08T20:53:44+07:00",
-  "n": 1,
-  "note": "SmartTV 4K FFM mt5896 sdk 31: add-on 'stopped' (force-stopped by the firmware/cleaner), 2 other a11y services; same kind as JmGO/TCL, nothing to fix"
+  "at": "2026-12-18T09:59:14+07:00",
+  "n": 3,
+  "note": "auto: firmware repeat of 0.60.2 (bound 1, stopped)",
+  "auto": true
  },
  "c2ce1b1434df896de8fd1d70|0.23.0": {
   "at": "2026-11-06T12:32:24+07:00",
@@ -4660,14 +4885,14 @@
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
  "c31ffd8708ebffb497bc6100|0.20.2": {
-  "at": "2026-11-28T15:12:59+07:00",
-  "n": 1,
-  "note": "TCL sdk 30 TV Home 0.20.2 (old): FinalizerDaemon stuck in a binder call to system_server (releaseSomeActivities from GcWatcher), no app frame; the TV's system was busy, nothing in our code"
+  "at": "2026-12-20T20:13:18+07:00",
+  "n": 2,
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "c31ffd8708ebffb497bc6100|0.23.0": {
-  "at": "2026-11-28T15:12:59+07:00",
+  "at": "2026-12-20T20:13:18+07:00",
   "n": 1,
-  "note": "TCL sdk 30 TV Home 0.20.2 (old): FinalizerDaemon stuck in a binder call to system_server (releaseSomeActivities from GcWatcher), no app frame; the TV's system was busy, nothing in our code"
+  "note": "again on the same old version only; fixed in later releases (see earlier note)"
  },
  "c373576682d59c3aa492f81e|0.26.3": {
   "at": "2026-11-05T10:40:29+07:00",
@@ -4695,14 +4920,19 @@
   "note": "setup report, not a crash: ADB not reachable (refused = debugging off, allow = prompt not answered, tls = Wireless debugging pairing)"
  },
  "c637d18dfed3a49bbcb1db54|0.53.1": {
-  "at": "2026-11-25T23:16:59+07:00",
+  "at": "2026-12-20T20:13:22+07:00",
   "n": 3,
-  "note": "AI PONT (mt5867, sdk 30) on 0.55.0: add-on stopped + another a11y service; same firmware/operator kind as before, nothing to fix"
+  "note": "firmware: AI PONT sdk 30 on 0.61.4, as - (no AUTO_START op), stopped; same operator kind as before"
  },
  "c637d18dfed3a49bbcb1db54|0.55.0": {
-  "at": "2026-11-25T23:16:59+07:00",
+  "at": "2026-12-20T20:13:22+07:00",
   "n": 1,
-  "note": "AI PONT (mt5867, sdk 30) on 0.55.0: add-on stopped + another a11y service; same firmware/operator kind as before, nothing to fix"
+  "note": "firmware: AI PONT sdk 30 on 0.61.4, as - (no AUTO_START op), stopped; same operator kind as before"
+ },
+ "c637d18dfed3a49bbcb1db54|0.61.4": {
+  "at": "2026-12-20T20:13:22+07:00",
+  "n": 2,
+  "note": "firmware: AI PONT sdk 30 on 0.61.4, as - (no AUTO_START op), stopped; same operator kind as before"
  },
  "c6a86068f3601afb5dbbefd8|0.31.0": {
   "at": "2026-11-02T22:17:48+07:00",
@@ -4938,6 +5168,11 @@
   "at": "2026-10-27T09:37:22+07:00",
   "n": 1,
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
+ },
+ "d0d67ddf663c28be36ba5e4a|0.28.2": {
+  "at": "2026-12-17T05:14:33+07:00",
+  "n": 1,
+  "note": "TimSort contract: Net.trim sorted the logo cache on lastModified() while another thread wrote/deleted files; Age.oldestFirst reads each stamp once (also TV Home NetPicture/NetVideo/Pics), next release"
  },
  "d0fb97e9ca36d5d5e23cd843|0.32.1": {
   "at": "2026-10-29T17:20:19+07:00",
@@ -5559,6 +5794,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (refused = debugging off; EOF on Fire TV = Amazon blocks local ADB; scrcpy did-not-start), not a code fault"
  },
+ "ee9ecdf37879f913ee95a0b3|0.61.3": {
+  "at": "2026-12-17T21:27:49+07:00",
+  "n": 1,
+  "note": "new box 'google Z1X' (sdk 29): add-on running, not bound, a11y 0 others 0 = whole accessibility list wiped; firmware kind like ALHAFIDH R4G fc754630, nothing to fix"
+ },
  "ef044ee497ea12430fcd5863|0.53.6": {
   "at": "2026-11-19T21:00:50+07:00",
   "n": 1,
@@ -5593,6 +5833,18 @@
   "at": "2026-12-11T04:13:11+07:00",
   "n": 1,
   "note": "X99Q PRO Allwinner sdk 29 again on 0.60.2: taken out 3x, rs -, bound 0: firmware kind (memory keyfix-refused-firmware), nothing to fix"
+ },
+ "ef46e92b5921045e1e901a58|0.61.2": {
+  "at": "2026-12-20T02:24:27+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.60.2 (bound 0, running)",
+  "auto": true
+ },
+ "ef46e92b5921045e1e901a58|0.61.4": {
+  "at": "2026-12-20T23:05:34+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.60.2 (bound 0, running)",
+  "auto": true
  },
  "efa52b83207b258b74e55757|0.34.1": {
   "at": "2026-10-30T09:08:30+07:00",
@@ -5824,6 +6076,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "f8d904bc676c570a0a62944d|0.61.4": {
+  "at": "2026-12-21T00:02:39+07:00",
+  "n": 1,
+  "note": "TV Setup on a phone (Galaxy A10s, Android 11) with no ADB on 5555: the sleep timer cannot turn it off, the message says so; nothing to fix"
+ },
  "f933e5ca12291b653fb04d7d|0.60.1": {
   "at": "2026-12-11T18:49:08+07:00",
   "n": 1,
@@ -5880,99 +6137,114 @@
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
  },
  "fbed4da875a2ffa6e96f47b8|0.47.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.49.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.50.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 5,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.51.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 4,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.52.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.53.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.53.1": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.55.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.56.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.57.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.58.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.58.1": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.59.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.60.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.60.2": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.0": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.1": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 2,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.2": {
-  "at": "2026-12-14T09:59:49+07:00",
+  "at": "2026-12-20T20:13:21+07:00",
   "n": 1,
-  "note": "Allwinner fake ADT-3 sun50iw15p1 again on 0.61.2: rs allow, bound 0, taken out 3x; firmware kind, nothing to fix"
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+ },
+ "fbed4da875a2ffa6e96f47b8|0.61.3": {
+  "at": "2026-12-20T20:13:21+07:00",
+  "n": 1,
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+ },
+ "fbed4da875a2ffa6e96f47b8|0.61.4": {
+  "at": "2026-12-20T20:13:21+07:00",
+  "n": 1,
+  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fc50f4abd4e3d69b9a57334c|0.34.1": {
   "at": "2026-10-30T09:08:32+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout), not a code fault"
+ },
+ "fc7546307796d47a76a7eea4|0.61.3": {
+  "at": "2026-12-17T05:15:03+07:00",
+  "n": 1,
+  "note": "ALHAFIDH R4G (sdk 34, new box, R10G family name): rs allow, add-on running, not bound, a11y 0 others 0 = the whole accessibility list wiped; firmware kind like ADT-3 fbed4da8 / STREAM R10G 841685a7, nothing to fix"
  },
  "fdbfa32fdaa029916c6d6cdb|0.34.0": {
   "at": "2026-10-30T09:08:32+07:00",

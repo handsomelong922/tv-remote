@@ -3772,6 +3772,7 @@
  "ir.same": "+{n} models, same code",
  "ir.send": "Send first code",
  "ir.next": "Next",
+ "ir.prev": "Previous",
  "ir.again": "Send again",
  "ir.reacted": "It reacted",
  "ir.found": "Chosen: {name}",
