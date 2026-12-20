@@ -30,6 +30,7 @@ class AdbDelayedAckTest {
         val server = ServerSocket(0, 2, InetAddress.getLoopbackAddress())
         val got = LinkedBlockingQueue<Pkt>()
         @Volatile var openArg1 = -1
+        @Volatile var autoOpen = true
         @Volatile var sock: Socket? = null
         val wrte = AtomicInteger()
 
@@ -45,7 +46,7 @@ class AdbDelayedAckTest {
                         val data = ByteArray(len); input.readFully(data)
                         when (cmd) {
                             CNXN -> send(CNXN, 0x01000000, 4096, ("device::ro.product.name=x;features=shell_v2" + (if (delayed) ",delayed_ack" else "") + "\u0000").toByteArray())
-                            OPEN -> { openArg1 = a1; send(OKAY, 77, a0, if (delayed) int(window) else ByteArray(0)) }
+                            OPEN -> { openArg1 = a1; if (autoOpen) send(OKAY, 77, a0, if (delayed) int(window) else ByteArray(0)) }
                             WRTE -> wrte.incrementAndGet()
                         }
                         got.add(Pkt(cmd, a0, a1, data))
@@ -66,7 +67,7 @@ class AdbDelayedAckTest {
             while (true) { val p = got.poll(5, TimeUnit.SECONDS) ?: throw AssertionError("no packet"); if (p.cmd == cmd) return p }
         }
 
-        override fun close() = server.close()
+        override fun close() { sock?.close(); server.close() }
     }
 
     private fun connect(dev: Dev): Adb {
@@ -141,6 +142,66 @@ class AdbDelayedAckTest {
         adb.close()
     }
 
+    @Test fun aShortResumeProbeDoesNotKillASlowOpen() = Dev(delayed = false).use { dev ->
+        connect(dev).use { adb ->
+            dev.autoOpen = false
+            val check = java.util.concurrent.FutureTask { adb.aliveOnResume() }
+            Thread(check).apply { isDaemon = true; start() }
+            val open = dev.next(OPEN)
+            Thread.sleep(3300)  // beyond the old 2.5 s deadline checked at one-second intervals
+            assertFalse("quiet yet usable TCP link was torn down", adb.isDead())
+            dev.send(OKAY, 77, open.a0, ByteArray(0))
+            dev.send(CLSE, 77, open.a0, ByteArray(0))
+            assertTrue(check.get(3, TimeUnit.SECONDS))
+            dev.autoOpen = true
+            adb.open("shell:echo still-connected").close()
+        }
+    }
+
+    @Test fun aShortResumeProbeDoesNotKillASlowEcho() = Dev(delayed = false).use { dev ->
+        connect(dev).use { adb ->
+            val check = java.util.concurrent.FutureTask { adb.aliveOnResume() }
+            Thread(check).apply { isDaemon = true; start() }
+            val open = dev.next(OPEN)
+            Thread.sleep(3000)
+            assertFalse("quiet echo discarded the working ADB transport", adb.isDead())
+            dev.send(CLSE, 77, open.a0, ByteArray(0))
+            assertTrue(check.get(3, TimeUnit.SECONDS))
+            adb.open("shell:echo still-connected").close()
+        }
+    }
+
+    @Test fun aClosedTransportStillFailsTheResumeProbeWithoutWaitingForGrace() = Dev(delayed = false).use { dev ->
+        connect(dev).use { adb ->
+            dev.autoOpen = false
+            val check = java.util.concurrent.FutureTask { adb.aliveOnResume() }
+            Thread(check).apply { isDaemon = true; start() }
+            dev.next(OPEN)
+            dev.sock!!.close()
+            assertFalse(check.get(2, TimeUnit.SECONDS))
+            assertTrue(adb.isDead())
+        }
+    }
+
+    @Test fun aSustainedBlackholeIsDroppedAndAReplacementCanConnect() {
+        Dev(delayed = false).use { stalled ->
+            connect(stalled).use { adb ->
+                stalled.autoOpen = false
+                val check = java.util.concurrent.FutureTask { adb.aliveOnResume() }
+                Thread(check).apply { isDaemon = true; start() }
+                stalled.next(OPEN)
+                assertFalse(check.get(12, TimeUnit.SECONDS))
+                assertTrue(adb.isDead())
+            }
+        }
+        Dev(delayed = false).use { fresh ->
+            connect(fresh).use { adb ->
+                adb.open("shell:echo reconnected").close()
+                assertFalse(adb.isDead())
+            }
+        }
+    }
+
     @Test fun theBannerAdvertisesTheFeature() = Dev(delayed = false).use { dev ->
         val adb = connect(dev)
         val banner = String(dev.next(CNXN).data)
@@ -153,5 +214,6 @@ class AdbDelayedAckTest {
         private const val OPEN = 0x4e45504f
         private const val OKAY = 0x59414b4f
         private const val WRTE = 0x45545257
+        private const val CLSE = 0x45534c43
     }
 }

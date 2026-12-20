@@ -600,6 +600,9 @@ class Adb(private val dir: File) : Closeable {
     /** Asks the TV for a trivial answer within [ms]; a connection that died quietly is closed by the asking. */
     fun alive(ms: Long): Boolean = try { open("shell:echo", ms).use { it.readAll(ms) }; !dead } catch (e: IOException) { false }
 
+    /** A waking TV or Wi-Fi can take a few seconds to answer; real EOF still comes directly from the reader. */
+    internal fun aliveOnResume(): Boolean = alive(8_000L)
+
     /** Closes it once the last one sharing it lets go (see [connectOrShare]); a connection nobody shares closes at once. */
     override fun close() { if (users.decrementAndGet() <= 0) kill() }
 

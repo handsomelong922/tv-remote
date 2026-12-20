@@ -426,7 +426,7 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
         startSound()                                                  // given up on while away: once more
         managing.resume()
         val away = awaySince > 0 && android.os.SystemClock.elapsedRealtime() - awaySince >= 5000
-        if (away) tv?.check(2500)                                     // before anything asks the TV: a dead link is cut and dialled again
+        if (away) tv?.checkOnResume()                                  // only an established link; a waking TV gets time to answer
         if (keysAway) { keysAway = false; host?.let { resumeBasic(it) } } else startSession()
         NotificationRemote.sync(this)                                 // on in Settings: shown again (it goes after long unused)
         if (::playing.isInitialized) { playing.wake(); nowApp.wake() }   // asked at once, not at their next tick
