@@ -9,7 +9,9 @@ const read = (name) => fs.readFileSync(path.join(root, name + '.kt'), 'utf8');
 test('More is a separate popup with only unpinned shortcuts plus the control-mode chooser', () => {
   const panel = read('QuickPanel');
   const drawer = panel.slice(panel.indexOf('toggle.setOnClickListener'));
-  assert.match(drawer, /state\.more\.chunked/);
+  assert.match(drawer, /kindRows\(\)\s*state\.more\.filter \{ buttons\.getValue\(it\)\.visibility == View\.VISIBLE \}\.chunked\(4\)/);
+  assert.doesNotMatch(panel, /greyRows\(/);
+  assert.match(panel, /toggle\.caption = T\("remote.more"\)\s*kindRows\(\)/);
   assert.doesNotMatch(drawer, /state\.top/);
   assert.match(drawer, /mid_title/);
   assert.match(drawer, /openControlMode\(\)/);
@@ -20,10 +22,21 @@ test('traditional controls sit above both shortcut rows and every pad view', () 
   const screen = read('RemoteScreen');
   const media = screen.indexOf('controls.addView(cluster');
   const first = screen.indexOf('controls.addView(first');
-  const nav = screen.indexOf('lower.addView(remoteRow("nav"');
+  assert.match(screen, /val nav = remoteRow\("nav", 0, 52, 0\)\s*keyRows\["nav"\] = KeyRows\(listOf\(nav\)\)\s*lower\.addView\(nav, gap\(10\)\)/);
+  const nav = screen.indexOf('lower.addView(nav,');
   assert.ok(media >= 0 && media < first && first < nav);
   for (const pad of ['arrows', 'tpad', 'mpad']) assert.ok(nav < screen.indexOf('lower.addView(' + pad));
   assert.doesNotMatch(screen, /foldedMedia|chips\.addView\(mode/);
+});
+
+test('TV capabilities constrain the fork rows and mode switch without erasing the saved mouse preference', () => {
+  const screen = read('RemoteScreen');
+  for (const key of ['power', 'vol', 'ch', 'digits', 'numbers', 'del', 'enter']) assert.ok(screen.includes('handKeys["' + key + '"]'));
+  for (const row of ['first', 'nav', 'media']) assert.ok(screen.includes('keyRows["' + row + '"]'));
+  assert.match(screen, /if \(asked\) prefs\.edit\(\)\.putString\("mid", m\)/);
+  assert.match(screen, /midFit = \{ val m = saved\(\)\.takeIf\(fits\) \?: "arrows"/);
+  assert.match(screen, /quickPanel\(first, power, mic, kbdBtn, moreBtn\)[\s\S]*val can = modes\.indices\.filter \{ fits\(modes\[it\]\.first\) \}/);
+  assert.match(screen, /numbers\.addView\(pad\)\s*kbd\.addView\(numbers\)/);
 });
 
 test('only touchpad vertical swipes reverse the focus keys', () => {

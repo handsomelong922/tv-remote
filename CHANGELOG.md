@@ -6,8 +6,19 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Phone and Computer apps: "Scan the Wi-Fi" lists only TVs you have not saved yet, and with a TV saved, scanning and typing an IP fold into one "Add a TV" button (#50, thanks to stevene1919).
+- Phone app, LG, Samsung, Roku and VIDAA TVs: Manage opens on Scenes, so scenes can be made, edited and run with no Android TV; remote buttons the TV can never do are hidden (#51, thanks to stevene1919).
 - TV Setup, Phone and Computer apps: an ADB key file the app may no longer open is made again instead of crashing at every start.
 - TV Setup: Dim the screen keeps its strength on TVs that drew the tint fully opaque (a 15 % yellow covered the whole picture).
+- Hisense VIDAA TVs: app icons, YouTube links open on the TV, holding OK or Mute works as a long press, and the sign-in renews itself before it runs out (thanks to stevene1919, #47).
+- Roku and VIDAA TVs: a link the TV cannot open is said so, instead of "opened".
+- Phone app, Quick talk: a tap says to hold the button, a slow speech service gets more time, and one that fails opens Google's dialog instead of saying "Heard nothing" (#49).
+- TV Home: an app with a very large banner no longer crashes it on a TV with little memory.
+- TV Setup opened on a phone: when it cannot connect it offers the Phone app, instead of opening Developer options over that question.
+- TV Home: on Coocaa TVs whose Inputs list is empty, a second place that lists the sources is tried.
+- TV Home: it no longer hangs at start when a faulty USB drive (read-only NTFS) is plugged in.
+- TV Home: wallpapers and screensaver photos saved in a wide colour range (Display P3, AdobeRGB) no longer make the screen stutter.
+- Guide: what to switch on when TV Setup stops after a restart on a Hisense Android 11 TV.
 
 ## 0.63.4 - 2026-12-18
 

@@ -1207,6 +1207,7 @@ A scene is a chain of steps run with one tap. For example “Movie”: turn on t
 | Switch input | HDMI or another source. |
 | Wait | Waits a few seconds between steps. |
 | Sleep timer · Send a notification | Like the separate features. A notification can be read aloud. |
+| LG, Samsung, Roku, VIDAA TVs | Only steps the TV can do. No sleep timer, notification, **Start at / when** or TV Home tile. |
 
 Run a scene from **More keys → Scenes**, by voice (say its name), or from the phone's widget, Quick Settings tile or shortcut.
 
@@ -1218,7 +1219,7 @@ Run a scene from **More keys → Scenes**, by voice (say its name), or from the 
 
 **Start when:** **An app opens** (YouTube opens, set volume 15) or **TV turns on**. Runs once per opening or turn-on. Needs a newer TV Setup.
 
-If the TV was off or its clock jumped past the time, that run is skipped, not made up. Needs a newer TV Setup; not for LG or Samsung TVs.
+If the TV was off or its clock jumped past the time, that run is skipped, not made up. Needs a newer TV Setup.
 
 Back up with **⬇️ Export a backup file** and **⬆️ Import from a file**.
 
@@ -1332,7 +1333,7 @@ Home Assistant sends the token in the `x-tvr-hook` header, out of the logs.
 
 ## Several TVs
 
-1. Save each TV: connect once and it stays in **💾 Saved TVs**.
+1. Save each TV: connect once and it stays in **💾 Saved TVs**. For another one, tap **➕ Add a TV** on that screen.
 2. Switch with **📺 Change TV**.
 3. To act on many: open **📦 Several TVs at once**, tick the TVs, then choose **📦 Install APK** (a 💾.tar backup works too) or **🔁 Restart**.
 4. **📤 Copy apps to other TVs**: pick the TV they come from, tick the apps, pick the TVs. Each app is read once, then installed on each TV (the app's private data is not copied).
@@ -1397,12 +1398,16 @@ Roku: **More** › **Tools** › **Roku hidden screens** opens its secret screen
 | Keys, typing, apps, power on, scenes | ✓ | ✓ | ✓ | ✓ |
 | Switch input | ✓ |  | ✓ | ✓ |
 | Volume to a number | ✓ |  |  | ✓ |
-| YouTube links · screen off | ✓ |  |  |  |
+| YouTube links · screen off | ✓ |  |  | ✓ |
 | Air Mouse (pointer) | ✓ |  |  |  |
 
 > 💡 Picture, files and app management are Android TV only. If a TV misbehaves: About → **📋 Send the log**.
 
+> 💡 The phone app hides buttons the TV lacks. **Manage TV** opens [Scenes](#scenes).
+
 > 💡 Sony BRAVIA, Xiaomi, TCL… run Android TV, so use them like any Android TV (not the table above). Changing their home screen: [Launcher gallery](#launchers).
+
+> 💡 VIDAA shows no code or will not wake: [Common problems](#faq-fix).
 
 ## Turn off tracking on Samsung, LG, Roku, VIDAA TVs
 
@@ -1529,3 +1534,6 @@ The phone app's Manage screen uses Android's own browser (WebView). If it is too
 | TV Settings freezes on the text-to-speech page | Run `pm clear com.google.android.tts` (the Terminal, or `adb shell`); the voice downloads again on first use. |
 | Every app says “App isn't available… managed by Google TV” | Google TV blocked them. The **Apps** (or **Health**) tab shows **🔒 Blocked apps**: press **Unblock** (resets the Google TV home screen). Blocked again at the same hour? Turn off the time limit in the profile. |
 | The TV's page shows no pairing code | A TV with no ADB cannot show it by itself: open TV Setup on the TV, the code is on its main screen (2 minutes). See [Open the TV's web page](#web-iphone). |
+| VIDAA shows no 4-digit code | In the TV’s Settings, turn on Smart / Connected Services and accept the terms. Still nothing: try pairing with the official VIDAA app, force-stop that app, then pair here again. |
+| VIDAA will not wake after a long time off | On the TV: Settings › Network, turn on Wake on Wireless Network (Wi-Fi) or Wake on LAN (cable). Still nothing: turn Wake on Cast off, it can get in the way. |
+| Hisense (Android 11): TV Setup stops after the TV restarts (remote keys, timers, the TV’s page) | This TV blocks apps from starting by themselves. On the TV, open **Launch Management** (in **Device Assistant › App Manager**) and switch on **TV Setup**. |

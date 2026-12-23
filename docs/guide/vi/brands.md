@@ -13,9 +13,13 @@ Roku: **Thêm** › **Tiện ích** › **Màn hình ẩn của Roku** mở các
 | Phím, gõ chữ, mở app, bật TV, cảnh | ✓ | ✓ | ✓ | ✓ |
 | Chuyển ngõ vào | ✓ |  | ✓ | ✓ |
 | Âm lượng theo số | ✓ |  |  | ✓ |
-| Link YouTube · tắt màn hình | ✓ |  |  |  |
+| Link YouTube · tắt màn hình | ✓ |  |  | ✓ |
 | Air Mouse (con trỏ) | ✓ |  |  |  |
 
 > 💡 Xem hình, tệp, quản lý app chỉ có ở Android TV. TV lạ cư xử sai: Giới thiệu → **📋 Gửi nhật ký**.
 
+> 💡 App điện thoại ẩn nút TV không có. **Quản lý TV** mở [Cảnh](scenes.md).
+
 > 💡 Sony BRAVIA, Xiaomi, TCL… chạy Android TV, nên dùng như mọi TV Android (không phải bảng trên). Đổi màn hình chính trên các TV này: [Thư viện màn hình chính](launchers.md).
+
+> 💡 VIDAA không hiện mã hoặc không bật lên được: [Lỗi thường gặp](faq-fix.md).

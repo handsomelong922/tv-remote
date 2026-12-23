@@ -1207,6 +1207,7 @@ Một cảnh là chuỗi việc chạy một lần bấm. Ví dụ “Xem phim�
 | Chuyển ngõ vào | HDMI hay nguồn khác. |
 | Chờ | Đợi vài giây giữa hai bước. |
 | Hẹn giờ tắt · Gửi thông báo | Như các tính năng riêng. Thông báo đọc to được. |
+| TV LG, Samsung, Roku, VIDAA | Chỉ các bước TV làm được. Không có hẹn giờ tắt, thông báo, **Bắt đầu lúc / khi**, ghim lên TV Home. |
 
 Chạy cảnh từ **Thêm phím → Cảnh**, bằng giọng nói (nói tên cảnh), hoặc widget, ô Cài đặt nhanh, phím tắt trên điện thoại.
 
@@ -1218,7 +1219,7 @@ Chạy cảnh từ **Thêm phím → Cảnh**, bằng giọng nói (nói tên c�
 
 **Bắt đầu khi:** **Mở một app** (mở YouTube thì đặt âm lượng 15) hoặc **Bật TV**. Mỗi lần mở hoặc bật chạy một lần. Cần TV Setup mới.
 
-TV tắt hay đồng hồ nhảy qua giờ hẹn thì bỏ lượt đó, không chạy bù. Cần TV Setup mới; không có trên TV LG, Samsung.
+TV tắt hay đồng hồ nhảy qua giờ hẹn thì bỏ lượt đó, không chạy bù. Cần TV Setup mới.
 
 Sao lưu: **⬇️ Xuất file sao lưu** và **⬆️ Nhập từ file**.
 
@@ -1332,7 +1333,7 @@ Home Assistant gửi mã qua header `x-tvr-hook`, không lộ trong log.
 
 ## Nhiều TV cùng lúc
 
-1. Lưu từng TV: nối vào TV một lần, nó nằm trong **💾 TV đã lưu**.
+1. Lưu từng TV: nối vào TV một lần, nó nằm trong **💾 TV đã lưu**. Thêm TV khác: ở màn hình chọn TV bấm **➕ Thêm TV**.
 2. Đổi TV bằng **📺 Đổi TV**.
 3. Cần làm cho nhiều TV: mở **📦 Nhiều TV cùng lúc**, tích các TV rồi chọn **📦 Cài APK** (nhận cả file 💾.tar sao lưu) hoặc **🔁 Khởi động lại**.
 4. **📤 Chép app sang TV khác**: chọn TV nguồn, tích app, chọn TV đích. App được đọc một lần rồi cài lên từng TV (không chép dữ liệu riêng của app).
@@ -1397,12 +1398,16 @@ Roku: **Thêm** › **Tiện ích** › **Màn hình ẩn của Roku** mở các
 | Phím, gõ chữ, mở app, bật TV, cảnh | ✓ | ✓ | ✓ | ✓ |
 | Chuyển ngõ vào | ✓ |  | ✓ | ✓ |
 | Âm lượng theo số | ✓ |  |  | ✓ |
-| Link YouTube · tắt màn hình | ✓ |  |  |  |
+| Link YouTube · tắt màn hình | ✓ |  |  | ✓ |
 | Air Mouse (con trỏ) | ✓ |  |  |  |
 
 > 💡 Xem hình, tệp, quản lý app chỉ có ở Android TV. TV lạ cư xử sai: Giới thiệu → **📋 Gửi nhật ký**.
 
+> 💡 App điện thoại ẩn nút TV không có. **Quản lý TV** mở [Cảnh](#scenes).
+
 > 💡 Sony BRAVIA, Xiaomi, TCL… chạy Android TV, nên dùng như mọi TV Android (không phải bảng trên). Đổi màn hình chính trên các TV này: [Thư viện màn hình chính](#launchers).
+
+> 💡 VIDAA không hiện mã hoặc không bật lên được: [Lỗi thường gặp](#faq-fix).
 
 ## Tắt theo dõi trên TV Samsung, LG, Roku, VIDAA
 
@@ -1529,3 +1534,6 @@ Màn hình Quản lý trong app điện thoại dùng trình duyệt của Andro
 | Cài đặt của TV đứng ở trang Chuyển văn bản thành giọng nói | Chạy lệnh `pm clear com.google.android.tts` (mục Terminal, hoặc `adb shell`); giọng đọc tải lại ở lần dùng đầu. |
 | Mọi app báo “Ứng dụng không sử dụng được… do Google TV quản lý” | Tab **Ứng dụng** có thẻ **🔒 App bị chặn**: bấm **Bỏ chặn** (màn hình chính Google TV được đặt lại). Bị lại đúng giờ cũ thì tắt giới hạn giờ trong hồ sơ. |
 | Trang web của TV không hiện mã ghép | TV không có ADB nên chưa tự hiện được: mở app TV Setup trên TV, mã ở màn hình chính (2 phút). Xem [Mở trang web của TV](#web-iphone). |
+| VIDAA không hiện mã 4 số | Trong Cài đặt của TV, bật dịch vụ thông minh (Smart / Connected Services) và đồng ý điều khoản. Vẫn không hiện: thử ghép bằng app VIDAA chính hãng, buộc dừng app đó rồi ghép lại ở đây. |
+| VIDAA tắt lâu thì không bật lên được | Trên TV: Cài đặt › Mạng, bật Wake on Wireless Network (Wi-Fi) hoặc Wake on LAN (dây mạng). Vẫn không được: tắt Wake on Cast, nó có thể cản việc bật TV. |
+| Hisense (Android 11): khởi động lại TV xong thì TV Setup ngừng chạy (phím gán, hẹn giờ, trang web của TV) | TV này chặn app tự chạy. Trên TV, mở **Launch Management** (trong **Device Assistant › App Manager**) và bật **TV Setup**. |

@@ -15,3 +15,6 @@
 | Cài đặt của TV đứng ở trang Chuyển văn bản thành giọng nói | Chạy lệnh `pm clear com.google.android.tts` (mục Terminal, hoặc `adb shell`); giọng đọc tải lại ở lần dùng đầu. |
 | Mọi app báo “Ứng dụng không sử dụng được… do Google TV quản lý” | Tab **Ứng dụng** có thẻ **🔒 App bị chặn**: bấm **Bỏ chặn** (màn hình chính Google TV được đặt lại). Bị lại đúng giờ cũ thì tắt giới hạn giờ trong hồ sơ. |
 | Trang web của TV không hiện mã ghép | TV không có ADB nên chưa tự hiện được: mở app TV Setup trên TV, mã ở màn hình chính (2 phút). Xem [Mở trang web của TV](web-iphone.md). |
+| VIDAA không hiện mã 4 số | Trong Cài đặt của TV, bật dịch vụ thông minh (Smart / Connected Services) và đồng ý điều khoản. Vẫn không hiện: thử ghép bằng app VIDAA chính hãng, buộc dừng app đó rồi ghép lại ở đây. |
+| VIDAA tắt lâu thì không bật lên được | Trên TV: Cài đặt › Mạng, bật Wake on Wireless Network (Wi-Fi) hoặc Wake on LAN (dây mạng). Vẫn không được: tắt Wake on Cast, nó có thể cản việc bật TV. |
+| Hisense (Android 11): khởi động lại TV xong thì TV Setup ngừng chạy (phím gán, hẹn giờ, trang web của TV) | TV này chặn app tự chạy. Trên TV, mở **Launch Management** (trong **Device Assistant › App Manager**) và bật **TV Setup**. |

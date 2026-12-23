@@ -47,7 +47,7 @@ internal fun MainActivity.quickPanel(
         topRow.addView(toggle, cell(58, state.top.isNotEmpty()))
         captioned(topRow)
         toggle.caption = T("remote.more")
-        greyRows()
+        kindRows()
     }
 
     fun title(id: String) = buttons.getValue(id).contentDescription.toString()
@@ -113,8 +113,8 @@ internal fun MainActivity.quickPanel(
             .setNegativeButton(T("common.close"), null)
             .setPositiveButton(words.getString(R.string.fork_shortcuts_edit)) { _, _ -> ui.post { editor() } }
             .setOnDismissListener { toggle.setOn(false, 16) }.create()
-        greyRows()
-        state.more.chunked(4).forEach { ids ->
+        kindRows()
+        state.more.filter { buttons.getValue(it).visibility == View.VISIBLE }.chunked(4).forEach { ids ->
             val line = LinearLayout(this).apply { weightSum = 4f }
             for ((i, id) in ids.withIndex()) {
                 val original = buttons.getValue(id)

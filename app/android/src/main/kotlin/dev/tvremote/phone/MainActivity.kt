@@ -204,6 +204,9 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     internal lateinit var pickerMsg: TextView
     internal lateinit var ipBox: EditText
     internal lateinit var scanBtn: Button
+    internal lateinit var addBtn: Button                              // "Add a TV" (PickerScreen.kt), with a TV saved
+    internal lateinit var addBox: LinearLayout                        // scanning and typing an IP
+    internal var addOpen = false
     internal val route = HashMap<String, String>()                     // saved TV -> the address that answered last: itself, its Tailscale IP or its home IP
     internal var waking = false
     // Each saved TV says whether it answers right now, so nobody has to tap it to find out; the wake button appears only when it does not.
@@ -1053,7 +1056,11 @@ class MainActivity : Activity(), Tv.Listener, SurfaceHolder.Callback {
     /** Not a command: looked up on the TV, on YouTube when it has it (TvShell.search); keys only, YouTube by its link. */
     internal fun ask(sentence: String) {
         val tv = tv
-        basic?.let { if (!it.search(sentence)) it.launch(TvShell.youtube(sentence)); searched(sentence, "yt"); return }
+        basic?.let {
+            val link = TvShell.youtube(sentence)
+            val sent = it.search(sentence) || it.opens(link).also { ok -> if (ok) it.launch(link) }
+            searched(sentence, if (sent) "yt" else null); return
+        }
         if (tv != null && tv.ready()) Thread { val to = tv.search(sentence); ui.post { searched(sentence, to) } }.start()
         else { pendingAsk = sentence; Toast.makeText(this, T("phone.waiting_for_the_tv_2", "sentence" to sentence), Toast.LENGTH_SHORT).show() }
     }
