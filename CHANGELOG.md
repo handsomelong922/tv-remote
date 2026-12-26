@@ -6,6 +6,7 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- TV Home themes: "Default" first in the list, back to the look right after installing. TV Homes already installed get it from the site.
 - Phone app: Home opens TV Home at once on a TV that keeps its own home screen (a Xiaomi with Google TV); Google TV showed for about 3 seconds first.
 - Sound output: a TV that does not let ADB switch it (Android 10, most on Android 11) says so and offers its own sound settings; every choice failed with an error before.
 

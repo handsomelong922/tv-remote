@@ -676,6 +676,7 @@ A theme changes the whole home screen in one press: background, widgets and wher
 
 | Ready-made | For |
 | --- | --- |
+| Default | Back to the look TV Home had right after installing |
 | Easy to read, Kids, Guest TV | Big text, a few tiles in the middle, little to learn |
 | Art frame, See-through, Vietnam, Fireplace | A picture, a slideshow or a video fills the screen |
 | Morning briefing, Daylight office, Tech | Cards of news, weather, calendar, memory, recent apps |

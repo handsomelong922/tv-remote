@@ -16,11 +16,22 @@ class HomeThemesTest {
     @Test fun theShippedListIsSignedAndAllThemesAreWholeLooks() {
         assertTrue("docs/home/themes.json must verify (dev/sign/sign_themes.py)", SignedList.verify(list, sig))
         val t = HomeConfig.parseReady(String(list), "99.0.0")
-        assertEquals("vietnam", t.first().id)                         // the site's showcase theme, first
-        assertEquals("Việt Nam", t.first().name("vi")); assertEquals("Vietnam", t.first().name("en"))
+        assertEquals("default", t.first().id)                         // the way back to the look of a fresh install, first
+        assertEquals("Mặc định", t.first().name("vi")); assertEquals("Default", t.first().name("en"))
+        assertEquals("vietnam", t[1].id)                              // the site's showcase theme
         val m = t.first { it.id == "easy" }
         assertEquals("Dễ nhìn", m.name("vi")); assertEquals("Easy to read", m.name("en")); assertEquals("Easy to read", m.name("fr"))
         for (r in t) assertEquals(r.id, HomeConfig.THEME_KEYS.sorted(), r.conf.keys().asSequence().toList().sorted())
+    }
+
+    @Test fun theDefaultThemeIsTheLookOfAFreshInstall() {
+        HomeConfig.ready = HomeConfig.parseReady(String(list), "99.0.0")
+        val fresh = HomeConfig.clean(org.json.JSONObject())
+        assertEquals("default", HomeConfig.themeNow(fresh))
+        val apply = { c: org.json.JSONObject, id: String -> HomeConfig.merge(c, org.json.JSONObject().put("theme", org.json.JSONObject().put("apply", id)), { true }, { true }) }
+        var c = fresh
+        for (r in HomeConfig.ready) c = apply(c, r.id)
+        assertEquals("default", HomeConfig.themeNow(apply(c, "default")))   // after every other theme
     }
 
     @Test fun thePackedCopyEqualsTheSiteList() {
@@ -86,7 +97,7 @@ class HomeThemesTest {
 
     /** The themes must look different at a glance (the user, 2026-11-04: "Photo frame" and "See-through" differed only by the focus ring). */
     @Test fun noTwoThemesShareMostOfTheirLayout() {
-        val r = HomeConfig.parseReady(String(list), "99.0.0")
+        val r = HomeConfig.parseReady(String(list), "99.0.0").filter { it.id != "default" }   // the plain start the others differ from, not a design
         fun knobs(c: org.json.JSONObject) = listOf(c.optString("wall") + c.optString("wurl") + c.optString("wcol"), c.optJSONArray("widgets").toString(), c.optInt("cols"),
             c.optDouble("rows"), c.optBoolean("center"), c.optString("focus"), c.optJSONObject("wopt").toString(),
             c.optString("tstyle"), c.optString("accent"), c.optString("wplace"))   // tile style, accent and where the widgets sit change a theme as much
