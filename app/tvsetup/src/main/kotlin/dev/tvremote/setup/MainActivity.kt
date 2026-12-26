@@ -1730,7 +1730,7 @@ class MainActivity : Activity() {
                 log(T("tv_main.removing_tv_setup"))
                 Thread {
                     try {
-                        if (s.optimized()) s.undo()
+                        if (s.optimized() || dev.tvremote.core.ontv.LauncherSwap({ a.shell(it) }).state() != null) s.undo()   // a home swap alone has the TV's own turned off too
                         a.shell("pm uninstall ${dev.tvremote.setup.keys.KeysProtocol.ADDON} 2>&1")   // its key add-on (KeysAddon) goes too: it is useless alone
                         a.shell("pm uninstall $packageName 2>&1")              // the end of this app: nothing after this runs
                     } catch (e: Exception) { ui { log("✗ " + reason(e)) } }

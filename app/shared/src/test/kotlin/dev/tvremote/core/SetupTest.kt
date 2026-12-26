@@ -95,7 +95,8 @@ class SetupTest {
                 cmd == "cat ${Setup.OFF_LIST} 2>/dev/null" -> offList.joinToString("\n")
                 cmd == "rm -f ${Setup.OFF_LIST}" -> { offList.clear(); "" }
                 cmd.startsWith("settings put global window_animation_scale 0") -> { anim = "0"; "" }
-                cmd.startsWith("for k in ${Setup.ANIM}; do settings put global \$k 1.0") -> { anim = "1.0"; "" }
+                cmd == Setup.ANIM_BACK -> { anim = "1.0"; "" }
+                cmd == Setup.ANIM_KEEP -> ""
                 cmd.contains("android.app.role.HOME") -> "priority=0\n${home()}/.Home"
                 else -> ""
             }
@@ -371,7 +372,7 @@ class SetupTest {
             "\$A shell 'rm -f ${Setup.IDLE_AUTO}'",
             "\$A shell 'cmd package set-home-activity com.google.android.tvlauncher/.MainActivity'",
             "\$A shell 'rm -f ${Setup.OFF_LIST} ${dev.tvremote.core.ontv.LauncherSwap.REC}'",
-            "\$A shell 'for k in ${Setup.ANIM}; do settings put global \$k 1.0; done'",
+            "\$A shell '${Setup.ANIM_BACK}'",
             "echo \"Done: 3 apps on again.\"", "")
         assertEquals(expected.joinToString("\n"), out)
         assertFalse("reboot" in out)                                   // a name that is not a package never reaches the script

@@ -157,6 +157,9 @@ class LauncherSwap(private val sh: (String) -> String, private val log: (String)
     private fun homes(): List<String> = (acts.query("android.intent.action.MAIN", "HOME") ?: emptyList()).filter { !factory(it) }
     private val acts = dev.tvremote.core.adb.Activities(sh)
 
+    /** The home screens this TV has beside [pkg], turned on and usable by a person. */
+    fun others(pkg: String): List<String> = LauncherWatch.ownHomes(homes(), pkg).toList()
+
     /** The home screen in use; where the TV cannot say (Android 8 and older) the only launcher it has, else "". */
     fun homeNow(): String {
         val r = last(sh(RESOLVE_HOME))

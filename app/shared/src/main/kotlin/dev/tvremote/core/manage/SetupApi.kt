@@ -47,6 +47,7 @@ internal class SetupApi(core: ManageCore, private val copy: TvCopy) : ManagePart
                 out.headers["Content-Disposition"] = "attachment; filename=\"$name\"; filename*=UTF-8''$name"
                 return out
             }
+            "setup/remove" -> if (!post) return HttpServer.Response.json(remover(Setup(link.get(), dir, r.lang) { }, r.lang) { }.plan())
             "setup/plan" -> return HttpServer.Response.json(Setup(link.get(), dir, r.lang) { }.plan { labels?.label(it) })
         }
         if (!post) return null
@@ -63,6 +64,8 @@ internal class SetupApi(core: ManageCore, private val copy: TvCopy) : ManagePart
             "support/tv" -> HttpServer.Response.json(supportTv(r.json().optString("act"), r.json()))
             "welcome" -> HttpServer.Response.json(Welcome.call({ sh(it) }, r.json()))
             "setup" -> { val d = r.json(); HttpServer.Response.json(setup(d.optString("mode") == "undo", d.optString("lang").takeIf { it.isNotEmpty() }?.let(Words::pick) ?: r.lang, choice(d))) }
+            "setup/remove" -> { val d = r.json(); val keep = d.optJSONArray("keep")?.let { a -> (0 until a.length()).map { a.optString(it) } } ?: emptyList()
+                HttpServer.Response.json(removeAll(keep.toSet(), d.optBoolean("dns"), d.optString("lang").takeIf { it.isNotEmpty() }?.let(Words::pick) ?: r.lang)) }
             "setup/update" -> HttpServer.Response.json(setupUpdate())
             else -> null
         }
@@ -168,6 +171,17 @@ internal class SetupApi(core: ManageCore, private val copy: TvCopy) : ManagePart
             if (undo) s.undo() else { s.apply(c); dev.tvremote.core.Census.optimize(link.host) }
             "ok"
         }
+
+    private fun remover(s: Setup, lang: String, log: (String) -> Unit) = dev.tvremote.core.ontv.RemoveAll({ sh(it) }, lang, { s.undo() }, { s.undoLeft() }, log)
+
+    /** "Remove everything" (RemoveAll). "leaving" in the job: TV Setup goes next, so a page it serves hears nothing more. */
+    private fun removeAll(keep: Set<String>, dns: Boolean, lang: String): JSONObject = job("undo", once = "setup") { j ->
+        val lines = StringBuilder()
+        val say: (String) -> Unit = { line -> lines.append(line).append('\n'); try { j.put("log", lines.toString().trim()) } catch (ignored: Exception) { } }
+        remover(Setup(link, dir, lang) { if (it != Words.get(lang, "optimize.tvhome_tailscale_settings_left")) say(it) }, lang, say).run(keep, dns) { j.put("leaving", true) }
+        "ok"
+    }
+
     // ---------------------------------------------------------------- updates of TV Setup on the TV (SetupUpdate)
     @Volatile private var latest: Release? = null
     @Volatile private var latestAt = 0L

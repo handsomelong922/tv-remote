@@ -432,6 +432,7 @@
           <button class="primary" id="setupapply" data-i18n="common.optimize_tv">⚡ Tối ưu TV</button>
           <button id="setupundo" data-i18n="tv.undo">↩ Hoàn tác</button>
           <button id="setuprestore" hidden title="Một file chạy bằng adb trên máy tính, để đưa TV về như cũ dù app hỏng hay đã xoá" data-i18n="tv.restore_script" data-i18n-title="tv.restore_script_tip">💾 Lưu tệp khôi phục</button>
+          <button class="danger" id="setupremove" data-i18n="removeall.btn">🗑 Gỡ hết, trả TV như cũ</button>
         </div>
         <pre class="log" id="setuplog" hidden></pre>
       </section>
@@ -590,6 +591,11 @@
   <div class="card-head"><h2 data-i18n="common.optimize_tv">⚡ Tối ưu TV</h2><button class="small iconbtn" id="optclose" title="Đóng" aria-label="Đóng" data-i18n-title="common.close" data-i18n-aria-label="common.close">✕</button></div>
   <div id="optbody" class="optbox"></div>
   <div class="actions"><button class="primary" id="optgo" data-i18n="optdlg.optimize">⚡ Chạy tối ưu</button><button id="optcancel" data-i18n="common.cancel">Hủy</button></div>
+</div></dialog>
+<dialog id="rmalldlg"><div class="card assistbox">
+  <div class="card-head"><h2 data-i18n="removeall.title">Gỡ hết, trả TV như trước khi cài</h2><button class="small iconbtn" id="rmallclose" title="Đóng" aria-label="Đóng" data-i18n-title="common.close" data-i18n-aria-label="common.close">✕</button></div>
+  <div id="rmallbody" class="optbox"></div>
+  <div class="actions"><button class="danger" id="rmallgo" data-i18n="removeall.go">Gỡ hết</button><button id="rmallcancel" data-i18n="common.cancel">Hủy</button></div>
 </div></dialog>
 <dialog id="tvappsdlg"><div class="card assistbox">
   <div class="card-head"><h2 data-i18n="tvapps.title">📦 Kho app</h2><button class="small iconbtn" id="tvappsclose" title="Đóng" aria-label="Đóng" data-i18n-title="common.close" data-i18n-aria-label="common.close">✕</button></div>

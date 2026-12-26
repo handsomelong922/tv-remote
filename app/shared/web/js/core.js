@@ -313,6 +313,7 @@ const FRIENDLY = [
   [/home:pic_full/, T('core.fr_home_pic_full', { n: 40 })],       // HomeConfig.PICS_MAX
   [/home:theme_missing|^theme_missing$/, T('core.fr_home_theme_missing')],
   [/privacy:stalled/, T('core.fr_tv_stopped')],
+  [/removeall:apps_off/, T('removeall.apps_off')], [/removeall:no_home/, T('removeall.no_home')], [/removeall:setup_stays/, T('removeall.setup_stays')],
   [/setup:nothing_to_restore/, T('core.fr_nothing_to_restore')],
   [/^no_home$/, T('core.fr_no_home')],
   [/themeshare:busy/, T('core.fr_themeshare_busy')],

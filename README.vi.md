@@ -71,7 +71,7 @@ Mã nhập trong app **Downloader** trên TV, luôn trỏ tới bản mới nh�
 | ✏️ **Lên màn hình TV** | Vẽ, gửi ảnh, video, camera hoặc lời nhắn; đang phát; clipboard của TV; giảm sáng, lọc ánh sáng xanh | [→](https://tvremote.pages.dev/guide#draw) |
 | 🔒 **Cho trẻ em** | Hẹn giờ tắt, giờ đi ngủ, giới hạn app, giới hạn âm lượng, khóa app và bố cục TV Home bằng PIN: chạy ngay trên TV | [→](https://tvremote.pages.dev/guide#limits) |
 | 📱 **Quản lý TV** | Ứng dụng, tệp, sức khỏe (RAM, tốc độ mạng của chính TV), nhiều TV cùng lúc | [→](https://tvremote.pages.dev/guide#apps) |
-| ⚡ **Tối ưu TV** | Nhanh, nhẹ hơn: tắt hiệu ứng, tạm dừng màn hình chính đầy quảng cáo và app không dùng; **Hoàn tác** trả lại hết | [→](https://tvremote.pages.dev/guide#optimize) |
+| ⚡ **Tối ưu TV** | Nhanh, nhẹ hơn: tắt hiệu ứng, tạm dừng màn hình chính đầy quảng cáo và app không dùng; **Hoàn tác** trả lại hết, **Gỡ hết** gỡ luôn các app của dự án | [→](https://tvremote.pages.dev/guide#optimize) |
 | 🏠 **Thư viện launcher** | Chọn màn hình chính không quảng cáo (TV Home trước, rồi các cái khác), bấm một lần là cài; cái cũ chỉ tắt khi cái mới đã nhận nút Home | [→](https://tvremote.pages.dev/guide#launchers) |
 | 🛡️ **Lọc DNS** | Chặn quảng cáo và mã độc cho mọi app qua Private DNS; trong 30 giây kiểm tra tên miền vẫn chạy, không thì trả lại như cũ; sau này hỏng thì tự tắt | [→](https://tvremote.pages.dev/guide#tvguard) |
 | 🧹 **Dọn bộ nhớ đệm** | Giải phóng chỗ từ bộ nhớ đệm của mọi app; dữ liệu và đăng nhập giữ nguyên | [→](https://tvremote.pages.dev/guide#apps) |

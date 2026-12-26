@@ -30,8 +30,8 @@ public final class AudioOut {
         Class<?> at = Class.forName("android.app.ActivityThread");
         Context ctx = (Context) at.getMethod("getSystemContext").invoke(at.getMethod("systemMain").invoke(null));
         AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-        int api = Build.VERSION.SDK_INT;
-        AudioDeviceInfo[] outs = api >= 23 ? am.getDevices(AudioManager.GET_DEVICES_OUTPUTS) : new AudioDeviceInfo[0];
+        if (Build.VERSION.SDK_INT < 23) { System.out.println(args.length >= 2 && args[0].equals("set") ? "error old" : "can 0\nok"); return; }   // no list of outputs yet
+        AudioDeviceInfo[] outs = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS);
         if (args.length >= 2 && args[0].equals("set")) {
             if (!can(ctx)) { System.out.println("error old"); return; }
             int id = Integer.parseInt(args[1]);

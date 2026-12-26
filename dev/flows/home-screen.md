@@ -105,6 +105,8 @@ Called by: Keep's Go back and the notice (`user`), the gallery's "Use the TV's o
 launcher is picked, Optimize's Undo (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/Setup.kt:undo`, before the record is deleted), the watchdog.
 Optimize's Undo turns its own apps on first, each within `Setup.SLOW` s (`timeout`, toybox): one that hangs pm is skipped, named and
 kept on Optimize's record, three in a row stop it (`undoSkipsAnAppThatHangsAndNamesIt`); the rollback after it is unchanged.
+"Remove everything" (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/RemoveAll.kt:run`): the rollback, then Optimize's Undo. It stops there, with nothing
+uninstalled, while an app is still off or the TV has no other home screen; TV Home goes only after Home is set to the old one, TV Setup last.
 A Chromecast or ZTE sent to the key way by 0.32.1 or older has no record: `LauncherSwap.dropKey` tells them by the TV itself
 (`aChromecastSentByAnOlderVersionWithNoRecordStillLetsHomePass`). A launcher uninstalled while it has the key: `HomeKey.pkg` finds no
 home activity and Home passes to the TV's own.

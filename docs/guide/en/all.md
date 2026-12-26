@@ -452,19 +452,21 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💡 Where the TV will not let Home change, TV Setup still makes Home open the one you picked.
 
-> 💡 Lost the home screen after optimizing? On the TV: Settings → Apps → System apps → Android TV Home (or Google TV Home) → **Enable**.
+> 💡 Lost the home screen? TV Settings → Apps → System apps → Android TV Home (or Google TV Home) → **Enable**.
 
-> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back. See [dead keys](#keyfix).
+> 💡 Input, YouTube, Netflix buttons dead? TV Setup brings them back. See [dead keys](#keyfix).
 
-> 💡 Lists from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TVs), UAD-NG, TV Slim, our users.
+> 💡 Lists from [cleanyourtv](https://github.com/Gathin23/cleanyourtv), UAD-NG, TV Slim, our users.
 
 > 🧊 No background running (Undo restores): apps the TV will not turn off; low-memory TVs: apps unopened for 2 weeks, nightly with **Every night…**. Casting, VPN apps are spared.
 
 > 🛡️ Apps holding saved Wi-Fi or the HDMI / TV inputs are never turned off, cleared or removed.
 
-> 🔁 After a firmware update TV Setup turns off again what the update turned back on (at boot and daily), and puts TV Home back as the home screen. Undo stops it.
+> 🔁 After a firmware update TV Setup turns off again what the update turned back on, and sets TV Home again. Undo stops it.
 
 > 💾 Restore script: Undo via adb.
+
+> 🗑 **Remove everything** (same card): undo, then uninstall TV Home, TV Setup and the rest. Untick apps to keep.
 
 > 💡 TVs only, not phones or tablets.
 

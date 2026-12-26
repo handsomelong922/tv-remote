@@ -80,6 +80,7 @@ boot() {   # avd port extra-args...
   local win=(); [ "${HEADLESS:-0}" = 1 ] && win=(-no-window)
   echo "… starting $avd as $s"
   nohup "$EMU" -avd "$avd" -port "$port" -no-boot-anim -no-audio -no-snapshot-load ${win[@]+"${win[@]}"} "$@" > "$ROOT/.cache/emu-$avd.log" 2>&1 &
+  local pid=$!
   local t=0
   until [ "$("$ADB" -s "$s" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
     sleep 3; t=$((t + 3))
@@ -87,8 +88,9 @@ boot() {   # avd port extra-args...
   done
   echo "✓ $s booted"
   # a hidden one is forgotten easily: a headless phone left streaming the TV ran at ~650% CPU for 12 h (2026-10-25)
+  # only this run of it (pid): the timer of an earlier one stopped the emulator that had taken its port since (2026-12-27)
   if [ ${#win[@]} -gt 0 ] && [ "${EMU_TTL:-120}" -gt 0 ]; then
-    nohup bash -c "sleep $((${EMU_TTL:-120} * 60)); '$ADB' -s $s emu kill" >/dev/null 2>&1 &
+    nohup bash -c "sleep $((${EMU_TTL:-120} * 60)); kill -0 $pid && '$ADB' -s $s emu kill" >/dev/null 2>&1 &
     echo "  no window: it stops itself in ${EMU_TTL:-120} min (EMU_TTL=0 never; dev/test/emu.sh status)"
   fi
 }

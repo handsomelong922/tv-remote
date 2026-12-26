@@ -6,6 +6,8 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Setup tab, Optimize TV: "Remove everything" puts the TV back as it was before our apps. It turns the apps back on, brings back the old home screen, then uninstalls TV Home, TV Setup and the other apps (untick the ones to keep). Nothing is uninstalled unless the old home screen is there.
+- Undo gives back the animation speeds the TV had, not always 1.0x.
 - TV Home themes: "Default" first in the list, back to the look right after installing. TV Homes already installed get it from the site.
 - Phone app: Home opens TV Home at once on a TV that keeps its own home screen (a Xiaomi with Google TV); Google TV showed for about 3 seconds first.
 - Sound output: a TV that does not let ADB switch it (Android 10, most on Android 11) says so and offers its own sound settings; every choice failed with an error before.
