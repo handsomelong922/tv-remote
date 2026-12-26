@@ -64,11 +64,12 @@ object RulesClient {
     } catch (e: Exception) { false }
 
     /**
-     * Home on a TV whose home screen cannot be swapped (a Chromecast: LauncherSwap's "cast"), where TV Setup's filter may send it to the
-     * launcher the person picked (HomeKey in TV Setup): a client's injected Home skips that filter, so there it asks [key] first.
+     * Home on a TV that keeps its own home screen (LauncherSwap's key way: a Chromecast, 2+ users, a brand that needs its launcher), where
+     * TV Setup's filter sends it to the launcher the person picked (HomeKey in TV Setup): a client's injected Home skips that filter, so
+     * there it asks [key] first. Asked only of Chromecasts before: a Xiaomi showed Google TV for 3 s, until the watchdog's look.
      */
     const val HOME = 3
-    fun castHost(sh: (String) -> String): Boolean = try { sh("getprop ro.product.device").trim().lowercase() in LauncherSwap.CAST_HOSTS } catch (e: Exception) { false }
+    fun homeByKey(sh: (String) -> String): Boolean = try { call(sh, null).optString("homekey").isNotEmpty() } catch (e: Exception) { false }
 
     /** The app a remote's app button opens: when TV Setup did not take the key and the app is not on the TV, the button says so. */
     val APP_KEYS = mapOf(190 to "com.google.android.youtube.tv", 191 to "com.netflix.ninja", 195 to "com.amazon.amazonvideo.livingroom")

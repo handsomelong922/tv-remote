@@ -121,6 +121,8 @@ Android 7 and older): on a Google TV with a profile switched in, user 0 alone wa
 A kept key-way record whose launcher is still there: that launcher; else the HOME role (`LauncherSwap.homeNow`). Used where a person
 reads it or where Home is pressed for them: Optimize's log, the Settings page (`app/shared/src/main/kotlin/dev/tvremote/core/manage/SetupApi.kt:tvsetRead`),
 "TV frozen" (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/Rescue.kt:run`: `input keyevent` passes the filter by, so it opens TV Home itself).
+The Phone app's Home (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/RulesClient.kt:homeByKey`): in the key way, on any brand, it asks TV Setup to open
+the launcher; injected plainly it would show the TV's own home until the watchdog's look (support 14963934).
 Checkout's "never wipe the home screen" and uninstall's "never the home screen" read the role: in the key way the TV's own launcher
 is still the system's home.
 
