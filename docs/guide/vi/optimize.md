@@ -7,13 +7,13 @@ TV chậm? Tối ưu giúp mở app nhanh hơn. Không gỡ gì cả, và **Hoà
 3. Bấm **⚡ Chạy tối ưu** và xác nhận.
 4. Không ưng? Bấm **↩ Hoàn tác** (app nào bị treo thì được bỏ qua và báo tên, bấm lại sau).
 
-> 💡 Android TV và Google TV đều đổi được màn hình chính. TV không cho đổi hẳn thì TV Setup vẫn cho nút Home mở màn hình chính đã chọn.
+> 💡 TV không cho đổi hẳn màn hình chính thì TV Setup vẫn cho nút Home mở cái đã chọn.
 
 > 💡 Mất màn hình chính sau khi tối ưu? Trên TV: Cài đặt → Ứng dụng → Ứng dụng hệ thống → Android TV Home (hoặc Google TV Home) → **Bật**.
 
 > 💡 Nút Nguồn vào / YouTube / Netflix trên remote chết sau khi tắt launcher gốc? TV Setup tự bật lại chúng. Xem [phím chết](keyfix.md).
 
-> 💡 Danh sách lấy từ [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TV), UAD-NG, TV Slim và người dùng TV Remote.
+> 💡 Danh sách từ [cleanyourtv](https://github.com/Gathin23/cleanyourtv), UAD-NG, TV Slim và người dùng.
 
 > 🧊 Chặn chạy nền (Hoàn tác trả lại): app TV không cho tắt; TV ít RAM: app 2 tuần chưa mở, mỗi đêm nếu bật **Mỗi đêm…**. App cast, VPN được để yên.
 
@@ -23,6 +23,8 @@ TV chậm? Tối ưu giúp mở app nhanh hơn. Không gỡ gì cả, và **Hoà
 
 > 💾 Script khôi phục: Hoàn tác bằng adb.
 
-> 💡 Chỉ chạy được trên TV thật, không chạy trên điện thoại hay máy tính bảng.
+> 🗑 **Gỡ hết, trả TV như cũ** (cùng thẻ): hoàn tác hết, trả màn hình chính cũ, rồi gỡ TV Home, TV Setup. App muốn giữ thì bỏ tick.
+
+> 💡 Chỉ chạy trên TV, không chạy trên điện thoại.
 
 ### Mẹo

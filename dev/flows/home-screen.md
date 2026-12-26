@@ -105,6 +105,8 @@ Called by: Keep's Go back and the notice (`user`), the gallery's "Use the TV's o
 launcher is picked, Optimize's Undo (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/Setup.kt:undo`, before the record is deleted), the watchdog.
 Optimize's Undo turns its own apps on first, each within `Setup.SLOW` s (`timeout`, toybox): one that hangs pm is skipped, named and
 kept on Optimize's record, three in a row stop it (`undoSkipsAnAppThatHangsAndNamesIt`); the rollback after it is unchanged.
+"Remove everything" (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/RemoveAll.kt:run`): the rollback, then Optimize's Undo. It stops there, with nothing
+uninstalled, while an app is still off or the TV has no other home screen; TV Home goes only after Home is set to the old one, TV Setup last.
 A Chromecast or ZTE sent to the key way by 0.32.1 or older has no record: `LauncherSwap.dropKey` tells them by the TV itself
 (`aChromecastSentByAnOlderVersionWithNoRecordStillLetsHomePass`). A launcher uninstalled while it has the key: `HomeKey.pkg` finds no
 home activity and Home passes to the TV's own.
@@ -121,6 +123,8 @@ Android 7 and older): on a Google TV with a profile switched in, user 0 alone wa
 A kept key-way record whose launcher is still there: that launcher; else the HOME role (`LauncherSwap.homeNow`). Used where a person
 reads it or where Home is pressed for them: Optimize's log, the Settings page (`app/shared/src/main/kotlin/dev/tvremote/core/manage/SetupApi.kt:tvsetRead`),
 "TV frozen" (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/Rescue.kt:run`: `input keyevent` passes the filter by, so it opens TV Home itself).
+The Phone app's Home (`app/shared/src/main/kotlin/dev/tvremote/core/ontv/RulesClient.kt:homeByKey`): in the key way, on any brand, it asks TV Setup to open
+the launcher; injected plainly it would show the TV's own home until the watchdog's look (support 14963934).
 Checkout's "never wipe the home screen" and uninstall's "never the home screen" read the role: in the key way the TV's own launcher
 is still the system's home.
 

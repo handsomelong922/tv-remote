@@ -2,16 +2,16 @@
 // ---------- one-click TV setup (Setup.kt) ----------
 async function runSetup(mode, choice) {
   if (mode === 'undo' && !await ask(T('setup.undo_ask'), { ok: T('setup.undo_ok') })) return;
-  const btns = [$('#setupapply'), $('#setupundo')], log = $('#setuplog');
+  const btns = [$('#setupapply'), $('#setupundo'), $('#setupremove')], log = $('#setuplog');
   btns.forEach((b) => { b.disabled = true; }); log.hidden = false; log.textContent = T('setup.running');
-  let j = await api('/api/setup', { mode, lang: LANG, ...(choice || {}) });
-  for (let misses = 0; j && j.status === 'running' && misses < 10;) {          // ten failed polls in a row: give up waiting, not the TV
+  let j = await api(mode === 'remove' ? '/api/setup/remove' : '/api/setup', { mode, lang: LANG, ...(choice || {}) });
+  for (let misses = 0; j && j.status === 'running' && misses < (j.leaving ? 4 : 10);) {          // ten failed polls in a row: give up waiting, not the TV
     await sleep(1000); const r = await api('/api/job?id=' + j.id, null, true);
     if (!r) { misses++; continue; }
     misses = 0; j = r; log.textContent = j.log || T('setup.running'); log.scrollTop = log.scrollHeight;
   }
-  if (j && j.status === 'running') j = null;
-  if (j) { log.textContent = (j.log || '') + (j.status === 'done' ? '\n' + T('setup.done_line') : '\n❌ ' + T('setup.error_msg', { msg: friendly(j.msg) })); toast(j.status === 'done' ? T('setup.finished') : T('setup.error_msg', { msg: friendly(j.msg) })); appsStale(); applyAdb(); }
+  if (j && j.status === 'running') j = j.leaving ? { ...j, status: 'done' } : null;   // TV Setup served this page and is gone now: the removal is over
+  if (j) { log.textContent = (j.log || '') + (j.status === 'done' ? '\n' + T('setup.done_line') : '\n❌ ' + T('setup.error_msg', { msg: friendly(j.msg) })); toast(j.status === 'done' ? T(mode === 'remove' ? 'removeall.done' : 'setup.finished') : T('setup.error_msg', { msg: friendly(j.msg) })); appsStale(); applyAdb(); if (mode === 'remove') loadSteps(); }
   else log.textContent += '\n❌ ' + T('setup.lost_connection');
   btns.forEach((b) => { b.disabled = false; }); restoreState();
 }
@@ -53,6 +53,30 @@ $('#optclose').addEventListener('click', () => $('#optdlg').close());
 $('#optcancel').addEventListener('click', () => $('#optdlg').close());
 $('#setupapply').addEventListener('click', () => chooseOptimize());
 $('#setupundo').addEventListener('click', () => runSetup('undo'));
+// "Remove everything" (RemoveAll.kt): what goes, the apps that may stay, then the same log as Optimize and Undo
+async function chooseRemove() {
+  const body = $('#rmallbody'); body.replaceChildren(el('p', { className: 'muted', textContent: T('setup.optimize_looking') }));
+  put('#rmallgo', 'disabled', true); $('#rmalldlg').showModal();
+  const p = await api('/api/setup/remove');
+  const only = (id) => body.replaceChildren(el('p', { textContent: T(id) }));
+  if (!p) return only('setup.optimize_unreadable');
+  const must = [p.home && 'TV Home', p.setup && 'TV Setup'].filter(Boolean);
+  if (!must.length && !p.extras.length) return only('removeall.nothing');
+  if (p.home && !p.home_ok) return only('removeall.no_home');
+  body.replaceChildren(...[el('p', {}, T('removeall.what') + ' ', el('b', { textContent: must.join(', ') })),
+    p.extras.length ? el('h3', { textContent: T('removeall.keep_head') }) : null, ...p.extras.map((a) => optRow(a.name, '', true, { pkg: a.pkg })),
+    p.dns ? optRow(T('removeall.dns'), T('removeall.dns_now', { dns: p.dns }), true, { what: 'dns' }) : null,
+    el('p', { className: 'note', textContent: T('removeall.lost') }), el('p', { className: 'note', textContent: T('removeall.adb_on') })].filter(Boolean));
+  put('#rmallgo', 'disabled', false);
+}
+$('#rmallgo').addEventListener('click', () => {
+  const boxes = [...$('#rmallbody').querySelectorAll('input[type=checkbox]')];
+  $('#rmalldlg').close();
+  runSetup('remove', { keep: boxes.filter((b) => b.dataset.pkg && !b.checked).map((b) => b.dataset.pkg), dns: boxes.some((b) => b.dataset.what === 'dns' && b.checked) });
+});
+$('#rmallclose').addEventListener('click', () => $('#rmalldlg').close());
+$('#rmallcancel').addEventListener('click', () => $('#rmalldlg').close());
+$('#setupremove').addEventListener('click', () => chooseRemove());
 // the script that does Undo with only adb: offered while there is something to restore; the server names the file and says "download"
 async function restoreState() {
   if (ADB.state !== 'ready') return put('#setuprestore', 'hidden', true);
@@ -354,7 +378,7 @@ function scanRow(f) {
     el('div', { className: 'name' }, el('span', { textContent: f.name || f.ip }),
       el('div', { className: 'badges' },                              // a line of their own: wrapped beside a long name they looked lopsided
       el('span', { className: 'badge' + (f.remote ? ' ok' : ''), textContent: native ? 'TV ' + KIND_NAME[f.kind] : f.remote ? 'Android TV' : T('setup.adb_only') }),
-      native ? el('span', { className: 'badge', textContent: T(f.kind === 'vidaa' ? 'setup.experimental_vidaa' : 'setup.experimental') }) : null,
+      native ? el('span', { className: 'badge', textContent: T('setup.experimental') }) : null,
       native ? null : f.adb ? el('span', { className: 'badge ok', textContent: T('setup.adb_on') }) : el('span', { className: 'badge', textContent: T('setup.adb_off') })),
       el('small', { textContent: f.ip + (f.via === 'tailscale' ? ' · ' + T('setup.via_tailscale') : ' · ' + T('setup.same_network')) + (f.tailscale ? ' · Tailscale ' + f.tailscale : '') })),
     el('div', { className: 'acts' }, setLabel(el('button', { className: 'small primary', onclick: () => selectTv(f.ip, f.name, f.kind) }), '▶', OPEN_TV)));

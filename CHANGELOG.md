@@ -6,8 +6,23 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Setup tab, Optimize TV: "Remove everything" puts the TV back as it was before our apps. It turns the apps back on, brings back the old home screen, then uninstalls TV Home, TV Setup and the other apps (untick the ones to keep). Nothing is uninstalled unless the old home screen is there.
+- Undo gives back the animation speeds the TV had, not always 1.0x.
+- TV Home themes: "Default" first in the list, back to the look right after installing. TV Homes already installed get it from the site.
+- Phone app: Home opens TV Home at once on a TV that keeps its own home screen (a Xiaomi with Google TV); Google TV showed for about 3 seconds first.
+- Sound output: a TV that does not let ADB switch it (Android 10, most on Android 11) says so and offers its own sound settings; every choice failed with an error before.
+
+## 0.64.0 - 2026-12-25
+
+Web 0.64.0 · Phone app 0.61.0 · TV app 0.62.0 · TV Home 0.39.0 · TV Channels 0.29.0 · TV Games 0.29.0 · TV Apps 0.13.0
+
+- Phone app: "Video on the TV" with Sound on sends the phone's microphone again; it always said the microphone was busy or missing.
+- TV Home, TV Channels, TV Games: every move with the arrow keys makes the TV's click sound; the app grid, the widgets and the settings pages were silent while the top bar clicked.
 - Phone and Computer apps: "Scan the Wi-Fi" lists only TVs you have not saved yet, and with a TV saved, scanning and typing an IP fold into one "Add a TV" button (#50, thanks to stevene1919).
 - Phone app, LG, Samsung, Roku and VIDAA TVs: Manage opens on Scenes, so scenes can be made, edited and run with no Android TV; remote buttons the TV can never do are hidden (#51, thanks to stevene1919).
+- Phone app: Wake reaches the TV with a VPN on; Phone and Computer apps: Wake tries every network card of the TV (Wi-Fi and cable) when more than one is known (#48, thanks to stevene1919).
+- Hisense VIDAA TVs are labelled "beta" like the other brands, no longer "not tested on a real TV" (#52, thanks to stevene1919).
+- Hisense VIDAA TVs: Wake also turns the screen on from Fast Boot standby (#48, thanks to stevene1919).
 - TV Setup, Phone and Computer apps: an ADB key file the app may no longer open is made again instead of crashing at every start.
 - TV Setup: Dim the screen keeps its strength on TVs that drew the tint fully opaque (a 15 % yellow covered the whole picture).
 - Hisense VIDAA TVs: app icons, YouTube links open on the TV, holding OK or Mute works as a long press, and the sign-in renews itself before it runs out (thanks to stevene1919, #47).

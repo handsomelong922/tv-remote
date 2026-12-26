@@ -2,6 +2,43 @@
  "v": 1,
  "themes": [
   {
+   "id": "default",
+   "names": {
+    "vi": "Mặc định",
+    "en": "Default",
+    "ru": "По умолчанию",
+    "fr": "Par défaut",
+    "ar": "الافتراضي",
+    "tr": "Varsayılan",
+    "zh": "默认"
+   },
+   "for": {
+    "vi": "Như lúc vừa cài TV Home: nền Đêm, chỉ có ứng dụng",
+    "en": "As TV Home was right after installing: the Night background, just your apps"
+   },
+   "tags": [
+    "minimal",
+    "night"
+   ],
+   "conf": {
+    "wall": "night",
+    "walls": [
+     "night"
+    ],
+    "shade": 50,
+    "widgets": [],
+    "cols": 5,
+    "rows": 0,
+    "center": false,
+    "focus": "glass",
+    "tstyle": "banner",
+    "motion": "",
+    "anim": true,
+    "clock24": true,
+    "greet": true
+   }
+  },
+  {
    "id": "vietnam",
    "names": {
     "vi": "Việt Nam",
@@ -720,5 +757,5 @@
    }
   }
  ],
- "rev": 1793867725
+ "rev": 1798299775
 }

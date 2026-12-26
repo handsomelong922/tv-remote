@@ -982,19 +982,59 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired / reset), not a code fault"
  },
  "2a125baae45135ddf67b1231|0.26.2": {
-  "at": "2026-11-03T23:36:35+07:00",
+  "at": "2026-12-25T22:02:23+07:00",
   "n": 2,
-  "note": "another FPT Play 650 (Android 11, not the owner's 14): adb_enabled=0, adbd stopped; FPT locks Developer options (memory fpt-isp-box-support), TV Setup already asks to turn ADB on"
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
  },
  "2a125baae45135ddf67b1231|0.26.3": {
-  "at": "2026-11-03T23:36:35+07:00",
+  "at": "2026-12-25T22:02:23+07:00",
   "n": 1,
-  "note": "another FPT Play 650 (Android 11, not the owner's 14): adb_enabled=0, adbd stopped; FPT locks Developer options (memory fpt-isp-box-support), TV Setup already asks to turn ADB on"
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
  },
  "2a125baae45135ddf67b1231|0.42.0": {
-  "at": "2026-11-03T23:36:35+07:00",
+  "at": "2026-12-25T22:02:23+07:00",
   "n": 1,
-  "note": "another FPT Play 650 (Android 11, not the owner's 14): adb_enabled=0, adbd stopped; FPT locks Developer options (memory fpt-isp-box-support), TV Setup already asks to turn ADB on"
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.55.0": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 3,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.56.0": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.59.0": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.60.2": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.61.1": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.61.2": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 1,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.61.4": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 2,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
+ },
+ "2a125baae45135ddf67b1231|0.62.0": {
+  "at": "2026-12-25T22:02:23+07:00",
+  "n": 2,
+  "note": "FPT Play 650 Android 11: adbd not listening on 5555 (FPT locks Developer options, memory fpt-isp-box-support); same text on 0.55.0, 0.61.4 and 0.62.0, the ADB change in 0.62.0 is only the key file: not a regression"
  },
  "2a6f32b7626c956e23ec6576|0.45.1": {
   "at": "2026-11-14T17:01:42+07:00",
@@ -1370,6 +1410,11 @@
   "at": "2026-10-29T17:19:59+07:00",
   "n": 1,
   "note": "fixed in 314c0f33 (IR import capped 1 MB)"
+ },
+ "3c0f24e5e8d280df23c112c2|0.62.0": {
+  "at": "2026-12-25T22:59:48+07:00",
+  "n": 1,
+  "note": "firmware: RockChip RK3518 box (S13Air, fake redfin fingerprint) sdk 34, rs allow, add-on running, bound 0, a11y entry dropped 3x: same board and state as aaa561ab; nothing to fix"
  },
  "3cefc344bd184c43c4a35642|0.50.0": {
   "at": "2026-11-09T10:46:21+07:00",
@@ -2108,6 +2153,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired / reset), not a code fault"
  },
+ "4da2db7e079c9ca1ae975b50|0.61.4": {
+  "at": "2026-12-25T08:11:38+07:00",
+  "n": 1,
+  "note": "firmware: Vega 2.16 (Allwinner sun50iw9p1, fake google fps) sdk 31 on 0.61.4, add-on running, bound 0, crashed 0, taken out 3x, rs -, as -: the Allwinner kind (IP STATION 1eb7f68a, same chip), nothing to fix"
+ },
  "4dd85a42bd586b391688123b|0.32.1": {
   "at": "2026-10-29T17:20:02+07:00",
   "n": 1,
@@ -2447,6 +2497,11 @@
   "at": "2026-11-27T04:00:49+07:00",
   "n": 3,
   "note": "4K Google TV Box (a14), 3 installs: 5555 open, the 'Allow USB debugging?' question was not answered; health report, nothing to fix"
+ },
+ "59cc69674adecd8e190b4f84|0.38.3": {
+  "at": "2026-12-25T11:54:43+07:00",
+  "n": 1,
+  "note": "DeadSystemException in getMemoryInfo on an FPT Play 650 (TV Home 0.38.3): Android's system_server died and took the app with it, not ours; same as the earlier FPT one"
  },
  "5a3f0f3294d8f48d02e14828|0.43.0": {
   "at": "2026-11-05T10:40:20+07:00",
@@ -2983,6 +3038,11 @@
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+ },
+ "69fdaf78dbaf1b5c14aea862|0.61.4": {
+  "at": "2026-12-24T16:38:21+07:00",
+  "n": 1,
+  "note": "firmware: Kickpi KP1 (SEI Robotics SEI700BKP, amlogic) sdk 34 on 0.61.4, add-on stopped 3x, rs allow, as -: same kind as SEI STR-D2 / Thomson 150, nothing to fix"
  },
  "6a301ce35b080b921814a52a|0.29.0": {
   "at": "2026-10-28T14:05:22+07:00",
@@ -4030,6 +4090,12 @@
   "note": "auto: firmware repeat of 0.49.0 (stopped)",
   "auto": true
  },
+ "9d57a846bf45ba3616ccd0d1|0.62.0": {
+  "at": "2026-12-26T13:08:36+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.49.0 (stopped)",
+  "auto": true
+ },
  "9d907bef0ac0d1a2139bb6e2|0.34.1": {
   "at": "2026-10-30T09:08:21+07:00",
   "n": 1,
@@ -4157,6 +4223,12 @@
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.61.3": {
   "at": "2026-12-17T06:23:54+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
+  "auto": true
+ },
+ "a0ef02bfc8edf9bdb3f78d1d|0.62.0": {
+  "at": "2026-12-26T07:23:39+07:00",
   "n": 1,
   "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
   "auto": true
@@ -4913,6 +4985,11 @@
   "n": 1,
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
+ "bb25e17b2906c1a153d77cb7|0.61.4": {
+  "at": "2026-12-25T07:26:16+07:00",
+  "n": 1,
+  "note": "rules_no_adb (Google TV Streamer, sdk 34) on 0.61.4: 5555 open but the TV was asking 'Allow USB debugging?', so the sleep timer could not turn it off; the TV's state (same as TV360 e099c87f), TV Setup already says to open it and reconnect, not a code fault"
+ },
  "bb31c57aee184b485cef511f|0.49.0": {
   "at": "2026-11-14T03:58:30+07:00",
   "n": 1,
@@ -5014,9 +5091,10 @@
   "note": "firmware: Hisense SmartTV 4K FFM sdk 31 on 0.61.4, add-on stopped again, as - (no AUTO_START op): same stopped kind as on 0.60.2, nothing to fix"
  },
  "c2a4b034b6a7cf8bb031dadc|0.61.4": {
-  "at": "2026-12-22T11:56:20+07:00",
-  "n": 1,
-  "note": "firmware: Hisense SmartTV 4K FFM sdk 31 on 0.61.4, add-on stopped again, as - (no AUTO_START op): same stopped kind as on 0.60.2, nothing to fix"
+  "at": "2026-12-23T16:37:09+07:00",
+  "n": 2,
+  "note": "auto: firmware repeat of 0.61.4 (bound 1, stopped)",
+  "auto": true
  },
  "c2ce1b1434df896de8fd1d70|0.23.0": {
   "at": "2026-11-06T12:32:24+07:00",
@@ -5674,6 +5752,11 @@
   "n": 1,
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
+ "e099c87f5d92ffed3ff08621|0.55.0": {
+  "at": "2026-12-25T02:04:11+07:00",
+  "n": 1,
+  "note": "rules_no_adb (TV360 4K Box, IP952, sdk 30) on 0.55.0: the TV was still asking 'Allow USB debugging?', so the sleep timer could not turn it off; the TV's state (same as ZTE B860H), TV Setup already says to open it and reconnect, not a code fault"
+ },
  "e0be0cf9e82a45620963a226|0.40.0": {
   "at": "2026-11-03T06:59:49+07:00",
   "n": 1,
@@ -5779,6 +5862,11 @@
   "n": 3,
   "note": "fixed in 9831be93, shipped in v0.44.0 (phone 0.41.0); these are 0.40.0 installs"
  },
+ "e55b86b8fea42ff092c429f8|0.61.4": {
+  "at": "2026-12-24T20:36:25+07:00",
+  "n": 1,
+  "note": "firmware: MagentaTV One 2nd gen (SEI Robotics SEI804DT, amlogic, Telekom) sdk 31 on 0.61.4, add-on stopped 3x, rs -, as -, others 0: same kind as the other SEI Robotics boxes, nothing to fix"
+ },
  "e64a6aea48ad472759061a7e|0.45.0": {
   "at": "2026-11-09T10:42:18+07:00",
   "n": 1,
@@ -5863,6 +5951,12 @@
   "at": "2026-11-21T19:28:49+07:00",
   "n": 1,
   "note": "FPT Play 650 Android 11 (not the owner's): add-on 'stopped', a11y 0 = force-stopped by the firmware, Android drops the a11y entry (JmGO kind); nothing to fix"
+ },
+ "eba4e59d3a94e331129f3872|0.61.4": {
+  "at": "2026-12-25T11:45:27+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.55.0 (bound 0, stopped)",
+  "auto": true
  },
  "ec35e370d1f1ed3547aef3ac|0.30.0": {
   "at": "2026-10-28T14:05:10+07:00",
@@ -6437,9 +6531,10 @@
   "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.4": {
-  "at": "2026-12-20T20:13:21+07:00",
-  "n": 1,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "at": "2026-12-26T07:23:39+07:00",
+  "n": 2,
+  "note": "auto: firmware repeat of 0.61.4 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
  },
  "fc50f4abd4e3d69b9a57334c|0.34.1": {
   "at": "2026-10-30T09:08:32+07:00",

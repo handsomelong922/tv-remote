@@ -177,6 +177,14 @@ class Setup internal constructor(private val adb0: Adb?, private val dir: File?,
         const val SLOW = 20
         private const val TMP = "/data/local/tmp/tvr-setup.apk"
         const val ANIM = "window_animation_scale transition_animation_scale animator_duration_scale"
+        /** The animation speeds the TV had before the first Optimize ("name value" lines), so Undo gives back those and not a plain 1.0. */
+        private const val ANIM_WAS = "/data/local/tmp/tvr-anim.txt"
+        private const val ANIM_OFF = "case \"\$(settings get global window_animation_scale)\" in 0|0.0) true;; *) false;; esac"
+        const val ANIM_KEEP = "[ -s $ANIM_WAS ] || $ANIM_OFF || for k in $ANIM; do echo \"\$k \$(settings get global \$k)\"; done > $ANIM_WAS"
+        /** No record: animations that are off were turned off by an older version, so 1.0 (Android's own) again; other speeds are the
+         *  person's, left alone. No single quotes: the restore script wraps it in them. */
+        const val ANIM_BACK = "if [ -s $ANIM_WAS ]; then while read k v; do if [ \"\$v\" = null ]; then settings delete global \$k; else settings put global \$k \$v; fi </dev/null; done < $ANIM_WAS; rm -f $ANIM_WAS; " +
+            "elif $ANIM_OFF; then for k in $ANIM; do settings put global \$k 1.0; done; fi"
 
         /** A package, or one screen of it ("pkg/.Home"): the only shapes that may land in a shell script. */
         private val SAFE = Regex("[A-Za-z][\\w]*(\\.[\\w]+)+(/[\\w.$]+)?")
@@ -204,7 +212,7 @@ class Setup internal constructor(private val adb0: Adb?, private val dir: File?,
             if (home.isNotEmpty() && SAFE.matches(home) && '/' in home)
                 b.append("\$A shell 'cmd package set-home-activity ").append(home).append("'\n")
             b.append("\$A shell 'rm -f ").append(OFF_LIST).append(' ').append(LauncherSwap.REC).append("'\n")
-            b.append("\$A shell 'for k in ").append(ANIM).append("; do settings put global \$k 1.0; done'\n")
+            b.append("\$A shell '").append(ANIM_BACK).append("'\n")
             b.append("echo \"Done: ").append(pkgs.size).append(" apps on again.\"\n")
             return b.toString()
         }
@@ -237,6 +245,10 @@ class Setup internal constructor(private val adb0: Adb?, private val dir: File?,
         val off = off()
         return undoable().any { it in off } || starvedList().isNotEmpty()
     }
+
+    /** Whether Undo could not turn everything back on: what it left stays on the record. */
+    @Throws(IOException::class)
+    fun undoLeft(): Boolean = record().isNotEmpty()
 
     private fun off(): Set<String> =
         Pkg.list(sh, "-d " + TvUser.USER, empty = true)
@@ -317,7 +329,7 @@ class Setup internal constructor(private val adb0: Adb?, private val dir: File?,
         val others = shown.filter { it in enabled && it !in suggest && it != home && !kept(it) && it !in guard && it !in idle }.sortedBy { (label(it) ?: it).lowercase() }
         fun item(p: String) = org.json.JSONObject().put("pkg", p).put("label", Bloat.suggest()[p] ?: label(p) ?: NAMES[p] ?: p.split('.').let { s -> if (s.last().length <= 3 && s.size > 1) s.takeLast(2).joinToString(".") else s.last() })
         return org.json.JSONObject()
-            .put("anim", sh("settings get global window_animation_scale").trim() != "0.0")
+            .put("anim", sh("settings get global window_animation_scale").trim() !in setOf("0", "0.0"))
             .put("tvhome", has(HOME_PKG)).put("home", home)
             .put("suggest", org.json.JSONArray(suggest.map { item(it) }))
             .put("apps", org.json.JSONArray(others.map { item(it) })).put("apps_unknown", unknown)
@@ -372,6 +384,7 @@ class Setup internal constructor(private val adb0: Adb?, private val dir: File?,
         if (c.anim) {
             // the screen-to-screen transitions only; the apps' own motion stays at its pace (1, also undoing the 0.5 older versions
             // set): at 0.5 TV Home's scroll and focus ran twice as fast and looked like a jerk, at 0 spinners would freeze
+            sh(ANIM_KEEP)
             sh("settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 1")
             log.line(t("optimize.transition_animations_off"))
         }
@@ -576,8 +589,8 @@ class Setup internal constructor(private val adb0: Adb?, private val dir: File?,
             report("undo-slow", "", slow.associateWith { "" })
         }
         LauncherSwap(sh).let { s -> if (s.state()?.why == LauncherSwap.KEY) s.rollback("user") else s.dropKey(); s.forget() }   // the key filter lets Home pass
-        sh("for k in $ANIM; do settings put global \$k 1.0; done")
-        log.line(t("optimize.re_enabled_apps_google", "n" to on))
+        sh(ANIM_BACK)
+        log.line(t("optimize.re_enabled_apps", "n" to on))
         log.line(t("optimize.tvhome_tailscale_settings_left"))
     }
 

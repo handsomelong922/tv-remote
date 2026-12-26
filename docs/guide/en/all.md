@@ -67,7 +67,7 @@ Without ADB the Manage page shows you how to turn it on: tap **🧭 Turn ADB on 
 
 ### Tips
 
-- VIDAA (Hisense...) is labelled "beta, not tested on a real TV" in the found-TV list.
+- VIDAA (Hisense...) is labelled "beta" in the found-TV list.
 
 ## Install the app on the TV (TV Setup)
 
@@ -336,7 +336,7 @@ The voice button on the phone app's remote: hold, speak, let go and the TV does 
 3. Let go to send at once; slide away and let go to cancel.
 
 - Switch back: the **Old way** chip, a long-press on the button, or Settings → Voice button.
-- Uses the offline speech pack when the phone has it; asks for the microphone once, and if denied falls back to the old way. The web page does not have it yet.
+- Uses the offline speech pack when the phone has it; asks for the microphone once, and if denied, or if the phone's speech service fails, falls back to the old way. The web page does not have it yet.
 
 ## See and touch the TV's picture
 
@@ -452,19 +452,21 @@ A slow TV? Optimize makes apps open faster. Nothing is uninstalled, and **Undo**
 
 > 💡 Where the TV will not let Home change, TV Setup still makes Home open the one you picked.
 
-> 💡 Lost the home screen after optimizing? On the TV: Settings → Apps → System apps → Android TV Home (or Google TV Home) → **Enable**.
+> 💡 Lost the home screen? TV Settings → Apps → System apps → Android TV Home (or Google TV Home) → **Enable**.
 
-> 💡 Remote buttons (Input, YouTube, Netflix) dead after the stock launcher is off? TV Setup brings them back. See [dead keys](#keyfix).
+> 💡 Input, YouTube, Netflix buttons dead? TV Setup brings them back. See [dead keys](#keyfix).
 
-> 💡 Lists from [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TVs), UAD-NG, TV Slim, our users.
+> 💡 Lists from [cleanyourtv](https://github.com/Gathin23/cleanyourtv), UAD-NG, TV Slim, our users.
 
 > 🧊 No background running (Undo restores): apps the TV will not turn off; low-memory TVs: apps unopened for 2 weeks, nightly with **Every night…**. Casting, VPN apps are spared.
 
 > 🛡️ Apps holding saved Wi-Fi or the HDMI / TV inputs are never turned off, cleared or removed.
 
-> 🔁 After a firmware update TV Setup turns off again what the update turned back on (at boot and daily), and puts TV Home back as the home screen. Undo stops it.
+> 🔁 After a firmware update TV Setup turns off again what the update turned back on, and sets TV Home again. Undo stops it.
 
 > 💾 Restore script: Undo via adb.
+
+> 🗑 **Remove everything** (same card): undo, then uninstall TV Home, TV Setup and the rest. Untick apps to keep.
 
 > 💡 TVs only, not phones or tablets.
 
@@ -676,6 +678,7 @@ A theme changes the whole home screen in one press: background, widgets and wher
 
 | Ready-made | For |
 | --- | --- |
+| Default | Back to the look TV Home had right after installing |
 | Easy to read, Kids, Guest TV | Big text, a few tiles in the middle, little to learn |
 | Art frame, See-through, Vietnam, Fireplace | A picture, a slideshow or a video fills the screen |
 | Morning briefing, Daylight office, Tech | Cards of news, weather, calendar, memory, recent apps |
@@ -1053,7 +1056,7 @@ To play it properly: **More keys → Open on the TV → Play a photo / video fro
 1. Open **More keys → Tools → Video on the TV**.
 2. Tap **🎞️ Pick a video** to play a file, or **📷 Camera** to show your phone's or computer's camera (**🔄 Switch camera** for front / back).
 3. A big file on a slow link? Tap **⚡ Play now**: the TV shows it in seconds, without waiting for the whole file. The picture is a little softer, and the window must stay open.
-4. Want the TV to hear you too? Turn on **🔊 Sound** before or while the camera runs: the microphone plays on the TV's speakers. Off at first. Needs TV Setup 0.52.1.
+4. Want the TV to hear you too? Turn on **🔊 Sound** before or while the camera runs: the microphone plays on the TV's speakers. Off at first. Needs TV Setup 0.53.0.
 5. Drag the box to move it, drag its blue corner to resize it, even while it plays. Arrow keys and + / − work too.
 6. An upright video? Tap **↷ Rotate** to turn the picture 90°: it lies across the TV and the box grows to fill it. Needs TV Setup 0.47.1.
 7. Pause, turn the sound on, or **⏹ Remove from TV**.
@@ -1078,7 +1081,7 @@ The bottom slider dims the overlay. Tap the colour button on the right to change
 1. Tap **More keys** → **Tools** → **Sound output**.
 2. Tap TV speakers, HDMI ARC, optical, headphones… The TV switches at once. **Automatic** lets the TV choose again.
 
-> 💡 Android 9 and older do not allow switching from afar: tap **Open the TV's sound settings**, always there.
+> 💡 Most TVs on Android 11 and older do not allow switching from afar: tap **Open the TV's sound settings**, always there.
 
 ## Sleep timer
 

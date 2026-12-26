@@ -67,7 +67,7 @@ Chưa có ADB thì trang Quản lý sẽ chỉ bạn bật nó: bấm **🧭 B�
 
 ### Mẹo
 
-- VIDAA (Hisense...) ghi "thử nghiệm, chưa thử trên TV thật" ở danh sách TV tìm thấy.
+- VIDAA (Hisense...) ghi "thử nghiệm" ở danh sách TV tìm thấy.
 
 ## Cài app lên TV (TV Setup)
 
@@ -336,7 +336,7 @@ Nút Nói trên remote của app điện thoại: giữ, nói, buông là TV là
 3. Buông tay để gửi ngay; trượt ra ngoài rồi buông để hủy.
 
 - Đổi lại cách cũ: chip **Cách cũ**, giữ nút Nói, hoặc Cài đặt → Nút Nói.
-- Dùng gói giọng nói offline nếu máy có; hỏi quyền micro lần đầu, từ chối thì dùng cách cũ. Trang web chưa có.
+- Dùng gói giọng nói offline nếu máy có; hỏi quyền micro lần đầu, từ chối hoặc máy không nhận được giọng nói thì dùng cách cũ. Trang web chưa có.
 
 ## Xem và chạm lên màn hình TV
 
@@ -450,13 +450,13 @@ TV chậm? Tối ưu giúp mở app nhanh hơn. Không gỡ gì cả, và **Hoà
 3. Bấm **⚡ Chạy tối ưu** và xác nhận.
 4. Không ưng? Bấm **↩ Hoàn tác** (app nào bị treo thì được bỏ qua và báo tên, bấm lại sau).
 
-> 💡 Android TV và Google TV đều đổi được màn hình chính. TV không cho đổi hẳn thì TV Setup vẫn cho nút Home mở màn hình chính đã chọn.
+> 💡 TV không cho đổi hẳn màn hình chính thì TV Setup vẫn cho nút Home mở cái đã chọn.
 
 > 💡 Mất màn hình chính sau khi tối ưu? Trên TV: Cài đặt → Ứng dụng → Ứng dụng hệ thống → Android TV Home (hoặc Google TV Home) → **Bật**.
 
 > 💡 Nút Nguồn vào / YouTube / Netflix trên remote chết sau khi tắt launcher gốc? TV Setup tự bật lại chúng. Xem [phím chết](#keyfix).
 
-> 💡 Danh sách lấy từ [cleanyourtv](https://github.com/Gathin23/cleanyourtv) (400+ TV), UAD-NG, TV Slim và người dùng TV Remote.
+> 💡 Danh sách từ [cleanyourtv](https://github.com/Gathin23/cleanyourtv), UAD-NG, TV Slim và người dùng.
 
 > 🧊 Chặn chạy nền (Hoàn tác trả lại): app TV không cho tắt; TV ít RAM: app 2 tuần chưa mở, mỗi đêm nếu bật **Mỗi đêm…**. App cast, VPN được để yên.
 
@@ -466,7 +466,9 @@ TV chậm? Tối ưu giúp mở app nhanh hơn. Không gỡ gì cả, và **Hoà
 
 > 💾 Script khôi phục: Hoàn tác bằng adb.
 
-> 💡 Chỉ chạy được trên TV thật, không chạy trên điện thoại hay máy tính bảng.
+> 🗑 **Gỡ hết, trả TV như cũ** (cùng thẻ): hoàn tác hết, trả màn hình chính cũ, rồi gỡ TV Home, TV Setup. App muốn giữ thì bỏ tick.
+
+> 💡 Chỉ chạy trên TV, không chạy trên điện thoại.
 
 ### Mẹo
 
@@ -676,6 +678,7 @@ Một chủ đề đổi cả màn hình chính trong một lần bấm: hình n
 
 | Có sẵn | Cho ai |
 | --- | --- |
+| Mặc định | Về lại giao diện lúc vừa cài TV Home |
 | Dễ nhìn, Bé vui, Khách lưu trú | Chữ to, vài ô ở giữa màn hình, ít thứ để học |
 | Khung tranh, Trong veo, Việt Nam, Lò sưởi | Một bức ảnh, loạt ảnh hay video phủ cả màn hình |
 | Bản tin sáng, Văn phòng, Công nghệ | Thẻ tin tức, thời tiết, lịch, bộ nhớ, ứng dụng vừa dùng |
@@ -1053,7 +1056,7 @@ Muốn phát hẳn: **Thêm phím → Mở trên TV → Phát ảnh / video từ
 1. Mở **Thêm phím → Tiện ích → Video trên TV**.
 2. Bấm **🎞️ Chọn video** để phát một file, hoặc **📷 Camera** để chiếu camera của điện thoại / máy tính (**🔄 Đổi camera** để đổi trước / sau).
 3. File lớn, mạng chậm? Bấm **⚡ Phát ngay**: TV hiện hình sau vài giây, không đợi gửi cả file. Hình kém hơn một chút, và phải để cửa sổ mở.
-4. Muốn TV nghe cả tiếng? Bật **🔊 Tiếng** trước hoặc trong khi chiếu camera: tiếng từ micro phát trên loa TV. Mặc định tắt. Cần TV Setup 0.52.1.
+4. Muốn TV nghe cả tiếng? Bật **🔊 Tiếng** trước hoặc trong khi chiếu camera: tiếng từ micro phát trên loa TV. Mặc định tắt. Cần TV Setup 0.53.0.
 5. Kéo khung để di chuyển, kéo góc xanh để đổi cỡ, ngay cả khi đang phát. Phím mũi tên và + / − cũng được.
 6. Video quay dọc? Bấm **↷ Xoay** để xoay hình 90°: video nằm ngang, khung to ra lấp đầy TV. Cần TV Setup 0.47.1.
 7. Tạm dừng, bật tiếng, hoặc **⏹ Gỡ khỏi TV**.
@@ -1078,7 +1081,7 @@ Thanh dưới chỉnh lớp phủ màu. Chạm nút màu bên phải để chọ
 1. Bấm **Thêm phím** → **Tiện ích** → **Âm thanh ra**.
 2. Chạm loa TV, HDMI ARC, cổng quang, tai nghe… TV chuyển ngay. **Tự động** trả lại cho TV tự chọn.
 
-> 💡 Android 9 trở xuống không cho đổi từ xa: bấm **Mở cài đặt âm thanh của TV**, nút này luôn có.
+> 💡 TV Android 11 trở xuống thường không cho đổi từ xa: bấm **Mở cài đặt âm thanh của TV**, nút này luôn có.
 
 ## Hẹn giờ tắt TV
 
