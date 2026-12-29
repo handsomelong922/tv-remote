@@ -95,19 +95,34 @@
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
  "046a4750ed104c16db021c39|0.48.0": {
-  "at": "2026-11-26T14:01:57+07:00",
+  "at": "2026-12-27T22:02:09+07:00",
   "n": 1,
-  "note": "ZTE B866V2F (Viettel/MediaBox operator box, a14), 3 installs: 5555 open, the 'Allow USB debugging?' question was not answered; health report, nothing to fix"
+  "note": "ZTE B866V2F (Viettel box, a14): 7 of ~29 installs in a month, 5555 open, Allow question not answered; unproven whether the box shows it; a support log would tell"
  },
  "046a4750ed104c16db021c39|0.54.0": {
-  "at": "2026-11-26T14:01:57+07:00",
+  "at": "2026-12-27T22:02:09+07:00",
   "n": 2,
-  "note": "ZTE B866V2F (Viettel/MediaBox operator box, a14), 3 installs: 5555 open, the 'Allow USB debugging?' question was not answered; health report, nothing to fix"
+  "note": "ZTE B866V2F (Viettel box, a14): 7 of ~29 installs in a month, 5555 open, Allow question not answered; unproven whether the box shows it; a support log would tell"
  },
  "046a4750ed104c16db021c39|0.55.0": {
-  "at": "2026-11-26T14:01:57+07:00",
+  "at": "2026-12-27T22:02:09+07:00",
   "n": 2,
-  "note": "ZTE B866V2F (Viettel/MediaBox operator box, a14), 3 installs: 5555 open, the 'Allow USB debugging?' question was not answered; health report, nothing to fix"
+  "note": "ZTE B866V2F (Viettel box, a14): 7 of ~29 installs in a month, 5555 open, Allow question not answered; unproven whether the box shows it; a support log would tell"
+ },
+ "046a4750ed104c16db021c39|0.56.0": {
+  "at": "2026-12-27T22:02:09+07:00",
+  "n": 2,
+  "note": "ZTE B866V2F (Viettel box, a14): 7 of ~29 installs in a month, 5555 open, Allow question not answered; unproven whether the box shows it; a support log would tell"
+ },
+ "046a4750ed104c16db021c39|0.61.2": {
+  "at": "2026-12-27T22:02:09+07:00",
+  "n": 1,
+  "note": "ZTE B866V2F (Viettel box, a14): 7 of ~29 installs in a month, 5555 open, Allow question not answered; unproven whether the box shows it; a support log would tell"
+ },
+ "046a4750ed104c16db021c39|0.61.4": {
+  "at": "2026-12-27T22:02:09+07:00",
+  "n": 2,
+  "note": "ZTE B866V2F (Viettel box, a14): 7 of ~29 installs in a month, 5555 open, Allow question not answered; unproven whether the box shows it; a support log would tell"
  },
  "054e1adb82724af476bb5118|0.47.0": {
   "at": "2026-11-08T05:23:25+07:00",
@@ -470,29 +485,34 @@
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
  "13e27d831d17fd88362a6de6|0.47.0": {
-  "at": "2026-12-12T03:21:41+07:00",
+  "at": "2026-12-27T14:09:58+07:00",
   "n": 1,
-  "note": "Skyworth 4K Google TV Stick sdk 34, rs allow, bound 0: operator kind again on 0.61.1, nothing to fix"
+  "note": "firmware: Skyworth 4K Google TV Stick, service taken out 3x, rs allow, bound 0; same kind as on 0.55.0 / 0.61.1, nothing to fix"
  },
  "13e27d831d17fd88362a6de6|0.53.1": {
-  "at": "2026-12-12T03:21:41+07:00",
+  "at": "2026-12-27T14:09:58+07:00",
   "n": 1,
-  "note": "Skyworth 4K Google TV Stick sdk 34, rs allow, bound 0: operator kind again on 0.61.1, nothing to fix"
+  "note": "firmware: Skyworth 4K Google TV Stick, service taken out 3x, rs allow, bound 0; same kind as on 0.55.0 / 0.61.1, nothing to fix"
  },
  "13e27d831d17fd88362a6de6|0.55.0": {
-  "at": "2026-12-12T03:21:41+07:00",
+  "at": "2026-12-27T14:09:58+07:00",
   "n": 1,
-  "note": "Skyworth 4K Google TV Stick sdk 34, rs allow, bound 0: operator kind again on 0.61.1, nothing to fix"
+  "note": "firmware: Skyworth 4K Google TV Stick, service taken out 3x, rs allow, bound 0; same kind as on 0.55.0 / 0.61.1, nothing to fix"
  },
  "13e27d831d17fd88362a6de6|0.58.0": {
-  "at": "2026-12-12T03:21:41+07:00",
+  "at": "2026-12-27T14:09:58+07:00",
   "n": 2,
-  "note": "Skyworth 4K Google TV Stick sdk 34, rs allow, bound 0: operator kind again on 0.61.1, nothing to fix"
+  "note": "firmware: Skyworth 4K Google TV Stick, service taken out 3x, rs allow, bound 0; same kind as on 0.55.0 / 0.61.1, nothing to fix"
  },
  "13e27d831d17fd88362a6de6|0.61.1": {
-  "at": "2026-12-12T03:21:41+07:00",
+  "at": "2026-12-27T14:09:58+07:00",
   "n": 1,
-  "note": "Skyworth 4K Google TV Stick sdk 34, rs allow, bound 0: operator kind again on 0.61.1, nothing to fix"
+  "note": "firmware: Skyworth 4K Google TV Stick, service taken out 3x, rs allow, bound 0; same kind as on 0.55.0 / 0.61.1, nothing to fix"
+ },
+ "13e27d831d17fd88362a6de6|0.62.0": {
+  "at": "2026-12-27T14:09:58+07:00",
+  "n": 1,
+  "note": "firmware: Skyworth 4K Google TV Stick, service taken out 3x, rs allow, bound 0; same kind as on 0.55.0 / 0.61.1, nothing to fix"
  },
  "13ebb1a66fdaf61270829f5a|0.26.3": {
   "at": "2026-12-21T23:01:11+07:00",
@@ -966,6 +986,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
  },
+ "284adff8c5ac3c06d7b07cb1|0.63.0": {
+  "at": "2026-12-29T12:16:27+07:00",
+  "n": 1,
+  "note": "firmware: Toshiba TV (Hisense, huashan_emT, mt5867) Android 11 on 0.63.0, add-on stopped 3x, rs -, as -, others 0: same state and chip as TCL C06 65771855; what stops it is unproven, no log"
+ },
  "28ba1fad4840c7abb5a59bf4|0.51.0": {
   "at": "2026-11-14T14:01:06+07:00",
   "n": 1,
@@ -1335,6 +1360,16 @@
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+ },
+ "35c0ac3bf9b751d4f86fc44d|0.61.90": {
+  "at": "2026-12-28T21:14:13+07:00",
+  "n": 1,
+  "note": "fixed in c92a5dc8: TV Setup waited out its quiet minutes though 5555 was open again; next TV Setup release"
+ },
+ "35c0ac3bf9b751d4f86fc44d|0.63.0": {
+  "at": "2026-12-28T21:14:13+07:00",
+  "n": 1,
+  "note": "fixed in c92a5dc8: TV Setup waited out its quiet minutes though 5555 was open again; next TV Setup release"
  },
  "3619a0a62ea0f37f32f8f284|0.60.2": {
   "at": "2026-12-11T13:46:16+07:00",
@@ -2173,6 +2208,11 @@
   "n": 1,
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
  },
+ "4f8881fa7111ea124846e073|0.61.0": {
+  "at": "2026-12-27T22:59:28+07:00",
+  "n": 3,
+  "note": "fixed in dc1caad3: install screen cannot open, browser download offered; next phone app release"
+ },
  "4fd6dfb7a5e2bf0670b7f85e|0.59.0": {
   "at": "2026-12-06T11:48:08+07:00",
   "n": 1,
@@ -2372,6 +2412,11 @@
   "at": "2026-11-07T13:41:56+07:00",
   "n": 1,
   "note": "Android-x86 8.1 PC (QEMU), 1 install: stack is only Runtime.exec(Native) calling itself, no app frame; TV Games never calls exec: a hook on that device, left"
+ },
+ "5671cf83bc4c837c6616b3f3|0.63.0": {
+  "at": "2026-12-28T00:37:03+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-AYFR0 sdk 30, stopped, others 2: same kind as MiTV-ASTR0 / MOOR1 (firmware takes the service out); cause of the stop unproven"
  },
  "56896279f11d1d78d1f16136|0.53.1": {
   "at": "2026-11-19T21:00:47+07:00",
@@ -2734,59 +2779,69 @@
   "note": "TV Setup ADB link report: refused / allow unanswered / tls not paired / read timeout / Fire TV EOF (known), not a code fault"
  },
  "657718557b80576c615cdf0a|0.49.0": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 1,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.50.0": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 1,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.51.0": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 3,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.53.0": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 2,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.53.1": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 1,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.56.0": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 1,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.57.0": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 1,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.58.0": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 1,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.59.0": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 1,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.61.3": {
-  "at": "2026-12-21T17:45:55+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 1,
-  "note": "firmware: TCL G07 Android 11 on 0.61.3, add-on stopped again: same as 016efc69 (Android 11 TCL has no AUTO_START op, so not the G10 hold the 0.61.3 fix lifts); stopped stays unexplained, no log"
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
  },
  "657718557b80576c615cdf0a|0.61.4": {
-  "at": "2026-12-21T23:11:14+07:00",
+  "at": "2026-12-27T18:48:40+07:00",
   "n": 1,
-  "note": "auto: firmware repeat of 0.57.0 (bound 0, stopped)",
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
+ },
+ "657718557b80576c615cdf0a|0.62.0": {
+  "at": "2026-12-27T18:48:40+07:00",
+  "n": 1,
+  "note": "firmware: TCL C06 Android 11 (mt5867) on 0.62.0, add-on stopped 3x, as -: same kind as G07 and 016efc69 (Android 11 TCL has no AUTO_START op); what stops it is unproven, no log"
+ },
+ "657718557b80576c615cdf0a|0.63.0": {
+  "at": "2026-12-29T10:16:42+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.62.0 (bound 0, stopped)",
   "auto": true
  },
  "657db7980ca8eda492ca97eb|0.29.0": {
@@ -3038,6 +3093,11 @@
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+ },
+ "6972aa9b3c626b6e7a44340b|0.63.0": {
+  "at": "2026-12-29T04:31:22+07:00",
+  "n": 1,
+  "note": "Draw pressed before draw.js was read; fixed in 815ed736, next release"
  },
  "69fdaf78dbaf1b5c14aea862|0.61.4": {
   "at": "2026-12-24T16:38:21+07:00",
@@ -3575,29 +3635,44 @@
   "note": "ADB diagnostic: the TV's own ADB closed/refused; minutes now on elapsedRealtime (314c0f33)"
  },
  "828f06d14524e826ed528989|0.34.1": {
-  "at": "2026-11-23T14:00:34+07:00",
+  "at": "2026-12-29T00:02:00+07:00",
   "n": 1,
-  "note": "AI PONT (Changhong CHiQ mt5867 a14 + oboni a11): Allow question not answered in 3 min; adbd up, secure=1. Same as any TV where nobody taps Allow; nothing points to a missing dialog"
+  "note": "AI PONT = one Changhong platform sold by ~20 brands: 16 reports since 10-29 over 8 versions, ~5% of 295 AI PONT TVs in the census; Allow not answered. A Condor ikebukuro (same board) did connect (support 66397907), so the question can show; no regression, nothing to fix"
  },
  "828f06d14524e826ed528989|0.35.0": {
-  "at": "2026-11-23T14:00:34+07:00",
+  "at": "2026-12-29T00:02:00+07:00",
   "n": 1,
-  "note": "AI PONT (Changhong CHiQ mt5867 a14 + oboni a11): Allow question not answered in 3 min; adbd up, secure=1. Same as any TV where nobody taps Allow; nothing points to a missing dialog"
+  "note": "AI PONT = one Changhong platform sold by ~20 brands: 16 reports since 10-29 over 8 versions, ~5% of 295 AI PONT TVs in the census; Allow not answered. A Condor ikebukuro (same board) did connect (support 66397907), so the question can show; no regression, nothing to fix"
  },
  "828f06d14524e826ed528989|0.47.0": {
-  "at": "2026-11-23T14:00:34+07:00",
+  "at": "2026-12-29T00:02:00+07:00",
   "n": 4,
-  "note": "AI PONT (Changhong CHiQ mt5867 a14 + oboni a11): Allow question not answered in 3 min; adbd up, secure=1. Same as any TV where nobody taps Allow; nothing points to a missing dialog"
+  "note": "AI PONT = one Changhong platform sold by ~20 brands: 16 reports since 10-29 over 8 versions, ~5% of 295 AI PONT TVs in the census; Allow not answered. A Condor ikebukuro (same board) did connect (support 66397907), so the question can show; no regression, nothing to fix"
  },
  "828f06d14524e826ed528989|0.48.0": {
-  "at": "2026-11-23T14:00:34+07:00",
+  "at": "2026-12-29T00:02:00+07:00",
   "n": 1,
-  "note": "AI PONT (Changhong CHiQ mt5867 a14 + oboni a11): Allow question not answered in 3 min; adbd up, secure=1. Same as any TV where nobody taps Allow; nothing points to a missing dialog"
+  "note": "AI PONT = one Changhong platform sold by ~20 brands: 16 reports since 10-29 over 8 versions, ~5% of 295 AI PONT TVs in the census; Allow not answered. A Condor ikebukuro (same board) did connect (support 66397907), so the question can show; no regression, nothing to fix"
  },
  "828f06d14524e826ed528989|0.55.0": {
-  "at": "2026-11-23T14:00:34+07:00",
+  "at": "2026-12-29T00:02:00+07:00",
+  "n": 3,
+  "note": "AI PONT = one Changhong platform sold by ~20 brands: 16 reports since 10-29 over 8 versions, ~5% of 295 AI PONT TVs in the census; Allow not answered. A Condor ikebukuro (same board) did connect (support 66397907), so the question can show; no regression, nothing to fix"
+ },
+ "828f06d14524e826ed528989|0.60.2": {
+  "at": "2026-12-29T00:02:00+07:00",
   "n": 2,
-  "note": "AI PONT (Changhong CHiQ mt5867 a14 + oboni a11): Allow question not answered in 3 min; adbd up, secure=1. Same as any TV where nobody taps Allow; nothing points to a missing dialog"
+  "note": "AI PONT = one Changhong platform sold by ~20 brands: 16 reports since 10-29 over 8 versions, ~5% of 295 AI PONT TVs in the census; Allow not answered. A Condor ikebukuro (same board) did connect (support 66397907), so the question can show; no regression, nothing to fix"
+ },
+ "828f06d14524e826ed528989|0.61.4": {
+  "at": "2026-12-29T00:02:00+07:00",
+  "n": 1,
+  "note": "AI PONT = one Changhong platform sold by ~20 brands: 16 reports since 10-29 over 8 versions, ~5% of 295 AI PONT TVs in the census; Allow not answered. A Condor ikebukuro (same board) did connect (support 66397907), so the question can show; no regression, nothing to fix"
+ },
+ "828f06d14524e826ed528989|0.63.0": {
+  "at": "2026-12-29T00:02:00+07:00",
+  "n": 3,
+  "note": "AI PONT = one Changhong platform sold by ~20 brands: 16 reports since 10-29 over 8 versions, ~5% of 295 AI PONT TVs in the census; Allow not answered. A Condor ikebukuro (same board) did connect (support 66397907), so the question can show; no regression, nothing to fix"
  },
  "82bbd4343b46d5b4f2b8ec5e|0.30.0": {
   "at": "2026-10-28T14:05:17+07:00",
@@ -4096,6 +4171,12 @@
   "note": "auto: firmware repeat of 0.49.0 (stopped)",
   "auto": true
  },
+ "9d57a846bf45ba3616ccd0d1|0.63.0": {
+  "at": "2026-12-28T15:48:21+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.49.0 (stopped)",
+  "auto": true
+ },
  "9d907bef0ac0d1a2139bb6e2|0.34.1": {
   "at": "2026-10-30T09:08:21+07:00",
   "n": 1,
@@ -4252,6 +4333,12 @@
   "at": "2026-12-17T17:36:29+07:00",
   "n": 1,
   "note": "again on 0.61.3: Xiaomi MiTV-AFKR0, now sdk 34 (was 30 on 0.51.0), add-on stopped, 1 other a11y on, ours dropped 3x; same firmware kind as MiTV-MZTU0, nothing to fix (next TV Setup reports the 'as' AUTO_START state)"
+ },
+ "a216e51fefcf2051073411f5|0.62.0": {
+  "at": "2026-12-27T12:11:25+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.3 (rs allow, bound 1, add-on by shell, stopped)",
+  "auto": true
  },
  "a301db96eb9605ab2e155ea0|0.30.0": {
   "at": "2026-10-30T09:08:22+07:00",
@@ -4701,6 +4788,12 @@
  },
  "aee77a3818915324ab95d974|0.61.4": {
   "at": "2026-12-21T23:53:21+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.60.2 (bound 1, running)",
+  "auto": true
+ },
+ "aee77a3818915324ab95d974|0.63.0": {
+  "at": "2026-12-28T11:49:20+07:00",
   "n": 1,
   "note": "auto: firmware repeat of 0.60.2 (bound 1, running)",
   "auto": true
@@ -5447,9 +5540,9 @@
   "note": "AdbReport: ADB not linked on the user's TV (debugging off / refused / not paired), not a code fault"
  },
  "d0d67ddf663c28be36ba5e4a|0.28.2": {
-  "at": "2026-12-17T05:14:33+07:00",
-  "n": 1,
-  "note": "TimSort contract: Net.trim sorted the logo cache on lastModified() while another thread wrote/deleted files; Age.oldestFirst reads each stamp once (also TV Home NetPicture/NetVideo/Pics), next release"
+  "at": "2026-12-29T07:07:57+07:00",
+  "n": 6,
+  "note": "fixed in 9e9cbda6, out since v0.63.4 (TV Channels 0.28.3); again on 0.28.2 only, 5 of 6 from a fork's build (Fire TV AFTS)"
  },
  "d0fb97e9ca36d5d5e23cd843|0.32.1": {
   "at": "2026-10-29T17:20:19+07:00",
@@ -5928,9 +6021,20 @@
   "note": "ADB off / not allowed / unpaired on the user's TV: TV Setup's own notice, no code fault"
  },
  "e9538b0f712b6d7bada1ce14|0.60.0": {
-  "at": "2026-12-08T01:19:38+07:00",
+  "at": "2026-12-28T03:07:04+07:00",
   "n": 2,
-  "note": "Our own API 34 TV emulator (profiles test 2026-12-08: fresh install, rs appop set by hand, generic Android TV model); not a user"
+  "note": "firmware: RK3528 R69-1 box, sdk 34 (says Android 16), running, rs allow, bound 0, same board and state as aaa561ab"
+ },
+ "e9538b0f712b6d7bada1ce14|0.62.0": {
+  "at": "2026-12-28T03:07:04+07:00",
+  "n": 1,
+  "note": "firmware: RK3528 R69-1 box, sdk 34 (says Android 16), running, rs allow, bound 0, same board and state as aaa561ab"
+ },
+ "e9538b0f712b6d7bada1ce14|0.63.0": {
+  "at": "2026-12-28T20:44:42+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.62.0 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
  },
  "e966b83874d60582b3123b92|0.55.0": {
   "at": "2026-11-25T08:37:18+07:00",
@@ -6409,6 +6513,11 @@
   "at": "2026-11-05T17:16:57+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (refused = debugging off; EOF on Fire TV = Amazon blocks local ADB; scrcpy did-not-start), not a code fault"
+ },
+ "fa8526c865fac1390a066899|0.63.0": {
+  "at": "2026-12-28T22:29:10+07:00",
+  "n": 1,
+  "note": "a real phone; fixed in dabd9a93: phones no longer get the key filter for the Apps key; next TV Setup release"
  },
  "fab119f1e5fa323d41b47229|0.57.0": {
   "at": "2026-11-30T00:18:05+07:00",

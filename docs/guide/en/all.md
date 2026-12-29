@@ -302,7 +302,7 @@ The **Ask the TV: open YouTube** box (in **⌨️ Keyboard**) understands plain 
 | turn off · turn on | Power. |
 | sleep in 30 · cancel the timer | Sleep timer. |
 | open channel BBC News · next channel | Opens it in [TV Channels](#channels). |
-| search cats · YouTube | Opens and searches in the app picked at Setup → Remote buttons → Voice commands (SmartTube, YouTube; TizenTube only opens). Also picks which app “YouTube” is. Default unchanged. |
+| search cats · YouTube | Opens and searches in the app picked at Setup → Remote buttons → Voice commands (YouTube, SmartTube, TizenTube). Also picks which app “YouTube” is. Default unchanged. |
 | a scene's name | Runs that scene. |
 
 > 💡 Anything else goes to the Assistant or a YouTube search.
@@ -500,7 +500,7 @@ A home screen with no ads, set up from the phone or computer. Install it from th
 
 1. **TV** tab → **Home screen** card → **Customize TV Home**.
 2. **Layout**: drag apps on the grid, then **Save order**.
-3. Pick a background and widgets; preview at the top, the TV changes at once.
+3. Pick a background, widgets, app layout; preview at the top, the TV changes at once.
 4. **Themes**: ready-made looks, or **Save the current look as a theme**.
 
 | Widget | Shows |
@@ -666,9 +666,11 @@ Paste a web or YouTube link, or an app's deep link (`app://…`): see which app 
 - Remote → Open on the TV → Open a link: any link asks Pin or Try too.
 - A TV with a modded YouTube (SmartTube, TizenTube…) opens the right app.
 
+Which app opens YouTube links from other apps: **Setup** tab, **📺 TV** card, **YouTube links open with** (shown when the TV has two or more YouTube apps). Needs ADB; pick **TV default** to undo.
+
 ## TV Home themes
 
-A theme changes the whole home screen in one press: background, widgets and where they sit (top, left or right column), app tile style (banner, icon, frosted glass), accent colour, columns and rows, live widgets.
+A theme changes the whole home screen in one press: background, widgets, app layout (full width, one side, one sideways row, a big clock), app tile style, accent colour.
 
 1. On the TV: ⚙ → **Quick settings** → **Customize** → **Themes**. Phone, computer: **TV** tab → **Customize TV Home** → **Themes**.
 2. Each tile is the home screen in miniature: the real background, where the widgets go, the app grid. Pick one and the TV changes at once.
@@ -679,10 +681,11 @@ A theme changes the whole home screen in one press: background, widgets and wher
 | Ready-made | For |
 | --- | --- |
 | Default | Back to the look TV Home had right after installing |
-| Easy to read, Kids, Guest TV | Big text, a few tiles in the middle, little to learn |
-| Art frame, See-through, Vietnam, Fireplace | A picture, a slideshow or a video fills the screen |
-| Morning briefing, Daylight office, Tech | Cards of news, weather, calendar, memory, recent apps |
-| Gamer, Match day, Cinema, Tết, Bedtime, OLED night | For the occasion, with a fitting live widget (Free RAM, Keep watching, Sleep timer) |
+| Tet, Ha Long Bay, Lacquer, Rice terraces, Lantern river | Painted for TV Home, scenes of Vietnam |
+| Sand dunes, Northern lights | Painted landscapes |
+| Vietnam, Art frame, Fireplace | A slideshow, famous paintings or a video fills the screen |
+| Easy to read, Kids | Big text, a few tiles, little to learn |
+| Bedtime, OLED night | Night viewing: dark, almost still |
 
 ### Tips
 
@@ -1011,14 +1014,17 @@ Once the TV is off it can fall into deep sleep and stop answering. This option k
 ## Send a notification to the TV
 
 1. More keys → **Tools** → **Notify** (🔔 Notify the TV).
-2. Type a **title** (optional) and the **message**.
-3. To be reminded later, set **When** → in 10 min, 20 min or 1 hour. The TV shows it on time, even with your phone off.
-4. Pick a corner ↖ ↗ ↙ ↘ and the seconds: 3, 5, 10 or 30.
-5. Tap **Send**. A small card shows on the TV, then goes. To have the TV read it aloud, set **Read it aloud → Yes** before sending. It reads in the message's language.
+2. Type a **title** (optional) and the **message**, or tap a ready sentence. The last ones you sent come first in the row.
+3. To have the TV play your own voice, tap **🎤 Record**, speak for up to 1 minute, tap **Stop**. After it played, **OK** on the TV remote plays it again.
+4. To be reminded later, set **When** → in 10 min, 20 min or 1 hour. The TV shows it on time, even with your phone off.
+5. Pick a corner ↖ ↗ ↙ ↘ and the seconds: 3, 5, 10 or 30.
+6. Tap **Send**. A small card shows on the TV, then goes. To have the TV read it aloud, set **Read it aloud → Yes** before sending. It reads in the message's language.
 
 > 💡 Needs a recent TV Setup. If it is missing the app asks with one Update button.
 
 Reading aloud needs Google Speech Services (or another engine) with that language on the TV. Without it the card still shows and the app says what to install.
+
+Recording is in the phone and computer apps; it needs TV Setup 0.63.2 and the TV's screen on. On an iPhone, or away from home, send a voice message to the TV's Telegram bot.
 
 ## Draw on the TV
 
@@ -1249,9 +1255,14 @@ Commands:
 
 **/help** has buttons for everyday things. Slow commands show “typing…”; a TV silent for 20 s or a failure is told.
 
-A new chat gets **Remote only** rights; the owner can raise it to **Full access** in the chat list. **/speak** is /say, and the TV also reads the message aloud (it needs a voice engine on the TV).
+| Send | What the TV does |
+| --- | --- |
+| **/say** | Shows the message. |
+| **/speak** | Shows it and reads it aloud (the TV needs a voice engine). |
+| 🎤 A voice message | Plays your own voice, with a small card. From anywhere, an iPhone too; up to about 4 minutes, needs TV Setup 0.63.2. |
+| **/shot** | Sends a screenshot. YouTube, Netflix and other apps with protected video block it: the picture is black, with a line saying why. |
 
-YouTube, Netflix and other apps with protected video block screenshots: **/shot** sends a black picture, with a line saying why.
+A new chat gets **Remote only** rights; the owner can raise it to **Full access** in the chat list.
 
 Screenshots pass through Telegram's servers. Stop any time: **Off**, **Remove token** (forgets chats too) or remove one chat.
 

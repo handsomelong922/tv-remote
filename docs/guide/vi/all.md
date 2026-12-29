@@ -302,7 +302,7 @@ Clipboard là chỗ TV giữ chữ vừa sao chép. Dùng để xem chữ trên 
 | tắt TV · bật TV | Nguồn. |
 | hẹn giờ tắt 30 phút · hủy hẹn giờ | Hẹn giờ tắt. |
 | mở kênh VTV1 · kênh tiếp | Mở kênh trên [TV Channels](#channels). |
-| tìm sơn tùng · YouTube | Mở và tìm trong app chọn ở Thiết lập → Nút remote → Lệnh giọng nói (SmartTube, YouTube; TizenTube chỉ mở). Cũng chọn app nào là “YouTube”. Mặc định như cũ. |
+| tìm sơn tùng · YouTube | Mở và tìm trong app chọn ở Thiết lập → Nút remote → Lệnh giọng nói (YouTube, SmartTube, TizenTube). Cũng chọn app nào là “YouTube”. Mặc định như cũ. |
 | tên một cảnh | Chạy cảnh đó. |
 
 > 💡 Câu nào lạ thì chuyển cho Trợ lý hoặc tìm trên YouTube.
@@ -500,7 +500,7 @@ Màn hình chính không quảng cáo, chỉnh từ điện thoại hoặc máy 
 
 1. Tab **TV** → thẻ **Màn hình chính** → **Tùy chỉnh TV Home**.
 2. **Bố cục**: kéo thả app trên lưới, bấm **Lưu thứ tự**. Ẩn app không cần.
-3. Chọn hình nền và widget; xem trước ở trên cùng, TV đổi ngay.
+3. Chọn hình nền, widget, cách xếp app; xem trước ở trên cùng, TV đổi ngay.
 4. **Chủ đề**: giao diện có sẵn, hoặc **Lưu giao diện đang có thành chủ đề**.
 
 | Widget | Hiện gì |
@@ -666,9 +666,11 @@ Dán link web, YouTube hoặc deeplink của app (`app://…`): xem TV mở bằ
 - Remote → Mở trên TV → Mở link: link nào cũng hỏi Ghim hay Thử.
 - TV dùng bản YouTube chỉnh sửa (SmartTube, TizenTube…) vẫn mở đúng app.
 
+Link YouTube từ app khác mở bằng app nào: tab **Thiết lập**, thẻ **📺 TV**, dòng **Link YouTube mở bằng** (hiện khi TV có từ hai app YouTube). Cần ADB; chọn **Theo TV** để trả lại.
+
 ## Chủ đề TV Home
 
-Một chủ đề đổi cả màn hình chính trong một lần bấm: hình nền, widget và chỗ đặt (trên, cột trái, cột phải), kiểu ô app (thẻ, biểu tượng, kính mờ), màu nhấn, số cột và hàng, live widget.
+Một chủ đề đổi cả màn hình chính trong một lần bấm: hình nền, widget, bố cục app (kín màn hình, gọn một bên, một hàng ngang, đồng hồ to), kiểu ô app, màu nhấn.
 
 1. Trên TV: ⚙ → **Cài đặt nhanh** → **Tùy chỉnh** → **Chủ đề**. Điện thoại, máy tính: tab **TV** → **Tùy chỉnh TV Home** → **Chủ đề**.
 2. Mỗi ô là màn hình chính thu nhỏ: nền thật, chỗ widget, lưới app. Chọn một ô là TV đổi ngay.
@@ -679,10 +681,11 @@ Một chủ đề đổi cả màn hình chính trong một lần bấm: hình n
 | Có sẵn | Cho ai |
 | --- | --- |
 | Mặc định | Về lại giao diện lúc vừa cài TV Home |
-| Dễ nhìn, Bé vui, Khách lưu trú | Chữ to, vài ô ở giữa màn hình, ít thứ để học |
-| Khung tranh, Trong veo, Việt Nam, Lò sưởi | Một bức ảnh, loạt ảnh hay video phủ cả màn hình |
-| Bản tin sáng, Văn phòng, Công nghệ | Thẻ tin tức, thời tiết, lịch, bộ nhớ, ứng dụng vừa dùng |
-| Game thủ, Bóng đá, Rạp phim, Tết, Đi ngủ, Đêm OLED | Hợp từng dịp, kèm live widget (Dọn RAM, Xem tiếp kênh, Hẹn giờ tắt) |
+| Tết, Vịnh Hạ Long, Sơn mài, Ruộng bậc thang, Phố đèn lồng | Tranh vẽ riêng cho TV Home, cảnh Việt Nam |
+| Đồi cát, Cực quang | Tranh vẽ riêng, phong cảnh |
+| Việt Nam, Khung tranh, Lò sưởi | Loạt ảnh, tranh nổi tiếng hay video phủ cả màn hình |
+| Dễ nhìn, Bé vui | Chữ to, vài ô, ít thứ để học |
+| Đi ngủ, Đêm OLED | Xem đêm: tối, gần như không động |
 
 ### Mẹo
 
@@ -1011,14 +1014,17 @@ Tắt TV xong, TV có thể ngủ sâu và không trả lời nữa. Tùy chọn
 ## Gửi thông báo lên TV
 
 1. Thêm phím → **Tiện ích** → **Thông báo** (🔔 Gửi thông báo lên TV).
-2. Gõ **tiêu đề** (không bắt buộc) và **lời nhắn**.
-3. Muốn nhắc sau: chọn **Gửi lúc nào** → sau 10 phút, 20 phút hoặc 1 giờ. TV tự hiện lời nhắn đúng giờ, kể cả khi điện thoại đã tắt.
-4. Chọn góc ↖ ↗ ↙ ↘ và số giây: 3, 5, 10 hoặc 30.
-5. Bấm **Gửi**. Một thẻ nhỏ hiện lên TV rồi tự mất. Muốn TV đọc to lời nhắn, chọn **Đọc to → Có** trước khi gửi. TV đọc đúng ngôn ngữ của lời nhắn.
+2. Gõ **tiêu đề** (không bắt buộc) và **lời nhắn**, hoặc bấm một câu có sẵn. Các câu vừa gửi nằm ở đầu hàng.
+3. Muốn TV phát giọng của bạn: bấm **🎤 Ghi âm**, nói tối đa 1 phút, bấm **Dừng**. Nghe xong trên TV, bấm **OK** để nghe lại.
+4. Muốn nhắc sau: chọn **Gửi lúc nào** → sau 10 phút, 20 phút hoặc 1 giờ. TV tự hiện lời nhắn đúng giờ, kể cả khi điện thoại đã tắt.
+5. Chọn góc ↖ ↗ ↙ ↘ và số giây: 3, 5, 10 hoặc 30.
+6. Bấm **Gửi**. Một thẻ nhỏ hiện lên TV rồi tự mất. Muốn TV đọc to lời nhắn, chọn **Đọc to → Có** trước khi gửi. TV đọc đúng ngôn ngữ của lời nhắn.
 
 > 💡 Cần TV Setup bản mới. Nếu thiếu, app sẽ hỏi cập nhật bằng một nút.
 
 Đọc to cần TV có Google Speech Services (hoặc bộ đọc khác) và giọng của ngôn ngữ đó. Thiếu thì thẻ vẫn hiện và app báo cần cài gì.
+
+Ghi âm có trong app điện thoại và máy tính, cần TV Setup 0.63.2 và màn hình TV đang bật. iPhone hoặc ở xa: gửi tin nhắn thoại cho bot Telegram của TV.
 
 ## Vẽ lên TV
 
@@ -1249,9 +1255,14 @@ Lệnh:
 
 **/help** có nút cho việc hay dùng. Lệnh chậm hiện “đang gõ…”; TV im 20 giây hay lỗi thì bot báo.
 
-Chat mới ghép chỉ có quyền **Chỉ remote**; chủ TV nâng lên **Toàn quyền** trong danh sách chat. **/speak** giống /say nhưng TV còn đọc to lời nhắn (cần giọng đọc trên TV).
+| Gửi | TV làm gì |
+| --- | --- |
+| **/say** | Hiện lời nhắn. |
+| **/speak** | Hiện và đọc to lời nhắn (TV cần có giọng đọc). |
+| 🎤 Tin nhắn thoại | Phát giọng của bạn, kèm một thẻ nhỏ. Từ xa và iPhone đều được, tối đa khoảng 4 phút, cần TV Setup 0.63.2. |
+| **/shot** | Gửi ảnh màn hình. YouTube, Netflix và app phim có bản quyền chặn chụp nên ảnh đen, kèm một câu giải thích. |
 
-YouTube, Netflix và các app phim có bản quyền chặn chụp màn hình: **/shot** ra ảnh đen, kèm một câu giải thích.
+Chat mới ghép chỉ có quyền **Chỉ remote**; chủ TV nâng lên **Toàn quyền** trong danh sách chat.
 
 Ảnh chụp màn hình đi qua máy chủ Telegram. Dừng bất cứ lúc nào: **Không bật**, **Xoá token** (quên luôn chat) hoặc xoá từng chat.
 

@@ -61,7 +61,7 @@ class HomeThemesTest {
         for (bad in listOf("http://x.dev/a.jpg", "javascript:alert(1)", "https://x.dev/a b.jpg", "https://x.dev/a\"b", "https://", "https://x.dev/" + "a".repeat(HomeConfig.THUMB_MAX), "file:///sdcard/a.jpg", ""))
             assertEquals(bad, "", thumb(bad))
         val r = HomeConfig.parseReady(String(list), "99.0.0")
-        for (id in listOf("frame", "fireplace", "sports", "cinema", "tet", "kids", "bed")) assertTrue("$id: thumb", r.first { it.id == id }.thumb.startsWith("https://tvremote.pages.dev/home/"))
+        for (id in listOf("frame", "fireplace", "kids", "bed", "halong", "aurora")) assertTrue("$id: thumb", r.first { it.id == id }.thumb.startsWith("https://tvremote.pages.dev/home/"))
     }
 
     @Test fun everyShippedThemeHasAudienceNamesAndNoFlatBlack() {
@@ -76,7 +76,7 @@ class HomeThemesTest {
         val r = HomeConfig.parseReady(String(list), "99.0.0")
         assertEquals(j.length(), r.size)
         assertEquals(listOf("tile:dev.tvremote.setup/sleep"), r.first { it.id == "bed" }.live)
-        assertEquals("forest", r.first { it.id == "sports" }.look)
+        assertEquals("candy", r.first { it.id == "kids" }.look)
     }
 
     @Test fun aThemesLiveWidgetsGoFirstBesideTheOwnAndAMissingProviderIsSkipped() {
@@ -100,7 +100,7 @@ class HomeThemesTest {
         val r = HomeConfig.parseReady(String(list), "99.0.0").filter { it.id != "default" }   // the plain start the others differ from, not a design
         fun knobs(c: org.json.JSONObject) = listOf(c.optString("wall") + c.optString("wurl") + c.optString("wcol"), c.optJSONArray("widgets").toString(), c.optInt("cols"),
             c.optDouble("rows"), c.optBoolean("center"), c.optString("focus"), c.optJSONObject("wopt").toString(),
-            c.optString("tstyle"), c.optString("accent"), c.optString("wplace"))   // tile style, accent and where the widgets sit change a theme as much
+            c.optString("tstyle"), c.optString("accent"), c.optString("wplace"), c.optString("layout"))   // tile style, accent, where the widgets sit and how the apps lie change a theme as much
         for (a in r.indices) for (b in a + 1 until r.size) {
             val x = knobs(r[a].conf); val y = knobs(r[b].conf)
             assertTrue("${r[a].id} and ${r[b].id} differ in only ${x.indices.count { x[it] != y[it] }} of ${x.size} looks", x.indices.count { x[it] != y[it] } >= 4)

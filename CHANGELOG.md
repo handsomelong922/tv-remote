@@ -6,6 +6,30 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Notify the TV: record a voice message (up to 1 minute) in the phone or computer app and the TV plays it with a card; OK on the remote plays it again. It can be set for later, too (needs TV Setup 0.63.2).
+- Telegram: send the bot a voice message and the TV plays it, from anywhere, an iPhone included (needs TV Setup 0.63.2).
+- Notify the TV: ready sentences ("Dinner is ready!", "Call me back, please"...) and the last ones you sent, one tap each.
+
+## 0.65.1 - 2026-12-29
+
+Web 0.65.1 · Phone app 0.62.1 · TV app 0.63.1 · TV Home 0.40.0 · TV Channels 0.30.0 · TV Games 0.30.0 · TV Apps 0.14.0
+
+- Phone app: updating no longer closes the app on a phone that cannot open Android's install screen; it offers the download in the browser instead.
+- TV Setup connects again as soon as the TV's ADB port is back, instead of waiting a minute or more; an app limit or the sleep timer could miss its moment in between.
+- TV Setup on a phone no longer installs TV Setup Keys and turns on its accessibility service by itself; where it was on for no reason, it is turned off.
+- Remote on the web page: Draw on the TV, Apps and Customize TV Home no longer show an error when pressed before the page has finished loading; the press waits for the page.
+- TV Setup: a log sent to support now says why the last update of TV Setup did not install.
+
+## 0.65.0 - 2026-12-27
+
+Web 0.65.0 · Phone app 0.62.0 · TV app 0.63.0 · TV Home 0.40.0 · TV Channels 0.30.0 · TV Games 0.30.0 · TV Apps 0.14.0
+
+- Xiaomi and TCL TVs: TV Home and TV Setup now also ask for permission to start by themselves, so the TV is less likely to hold them back (it does nothing on TVs without this permission; not tried on a Xiaomi yet). When ADB does not answer on a Xiaomi, TV Setup says that some models turn ADB off each time they power on.
+- Voice search in TizenTube searches for your words; it only opened the app before. A TizenTube or YouTube that was not running yet gets the search a second time after 5 seconds, so the words are not lost.
+- Setup tab, TV card: "YouTube links open with" picks which YouTube app links from any app on the TV go to (needs ADB; shown with two or more YouTube apps).
+- Android 7.0 and older: updates, apps, themes and voice packs download again. These TVs do not know the certificate GitHub and our site use now ("Trust anchor for certification path not found"). A TV that has this problem needs one update by hand (from the Phone or Computer app); after that it updates by itself.
+- TV Home: a new Layout setting for the apps: a full-width grid, a block on the left or on the right, one row that scrolls sideways, or a big clock in the middle. Ready-made themes now use different layouts.
+- TV Home themes: seven new painted ones (Tet, Ha Long Bay, Lacquer, Rice terraces, Lantern river, Sand dunes, Northern lights). Nine weaker ones left the list; a TV using one of them keeps its look.
 - Setup tab, Optimize TV: "Remove everything" puts the TV back as it was before our apps. It turns the apps back on, brings back the old home screen, then uninstalls TV Home, TV Setup and the other apps (untick the ones to keep). Nothing is uninstalled unless the old home screen is there.
 - Undo gives back the animation speeds the TV had, not always 1.0x.
 - TV Home themes: "Default" first in the list, back to the look right after installing. TV Homes already installed get it from the site.

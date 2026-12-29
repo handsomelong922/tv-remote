@@ -1,6 +1,6 @@
 # Chủ đề TV Home
 
-Một chủ đề đổi cả màn hình chính trong một lần bấm: hình nền, widget và chỗ đặt (trên, cột trái, cột phải), kiểu ô app (thẻ, biểu tượng, kính mờ), màu nhấn, số cột và hàng, live widget.
+Một chủ đề đổi cả màn hình chính trong một lần bấm: hình nền, widget, bố cục app (kín màn hình, gọn một bên, một hàng ngang, đồng hồ to), kiểu ô app, màu nhấn.
 
 1. Trên TV: ⚙ → **Cài đặt nhanh** → **Tùy chỉnh** → **Chủ đề**. Điện thoại, máy tính: tab **TV** → **Tùy chỉnh TV Home** → **Chủ đề**.
 2. Mỗi ô là màn hình chính thu nhỏ: nền thật, chỗ widget, lưới app. Chọn một ô là TV đổi ngay.
@@ -11,10 +11,11 @@ Một chủ đề đổi cả màn hình chính trong một lần bấm: hình n
 | Có sẵn | Cho ai |
 | --- | --- |
 | Mặc định | Về lại giao diện lúc vừa cài TV Home |
-| Dễ nhìn, Bé vui, Khách lưu trú | Chữ to, vài ô ở giữa màn hình, ít thứ để học |
-| Khung tranh, Trong veo, Việt Nam, Lò sưởi | Một bức ảnh, loạt ảnh hay video phủ cả màn hình |
-| Bản tin sáng, Văn phòng, Công nghệ | Thẻ tin tức, thời tiết, lịch, bộ nhớ, ứng dụng vừa dùng |
-| Game thủ, Bóng đá, Rạp phim, Tết, Đi ngủ, Đêm OLED | Hợp từng dịp, kèm live widget (Dọn RAM, Xem tiếp kênh, Hẹn giờ tắt) |
+| Tết, Vịnh Hạ Long, Sơn mài, Ruộng bậc thang, Phố đèn lồng | Tranh vẽ riêng cho TV Home, cảnh Việt Nam |
+| Đồi cát, Cực quang | Tranh vẽ riêng, phong cảnh |
+| Việt Nam, Khung tranh, Lò sưởi | Loạt ảnh, tranh nổi tiếng hay video phủ cả màn hình |
+| Dễ nhìn, Bé vui | Chữ to, vài ô, ít thứ để học |
+| Đi ngủ, Đêm OLED | Xem đêm: tối, gần như không động |
 
 ### Mẹo
 
