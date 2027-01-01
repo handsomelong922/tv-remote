@@ -15,7 +15,9 @@ class CobaltSearchTest {
         val fake = "exec 3>&1; am() { echo \"am \$*\" >&3; }; sleep() { :; }; pidof() { ${if (running) "echo 123" else "return 1"}; }; " +
             "dumpsys() { echo 'topResumedActivity=ActivityRecord{1 u0 $front/.Main t2}'; }; pm() { echo package:\$4; }; " +
             "cmd() { case \"\$*\" in *example.com*) ;; *) echo '  $tizen/.Main';; esac; }; "
-        val p = ProcessBuilder("sh", "-c", fake + script).redirectErrorStream(true).start()
+        // Keep the fixture shell alive until its detached replay has written to fd 3.
+        // Otherwise ProcessBuilder may close the pipe on shell exit before the fake am records it.
+        val p = ProcessBuilder("sh", "-c", fake + script + "\nwait").redirectErrorStream(true).start()
         val lines = p.inputStream.bufferedReader().readText().lines().filter { it.isNotBlank() }
         return lines.filterNot { it.startsWith("am ") }.joinToString() to lines.filter { it.startsWith("am ") }
     }
