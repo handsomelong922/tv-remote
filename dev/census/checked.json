@@ -9,6 +9,26 @@
   "n": 1,
   "note": "setup report, not a crash: ADB not reachable (refused = debugging off, allow = prompt not answered, tls = Wireless debugging pairing)"
  },
+ "00947329a6a470d189495729|0.61.4": {
+  "at": "2027-01-01T03:02:16+07:00",
+  "n": 1,
+  "note": "LineageOS 17 on a PC (x86_64, self-built: 3 different builds 12-28..12-30, so likely one person reinstalling, unproven). USB debugging is off (adb_enabled=0, adb_wifi_enabled=1) while 5555 answers; Allow never answered. No code change; look again if a support code comes"
+ },
+ "00947329a6a470d189495729|0.63.1": {
+  "at": "2027-01-01T03:02:16+07:00",
+  "n": 1,
+  "note": "LineageOS 17 on a PC (x86_64, self-built: 3 different builds 12-28..12-30, so likely one person reinstalling, unproven). USB debugging is off (adb_enabled=0, adb_wifi_enabled=1) while 5555 answers; Allow never answered. No code change; look again if a support code comes"
+ },
+ "00947329a6a470d189495729|0.63.2": {
+  "at": "2027-01-01T03:02:16+07:00",
+  "n": 2,
+  "note": "LineageOS 17 on a PC (x86_64, self-built: 3 different builds 12-28..12-30, so likely one person reinstalling, unproven). USB debugging is off (adb_enabled=0, adb_wifi_enabled=1) while 5555 answers; Allow never answered. No code change; look again if a support code comes"
+ },
+ "00947329a6a470d189495729|0.64.0": {
+  "at": "2027-01-01T03:02:16+07:00",
+  "n": 2,
+  "note": "LineageOS 17 on a PC (x86_64, self-built: 3 different builds 12-28..12-30, so likely one person reinstalling, unproven). USB debugging is off (adb_enabled=0, adb_wifi_enabled=1) while 5555 answers; Allow never answered. No code change; look again if a support code comes"
+ },
  "00de8c6c546d5066099a0fa8|0.32.1": {
   "at": "2026-10-29T17:19:38+07:00",
   "n": 1,
@@ -253,6 +273,21 @@
   "at": "2026-11-11T06:02:15+07:00",
   "n": 1,
   "note": "keyfix_refused: firmware takes the key add-on's accessibility service out; the next TV Setup reports known/others/a11y (e957a72e, unreleased): wait for that data"
+ },
+ "0dbe830f78dc4621c759964d|0.62.0": {
+  "at": "2027-01-01T19:07:08+07:00",
+  "n": 2,
+  "note": "GoldenBox HG680-P, Android 9 custom ROM: network ADB switched off (service.adb.tcp.port=-1, USB debugging on). 'not paired' was the wrong reason: Android 9 has no Wireless debugging, most likely another device's mDNS taken for the box (same name Android.local, unproven). Fixed after TV Setup 0.64.0: not looked for on Android < 11, services matched by sender, and the hint names ADB over network"
+ },
+ "0dbe830f78dc4621c759964d|0.63.0": {
+  "at": "2027-01-01T19:07:08+07:00",
+  "n": 1,
+  "note": "GoldenBox HG680-P, Android 9 custom ROM: network ADB switched off (service.adb.tcp.port=-1, USB debugging on). 'not paired' was the wrong reason: Android 9 has no Wireless debugging, most likely another device's mDNS taken for the box (same name Android.local, unproven). Fixed after TV Setup 0.64.0: not looked for on Android < 11, services matched by sender, and the hint names ADB over network"
+ },
+ "0dbe830f78dc4621c759964d|0.64.0": {
+  "at": "2027-01-01T19:07:08+07:00",
+  "n": 2,
+  "note": "GoldenBox HG680-P, Android 9 custom ROM: network ADB switched off (service.adb.tcp.port=-1, USB debugging on). 'not paired' was the wrong reason: Android 9 has no Wireless debugging, most likely another device's mDNS taken for the box (same name Android.local, unproven). Fixed after TV Setup 0.64.0: not looked for on Android < 11, services matched by sender, and the hint names ADB over network"
  },
  "0ee09e20e4599e5f27129745|0.50.0": {
   "at": "2026-11-15T16:19:22+07:00",
@@ -584,6 +619,11 @@
   "n": 1,
   "note": "Allow USB debugging question not answered on the TV (HiDPT/TCL/IFFALCON/Hisense/Smarttech): user state, TV Setup already says tick Always allow; nothing to fix"
  },
+ "14478de4445d9a64ccbc57f7|0.63.2": {
+  "at": "2026-12-31T00:10:35+07:00",
+  "n": 1,
+  "note": "stopped kind (firmware or a cleaner app force-stops the add-on, which one not known): ZTE B866FV1.1 operator box, sdk 34, rs allow, others 1; first of its model, nothing to fix"
+ },
  "14af966bdd502700e939ffb2|0.55.0": {
   "at": "2026-12-12T10:23:40+07:00",
   "n": 1,
@@ -648,6 +688,11 @@
   "at": "2026-11-20T01:35:52+07:00",
   "n": 1,
   "note": "RockTek RT-G2 sdk 34 operator box on 0.53.1: rs allow, add-on running, entry dropped by firmware (operator kind); clients say keys work only on TV Home"
+ },
+ "175a84e55bd1f9fc4ed084a8|0.66.0": {
+  "at": "2026-12-31T12:45:37+07:00",
+  "n": 1,
+  "note": "macOS 11 WebKit too old; fixed 4ce7f80f, next release"
  },
  "1767cfe49cb2205aca9b8b0e|0.45.0": {
   "at": "2026-11-06T17:03:02+07:00",
@@ -901,6 +946,12 @@
   "note": "auto: firmware repeat of 0.61.1 (bound 0, running)",
   "auto": true
  },
+ "1eb7f68a7d1e7939564c3332|0.64.0": {
+  "at": "2026-12-31T21:25:35+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.1 (bound 0, running)",
+  "auto": true
+ },
  "1f8c0db4990440774c96c908|0.57.0": {
   "at": "2026-12-04T18:27:56+07:00",
   "n": 1,
@@ -911,10 +962,25 @@
   "n": 1,
   "note": "keyfix_refused firmware kind (onn STICK HiSilicon sdk 28, same as 0.57.0); nothing to fix"
  },
+ "20f23d302c68ed1401eff775|0.64.0": {
+  "at": "2026-12-31T23:01:25+07:00",
+  "n": 1,
+  "note": "Philips TPM191E (mt5887) sdk 31, stopped, others 0: same stopped kind as other TV sets (Philips a81e5ff9, BRAVIA ff386e26), filed as firmware; cause of the stop unproven"
+ },
+ "21c3be01832705a8dedcbc55|0.60.0": {
+  "at": "2027-01-01T22:29:00+07:00",
+  "n": 1,
+  "note": "rules_no_adb (Haier MatrixTV DE, sdk 34) on 0.60.0: ADB on but port 5555 refused, both tcp.port props empty, Wireless debugging off; most likely a restart closed 5555 (not proven). Same family as CANDY MatrixTV EE 80ca9ab2 (refused 5555). One install, old version; the words on the TV already say open TV Setup and reconnect; no code change"
+ },
  "21d6ea2f3f739402aeb51852|0.32.1": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 2,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+ },
+ "21e6b47de649e85430ecf3b7|0.64.0": {
+  "at": "2027-01-02T01:01:56+07:00",
+  "n": 1,
+  "note": "keyfix_refused IRIS 4K SmartTV (Skyworth SW6H, m7332, sdk 34) on 0.64.0: running, rs allow, as -, others 1, bound 1 (one other service), taken out 3x: firmware kind like eros-p1 aee77a38, first of its model; what drops it is unproven, clients already say so"
  },
  "23014c193c198786a043ff99|0.34.1": {
   "at": "2026-10-30T09:08:07+07:00",
@@ -1447,9 +1513,20 @@
   "note": "fixed in 314c0f33 (IR import capped 1 MB)"
  },
  "3c0f24e5e8d280df23c112c2|0.62.0": {
-  "at": "2026-12-25T22:59:48+07:00",
+  "at": "2026-12-30T13:00:22+07:00",
   "n": 1,
-  "note": "firmware: RockChip RK3518 box (S13Air, fake redfin fingerprint) sdk 34, rs allow, add-on running, bound 0, a11y entry dropped 3x: same board and state as aaa561ab; nothing to fix"
+  "note": "firmware: RockChip RK3518 box S13Air sdk 34 again on 0.63.2, taken out 3x; this time ADB was down (5555 refused), so rs/bound were not read; same board as on 0.62.0"
+ },
+ "3c0f24e5e8d280df23c112c2|0.63.2": {
+  "at": "2026-12-30T13:00:22+07:00",
+  "n": 2,
+  "note": "firmware: RockChip RK3518 box S13Air sdk 34 again on 0.63.2, taken out 3x; this time ADB was down (5555 refused), so rs/bound were not read; same board as on 0.62.0"
+ },
+ "3c0f24e5e8d280df23c112c2|0.64.0": {
+  "at": "2026-12-31T23:11:32+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.63.2 (add-on by shell, running)",
+  "auto": true
  },
  "3cefc344bd184c43c4a35642|0.50.0": {
   "at": "2026-11-09T10:46:21+07:00",
@@ -1620,6 +1697,11 @@
   "at": "2026-11-03T03:42:49+07:00",
   "n": 4,
   "note": "fixed in 098bbb74 + f38e624b, released in TV Home 0.25.0 (v0.41.0)"
+ },
+ "3e8c3a55afed3729da66c99c|0.66.0": {
+  "at": "2026-12-31T12:45:40+07:00",
+  "n": 1,
+  "note": "macOS 11 WebKit too old; fixed 4ce7f80f, next release"
  },
  "3eba4ca5a45b04107595e6ee|0.30.0": {
   "at": "2026-11-03T23:36:45+07:00",
@@ -3604,6 +3686,11 @@
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired / reset), not a code fault"
  },
+ "7f7a0d7cad024ac44acc212f|0.64.0": {
+  "at": "2026-12-31T20:58:59+07:00",
+  "n": 1,
+  "note": "Xiaomi MiTV-MOOR2 sdk 30, stopped, others 0: same kind as MiTV-MOOR1 / AYFR0 (firmware takes the service out); cause of the stop unproven"
+ },
  "80076832323d6921ebcd2475|0.13.1": {
   "at": "2026-10-26T21:47:47+07:00",
   "n": 1,
@@ -4019,6 +4106,12 @@
   "n": 1,
   "note": "HY320 projector (Allwinner sun50iw15p1, fake ADT-3) again on 0.61.4: running, rs allow, as -, bound 0, taken out 3x: firmware kind, nothing to fix"
  },
+ "9101c2e863afb4d0d2887a50|0.64.0": {
+  "at": "2027-01-01T18:03:57+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.4 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "91a5ee662f21120ec67e968e|0.30.0": {
   "at": "2026-12-20T20:13:16+07:00",
   "n": 22,
@@ -4310,6 +4403,12 @@
  },
  "a0ef02bfc8edf9bdb3f78d1d|0.62.0": {
   "at": "2026-12-26T07:23:39+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
+  "auto": true
+ },
+ "a0ef02bfc8edf9bdb3f78d1d|0.63.2": {
+  "at": "2026-12-30T23:02:20+07:00",
   "n": 1,
   "note": "auto: firmware repeat of 0.61.2 (rs allow, bound 0, running)",
   "auto": true
@@ -4745,6 +4844,12 @@
   "n": 1,
   "note": "firmware: RockChip stick, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
+ "aaa561abf78db4410f816c4c|0.63.0": {
+  "at": "2026-12-30T20:07:10+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.61.4 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "ac1f05f98ad5126b3167283a|0.37.0": {
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
@@ -4794,6 +4899,12 @@
  },
  "aee77a3818915324ab95d974|0.63.0": {
   "at": "2026-12-28T11:49:20+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.60.2 (bound 1, running)",
+  "auto": true
+ },
+ "aee77a3818915324ab95d974|0.63.2": {
+  "at": "2026-12-30T12:24:30+07:00",
   "n": 1,
   "note": "auto: firmware repeat of 0.60.2 (bound 1, running)",
   "auto": true
@@ -5344,6 +5455,11 @@
   "n": 1,
   "note": "fixed: Guard ignores a dialog shown/dismissed after its screen is gone (GuardLogic.goneWindow)"
  },
+ "cacb06c98e49617f3914a62e|0.66.0": {
+  "at": "2026-12-31T12:45:45+07:00",
+  "n": 1,
+  "note": "macOS 11 WebKit too old; fixed 4ce7f80f, next release"
+ },
  "cb0aeef90ee04315ab3d89f7|0.49.0": {
   "at": "2026-11-11T06:02:23+07:00",
   "n": 1,
@@ -5648,6 +5764,11 @@
   "at": "2026-11-02T22:17:48+07:00",
   "n": 1,
   "note": "TV Setup ADB health report (the box refused / no Allow / timeout / not paired), not a code fault"
+ },
+ "d6d1bf16053ab132818dcfea|0.64.0": {
+  "at": "2026-12-31T17:05:16+07:00",
+  "n": 1,
+  "note": "firmware: Allwinner sun50iw12p1 sdk 30 (projector, fake ADT-3), same state as 2f7b4a58: running, bound 0, taken out 3x; nothing to fix"
  },
  "d6dc1cd214ea8b56670b9c93|0.57.0": {
   "at": "2026-11-30T12:03:53+07:00",
@@ -6032,6 +6153,18 @@
  },
  "e9538b0f712b6d7bada1ce14|0.63.0": {
   "at": "2026-12-28T20:44:42+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.62.0 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
+ "e9538b0f712b6d7bada1ce14|0.63.1": {
+  "at": "2026-12-30T07:23:06+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.62.0 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
+ "e9538b0f712b6d7bada1ce14|0.64.0": {
+  "at": "2027-01-01T21:08:36+07:00",
   "n": 1,
   "note": "auto: firmware repeat of 0.62.0 (rs allow, bound 0, add-on by shell, running)",
   "auto": true
@@ -6539,6 +6672,12 @@
   "n": 1,
   "note": "MOKA R3G Realtek rtd2841a a14, rs allow, a11y 0: firmware drops the a11y entry; nothing to fix"
  },
+ "fbcdebf9099ea493b3b61d33|0.63.2": {
+  "at": "2026-12-30T23:55:41+07:00",
+  "n": 4,
+  "note": "auto: firmware repeat of 0.52.0 (rs allow, bound 0, add-on by shell, running)",
+  "auto": true
+ },
  "fbceab7d03188e5e17141936|0.28.0": {
   "at": "2026-10-27T09:37:25+07:00",
   "n": 1,
@@ -6555,94 +6694,110 @@
   "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
  },
  "fbed4da875a2ffa6e96f47b8|0.50.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 5,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.51.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 4,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.52.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.53.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.53.1": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.55.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.56.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 1,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.57.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.58.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.58.1": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.59.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.60.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 1,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.60.2": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 1,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.0": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 1,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.1": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.2": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 1,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.3": {
-  "at": "2026-12-20T20:13:21+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 1,
-  "note": "firmware: ADT-3, rs allow, as - (no AUTO_START op), running; same as before, only the new as field differs"
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
  },
  "fbed4da875a2ffa6e96f47b8|0.61.4": {
-  "at": "2026-12-26T07:23:39+07:00",
+  "at": "2026-12-30T12:09:53+07:00",
   "n": 2,
-  "note": "auto: firmware repeat of 0.61.4 (rs allow, bound 0, add-on by shell, running)",
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
+ },
+ "fbed4da875a2ffa6e96f47b8|0.63.1": {
+  "at": "2026-12-30T12:09:53+07:00",
+  "n": 3,
+  "note": "firmware kind: Allwinner sun50iw12p1 projector faking ADT-3, sdk 30, same on 0.60.0; no key code changed in 0.63.2"
+ },
+ "fbed4da875a2ffa6e96f47b8|0.63.2": {
+  "at": "2026-12-30T19:24:33+07:00",
+  "n": 2,
+  "note": "auto: firmware repeat of 0.63.2 (bound 0, running)",
+  "auto": true
+ },
+ "fbed4da875a2ffa6e96f47b8|0.64.0": {
+  "at": "2026-12-31T19:25:20+07:00",
+  "n": 1,
+  "note": "auto: firmware repeat of 0.63.1 (rs allow, bound 0, add-on by shell, running)",
   "auto": true
  },
  "fc50f4abd4e3d69b9a57334c|0.34.1": {

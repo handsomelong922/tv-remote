@@ -4,6 +4,7 @@ import dev.tvremote.core.Errors
 import dev.tvremote.core.adb.Adb
 import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -50,6 +51,8 @@ class LinkFailureTest {
         assertEquals(listOf("tv_main.opening_wireless_debugging", "tv_main.adb_wifi_only_pair", "tv_main.adb_wifi_only_again"), LinkFailure.noPortHowto(false, 34, opening = true))   // a fourth line ran out of the box                                // a fourth line pushed the first out of the log box
         assertEquals("tv_main.adb_wifi_only_howto", LinkFailure.noPortHowto(true, 34).first())
         assertEquals(listOf("tv_main.adb_no_port_howto"), LinkFailure.noPortHowto(false, 29))     // no such switch before Android 11
+        assertEquals(listOf("setup.adb_fix"), LinkFailure.noPortHowto(false, 28, netOff = true))   // "ADB over network" switched off
+        assertEquals("tv_main.adb_wifi_off_howto", LinkFailure.noPortHowto(false, 34, netOff = true).first())
     }
 
     @Test fun wirelessScreensInOrder() {
@@ -77,5 +80,11 @@ class LinkFailureTest {
         assertTrue(LinkFailure.fireBlocked("Amazon", "java.io.EOFException: stream closed"))
         assertTrue(!LinkFailure.fireBlocked("Xiaomi", "EOFException"))                // elsewhere an EOF is not Amazon's block
         assertEquals("EOFException", LinkFailure.of("error", "EOFException", 20_000L, raw, "Xiaomi", fire = { "blocked" }).detail)
+    }
+
+    @Test fun aHungAdbdIsNotAskedToBeTurnedOn() {
+        assertTrue(LinkFailure.hung(true, "Read timed out"))
+        assertFalse(LinkFailure.hung(false, "Read timed out"))        // ADB is off: the usual "turn it on"
+        assertFalse(LinkFailure.hung(true, "Connection refused"))
     }
 }

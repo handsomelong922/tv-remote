@@ -6,9 +6,26 @@ Three version numbers, each bumped only when its own part changes: `VERSION` (th
 
 ## Unreleased
 
+- Computer app on an old Mac (macOS 11): its window only said the browser needs an update, which did not help. TV Remote now opens in your browser instead, and the window says so.
+- TV Setup: on a TV whose shared storage cannot be written (LineageOS TV on a laptop), TV Home, TV Channels, TV Games, TV Apps and updates failed with "No such file or directory". They now install from the app's own storage.
+- Finding TVs with Wireless debugging: a phone with Wireless debugging on could be taken for an older TV on the same network, and that TV was then reported as "not paired" when its network ADB was simply off. TV Setup now says where to turn "ADB over network" back on.
+- TV Setup on a box whose ADB is on but stuck (an X96 mini): it told you to turn on ADB debugging, which was already on. It now says to unplug the box for 10 seconds, and the self-check no longer says "ADB answers".
+
+## 0.66.0 - 2026-12-31
+
+Web 0.66.0 · Phone app 0.63.0 · TV app 0.64.0 · TV Home 0.40.1 · TV Channels 0.30.0 · TV Games 0.30.0 · TV Apps 0.14.0
+
+- Phone app and computer app: support can now answer a support code. The reply opens in the app, with a line to write back; with the phone app closed it comes as a notification. Nothing is asked for unless you sent a code.
+- Changing the home screen on an Android 10-11 box that has the Google TV home screen but is not a real Google TV: the TV's own launcher now stays on and the Home key opens yours. Turning it off made such boxes crash.
+
+## 0.65.2 - 2026-12-30
+
+Web 0.65.2 · Phone app 0.62.2 · TV app 0.63.2 · TV Home 0.40.1 · TV Channels 0.30.0 · TV Games 0.30.0 · TV Apps 0.14.0
+
 - Notify the TV: record a voice message (up to 1 minute) in the phone or computer app and the TV plays it with a card; OK on the remote plays it again. It can be set for later, too (needs TV Setup 0.63.2).
 - Telegram: send the bot a voice message and the TV plays it, from anywhere, an iPhone included (needs TV Setup 0.63.2).
 - Notify the TV: ready sentences ("Dinner is ready!", "Call me back, please"...) and the last ones you sent, one tap each.
+- TV Home screensaver: "Lunar date on the screensaver" (Customize, Screensaver) turns the lunar day and animal year on or off. It now starts off, except where TV Home is in Vietnamese or Chinese, or the TV in Korean (#53, thanks to balkie31).
 
 ## 0.65.1 - 2026-12-29
 

@@ -489,11 +489,11 @@ class MainActivity : Activity() {
                 return@job
             }
             log(T("tv_main.downloading_version", "v" to r.version))
-            val apk = File(getExternalFilesDir("update"), "tv-setup-" + r.version + ".apk")
+            val apk = File(Downloads.dir(this), "tv-setup-" + r.version + ".apk")
             var last = 0
             r.download(apk, Release.Progress { pct -> if (pct >= last + 25) { last = pct; log("  $pct%") } })
             log(T("tv_main.installing_tv_setup_opens"))
-            SetupUpdate.start(a, apk.absolutePath, r.version, true)
+            SetupUpdate.start(a, apk, r.version, true)
         }
     }
 
@@ -827,7 +827,7 @@ class MainActivity : Activity() {
                 // never over a question still up (another key's, queued): that one would then block every later one
                 if (backed) { backed = false; try { if (!questionUp(a)) a.shell("am start -n $packageName/.MainActivity", 10000) } catch (ignored: Exception) { } }
                 unblock(a)
-                val s = Setup(a, getExternalFilesDir(null), Words.lang, Setup.Log { log(it) })
+                val s = Setup(a, Downloads.dir(this, null), Words.lang, Setup.Log { log(it) })
                 setup = s
                 try { lastUpdate(a) } catch (ignored: Exception) { }
                 bundle(s)
@@ -884,9 +884,17 @@ class MainActivity : Activity() {
                         val wifiOn = try { android.provider.Settings.Global.getInt(contentResolver, "adb_wifi_enabled", 0) == 1 } catch (x: Exception) { false }
                         val shield = LinkFailure.shield(android.os.Build.MANUFACTURER, android.os.Build.MODEL)
                         val opens = !openedWireless && LinkFailure.opensWireless(wifiOn, android.os.Build.VERSION.SDK_INT, shield)   // once: straight to the switch
-                        LinkFailure.noPortHowto(wifiOn, android.os.Build.VERSION.SDK_INT, opens, shield).forEach { howto(T(it)) }
+                        LinkFailure.noPortHowto(wifiOn, android.os.Build.VERSION.SDK_INT, opens, shield, dev.tvremote.core.adb.AdbPort.switchedOff()).forEach { howto(T(it)) }
                         if (opens) { openedWireless = true; wirelessDebugging() }
                         else if (shield && !openedDev) { openedDev = true; devOptions() }   // the switch is in Developer options
+                        tiles[1].enable(true)
+                        tiles[1].view.requestFocus()
+                        return@ui
+                    }
+                    if (LinkFailure.hung(adbOn, e.message ?: "")) {   // ADB is on and its port accepts, adbd never replies: only a power cut helps, no switch to look for
+                        setStatus(BAD, T("tv_main.no_adb_connection"), "")
+                        log("✗ " + T("diagnose_kt.adb_stuck_title"))
+                        howto(T("diagnose_kt.adb_crash_fix"))
                         tiles[1].enable(true)
                         tiles[1].view.requestFocus()
                         return@ui
@@ -1056,7 +1064,7 @@ class MainActivity : Activity() {
             job { _ ->
                 log(T("tv_main.bundle_installing", "name" to e.app.name))
                 val was = if (e.on) e.version else null
-                val out = try { e.app.install(a, getExternalFilesDir("update"), Words.lang) { barAt(it) } } finally { barAt(-1) }   // 100% = downloaded: the install's own lines follow
+                val out = try { e.app.install(a, Downloads.dir(this), Words.lang) { barAt(it) } } finally { barAt(-1) }   // 100% = downloaded: the install's own lines follow
                 if (was != null && out.optString("version") == was) log(e.app.name + ": " + T("tv_main.newest_version", "v" to was))   // "Update now" with nothing newer
                 else log("✓ " + T("tv_main.bundle_installed", "name" to e.app.name))
                 ui { ecoPaint() }
@@ -1333,7 +1341,7 @@ class MainActivity : Activity() {
                 for (app in todo) {
                     log(T("tv_main.bundle_installing", "name" to app.name))
                     try {
-                        try { app.install(a, getExternalFilesDir("update"), Words.lang) { barAt(it) } } finally { barAt(-1) }
+                        try { app.install(a, Downloads.dir(this), Words.lang) { barAt(it) } } finally { barAt(-1) }
                         log("✓ " + T("tv_main.bundle_installed", "name" to app.name))
                     } catch (e: Exception) { all = false; log("✗ " + app.name + ": " + reason(e)) }
                 }
@@ -1766,7 +1774,7 @@ class MainActivity : Activity() {
      */
     private fun tailscale() {
         job { _ ->
-            val ts = Tailscale(adb ?: return@job, getExternalFilesDir(null))
+            val ts = Tailscale(adb ?: return@job, Downloads.dir(this, null))
             if (!ts.installed()) log(T("tv_main.downloading_and_installing_the"))
             val url = ts.start { what, pct ->
                 ui { connTile.progress(when (what) {
